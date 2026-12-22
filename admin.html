@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>พอร์ทัลแอดมิน / เหรัญญิก — PDC WelfarePay สวัสดิการครู วท.ผดุงเสนาบริหารธุรกิจ</title>
 
-  <!-- Google Fonts: Prompt (Banking UI) & Sarabun (Official A4 Docs) -->
+  <!-- Google Fonts: Prompt (Loan App UI) & Sarabun (Official A4 Docs) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -53,60 +53,52 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 
-<body class="bg-slate-50 text-slate-800 min-h-screen antialiased flex flex-col">
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased flex flex-col">
   <!-- Toast Container -->
   <div id="toast-container" class="no-print fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
-  <!-- แจ้งเตือนกรณีเปิดไฟล์เดี่ยวโดยยังไม่ได้วางคู่กับ api.js / a4-templates.js -->
-  <div id="missing-deps-banner" class="no-print hidden bg-amber-50 border-b border-amber-200 px-4 py-3 text-xs text-amber-900">
-    <div class="max-w-[1600px] mx-auto flex items-center gap-2">
-      <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
-      <span><strong>คำแนะนำการรันจริง:</strong> กรุณาบันทึกไฟล์ <code>style.css</code>, <code>api.js</code>, <code>a4-templates.js</code>, <code>index.html</code> และ <code>admin.html</code> ไว้ในโฟลเดอร์เดียวกัน แล้วเข้าสู่ระบบผ่าน <code>index.html</code> ด้วยบัญชีแอดมิน (<code>admin</code>)</span>
-    </div>
-  </div>
-
   <!-- =========================================================================
-       TOP BANKING HEADER & ADMIN NAVIGATION BAR
+       TOP LOAN ADMIN HEADER & NAVIGATION BAR
   ========================================================================= -->
-  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+  <header class="no-print sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
     <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <!-- Brand -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-2xl hero-gradient flex items-center justify-center text-white shadow-sm shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl hero-gradient flex items-center justify-center text-white shadow-md shrink-0">
           <i data-lucide="landmark" class="w-5 h-5"></i>
         </div>
         <div class="truncate">
           <div class="flex items-center gap-2">
-            <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900">
+            <span class="font-bold text-lg tracking-tight text-slate-900">
               PDC <span class="text-bankBlue-600">Welfare</span><span class="text-bankPink-600">Pay</span>
             </span>
             <span class="badge-pill badge-pink">แอดมิน / เหรัญญิก</span>
           </div>
-          <div id="header-period-label" class="text-[11px] text-slate-500 truncate">กำลังโหลดงวดบัญชี...</div>
+          <div id="header-period-label" class="text-xs font-medium text-slate-600 truncate">กำลังโหลดงวดบัญชี...</div>
         </div>
       </div>
 
       <!-- Right Actions -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button type="button" id="btn-refresh-data" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 bg-white hover:bg-bankBlue-50 hover:border-bankBlue-200 text-slate-600 hover:text-bankBlue-700 text-xs font-semibold flex items-center gap-1.5 transition" title="รีเฟรชข้อมูลล่าสุด">
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-refresh-data" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl border border-slate-300 bg-white hover:bg-bankBlue-50 hover:border-bankBlue-500 text-slate-700 hover:text-bankBlue-700 text-xs font-bold flex items-center gap-1.5 transition" title="รีเฟรชข้อมูลล่าสุด">
           <i data-lucide="refresh-cw" class="w-4 h-4"></i>
           <span class="hidden md:inline">รีเฟรช</span>
         </button>
 
-        <button type="button" id="btn-open-change-pwd" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 bg-white hover:bg-bankPink-50 hover:border-bankPink-200 text-slate-600 hover:text-bankPink-700 text-xs font-semibold flex items-center gap-1.5 transition" title="เปลี่ยนรหัสผ่าน">
+        <button type="button" id="btn-open-change-pwd" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl border border-slate-300 bg-white hover:bg-bankPink-50 hover:border-bankPink-400 text-slate-700 hover:text-bankPink-700 text-xs font-bold flex items-center gap-1.5 transition" title="เปลี่ยนรหัสผ่าน">
           <i data-lucide="key-round" class="w-4 h-4 text-bankPink-600"></i>
           <span class="hidden lg:inline">เปลี่ยนรหัสผ่าน</span>
         </button>
 
-        <div class="hidden sm:flex items-center gap-2 bg-slate-50 border border-slate-200/80 rounded-2xl px-3 py-1.5">
-          <div id="header-avatar" class="w-7 h-7 rounded-full pink-gradient text-white flex items-center justify-center text-xs font-bold">อ</div>
+        <div class="hidden sm:flex items-center gap-2.5 bg-slate-100 border border-slate-200 rounded-2xl px-3.5 py-1.5">
+          <div id="header-avatar" class="w-8 h-8 rounded-full pink-gradient text-white flex items-center justify-center text-sm font-bold">อ</div>
           <div class="leading-tight">
-            <div id="header-user-name" class="text-xs font-bold text-slate-800">-</div>
-            <div id="header-user-pos" class="text-[10px] text-slate-500">เหรัญญิก / ผู้ทำบัญชี</div>
+            <div id="header-user-name" class="text-sm font-bold text-slate-900">-</div>
+            <div id="header-user-pos" class="text-xs text-slate-600">เหรัญญิก / ผู้ทำบัญชี</div>
           </div>
         </div>
 
-        <button type="button" id="btn-logout" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold flex items-center gap-1.5 transition">
+        <button type="button" id="btn-logout" class="px-3.5 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-1.5 transition">
           <i data-lucide="log-out" class="w-4 h-4"></i>
           <span class="hidden sm:inline">ออกจากระบบ</span>
         </button>
@@ -114,8 +106,8 @@
     </div>
 
     <!-- Admin Navigation Tabs -->
-    <div class="border-t border-slate-100 bg-white/90">
-      <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+    <div class="border-t border-slate-200/80 bg-slate-50/70">
+      <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
         <button type="button" data-tab="overview" class="admin-nav-tab nav-tab-btn active">
           <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
           <span>ภาพรวมกองทุน</span>
@@ -123,7 +115,7 @@
         <button type="button" data-tab="requests" class="admin-nav-tab nav-tab-btn">
           <i data-lucide="file-check-2" class="w-4 h-4"></i>
           <span>ตรวจสอบคำขอกู้</span>
-          <span id="badge-pending-admin" class="hidden px-1.5 py-0.5 rounded-full bg-bankPink-600 text-white text-[10px] font-bold leading-none">0</span>
+          <span id="badge-pending-admin" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-xs font-bold leading-none">0</span>
         </button>
         <button type="button" data-tab="ledger" class="admin-nav-tab nav-tab-btn">
           <i data-lucide="table-2" class="w-4 h-4"></i>
@@ -145,32 +137,43 @@
     </div>
   </header>
 
+  <!-- แจ้งเตือนบังคับเปลี่ยนรหัสผ่านเริ่มต้น (ถ้ายังใช้รหัสผ่านเริ่มต้น) -->
+  <div id="must-change-pwd-banner" class="no-print hidden bg-amber-50 border-b-2 border-amber-300 px-4 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-amber-950">
+      <div class="flex items-center gap-2">
+        <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600 shrink-0"></i>
+        <span>เพื่อความปลอดภัยของบัญชีแอดมิน กรุณาเปลี่ยนรหัสผ่านเริ่มต้นของคุณทันที</span>
+      </div>
+      <button type="button" id="btn-banner-change-pwd" class="btn-pink py-1.5 px-4 text-xs">ตั้งรหัสผ่านใหม่ตอนนี้</button>
+    </div>
+  </div>
+
   <!-- =========================================================================
        MAIN ADMIN PORTAL CONTENT
   ========================================================================= -->
-  <main class="no-print flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-5 sm:py-6">
+  <main class="no-print flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-6">
 
     <!-- =======================================================================
          TAB 1: FUND OVERVIEW DASHBOARD
     ======================================================================= -->
     <section id="tab-overview" class="admin-tab-panel space-y-6">
       <!-- Period Status Hero Banner -->
-      <div class="bank-passbook-card p-5 sm:p-6">
+      <div class="bank-passbook-card p-6 sm:p-7">
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
-          <div class="space-y-1.5">
+          <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-1 rounded-full bg-white/20 border border-white/25 text-[11px] font-bold text-white">รอบบัญชีประจำเดือน</span>
+              <span class="px-3 py-1 rounded-full bg-white/20 border border-white/30 text-xs font-bold text-white">ศูนย์บริหารสินเชื่อและบัญชีสวัสดิการ</span>
               <span id="ov-period-badge"></span>
             </div>
             <h1 id="ov-period-title" class="text-xl sm:text-2xl font-bold text-white">สวัสดิการครู วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</h1>
-            <p id="ov-period-sub" class="text-xs text-sky-100/90">-</p>
+            <p id="ov-period-sub" class="text-sm font-medium text-sky-100">-</p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" data-goto-tab="ledger" class="px-4 py-2.5 rounded-2xl bg-white text-bankBlue-700 hover:bg-sky-50 text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" data-goto-tab="ledger" class="px-4 py-2.5 rounded-2xl bg-white text-bankBlue-700 hover:bg-sky-50 text-sm font-bold shadow-md flex items-center gap-2 transition">
               <i data-lucide="table-2" class="w-4 h-4"></i>
               <span>เปิดตารางบัญชีคุม 16 ช่อง</span>
             </button>
-            <button type="button" id="btn-ov-add-member" class="px-4 py-2.5 rounded-2xl bg-white/20 hover:bg-white/30 border border-white/30 text-white text-xs font-bold backdrop-blur-sm flex items-center gap-1.5 transition">
+            <button type="button" id="btn-ov-add-member" class="px-4 py-2.5 rounded-2xl bg-slate-900/30 hover:bg-slate-900/45 border border-white/30 text-white text-sm font-bold backdrop-blur-sm flex items-center gap-2 transition">
               <i data-lucide="user-plus" class="w-4 h-4"></i>
               <span>เพิ่มสมาชิกใหม่</span>
             </button>
@@ -178,42 +181,42 @@
         </div>
       </div>
 
-      <!-- 4 KPI Cards -->
+      <!-- 4 KPI Cards (Loan App Elevated Stat Cards) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div class="kpi-card p-5">
+        <div class="loan-stat-card p-5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500">เงินสะสมรวมยกไป (ช่อง 8)</span>
-            <div class="w-9 h-9 rounded-xl bg-bankBlue-50 text-bankBlue-600 flex items-center justify-center"><i data-lucide="piggy-bank" class="w-5 h-5"></i></div>
+            <span class="text-sm font-bold text-slate-700">เงินสะสมรวมยกไป (ช่อง 8)</span>
+            <div class="w-10 h-10 rounded-xl bg-bankBlue-100 text-bankBlue-700 flex items-center justify-center"><i data-lucide="piggy-bank" class="w-5 h-5"></i></div>
           </div>
-          <div id="kpi-total-savings" class="text-2xl font-bold text-slate-900 tabular-nums mt-2">฿0</div>
-          <div id="kpi-savings-sub" class="text-[11px] text-slate-500 mt-1">ส่งสะสมเดือนนี้ +฿0</div>
+          <div id="kpi-total-savings" class="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums mt-2.5">฿0</div>
+          <div id="kpi-savings-sub" class="text-xs font-medium text-slate-600 mt-1.5">ส่งสะสมเดือนนี้ +฿0</div>
         </div>
 
-        <div class="kpi-card p-5">
+        <div class="loan-stat-card p-5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500">เงินต้นลูกหนี้คงเหลือยกไป (ช่อง 5)</span>
-            <div class="w-9 h-9 rounded-xl bg-bankPink-50 text-bankPink-600 flex items-center justify-center"><i data-lucide="landmark" class="w-5 h-5"></i></div>
+            <span class="text-sm font-bold text-slate-700">เงินต้นลูกหนี้คงเหลือ (ช่อง 5)</span>
+            <div class="w-10 h-10 rounded-xl bg-bankPink-100 text-bankPink-700 flex items-center justify-center"><i data-lucide="landmark" class="w-5 h-5"></i></div>
           </div>
-          <div id="kpi-total-debt" class="text-2xl font-bold text-slate-900 tabular-nums mt-2">฿0</div>
-          <div id="kpi-debt-sub" class="text-[11px] text-slate-500 mt-1">สัญญาที่กำลังผ่อน 0 สัญญา</div>
+          <div id="kpi-total-debt" class="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums mt-2.5">฿0</div>
+          <div id="kpi-debt-sub" class="text-xs font-medium text-slate-600 mt-1.5">สัญญาที่กำลังผ่อน 0 สัญญา</div>
         </div>
 
-        <div class="kpi-card p-5">
+        <div class="loan-stat-card p-5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500">รวมรับชำระสุทธิเดือนนี้ (ช่อง 10)</span>
-            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+            <span class="text-sm font-bold text-slate-700">รวมรับชำระสุทธิเดือนนี้ (ช่อง 10)</span>
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5"></i></div>
           </div>
-          <div id="kpi-net-payable" class="text-2xl font-bold text-emerald-700 tabular-nums mt-2">฿0.00</div>
-          <div id="kpi-interest-sub" class="text-[11px] text-slate-500 mt-1">ดอกเบี้ยรับ 1%: ฿0.00</div>
+          <div id="kpi-net-payable" class="text-2xl sm:text-3xl font-bold text-emerald-700 tabular-nums mt-2.5">฿0.00</div>
+          <div id="kpi-interest-sub" class="text-xs font-medium text-slate-600 mt-1.5">ดอกเบี้ยรับ 1%: ฿0.00</div>
         </div>
 
-        <div class="kpi-card p-5">
+        <div class="loan-stat-card p-5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500">คำขอกู้รอตรวจสอบบัญชี</span>
-            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="clipboard-check" class="w-5 h-5"></i></div>
+            <span class="text-sm font-bold text-slate-700">คำขอกู้รอตรวจสอบบัญชี</span>
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="clipboard-check" class="w-5 h-5"></i></div>
           </div>
-          <div id="kpi-pending-req" class="text-2xl font-bold text-bankPink-600 tabular-nums mt-2">0 รายการ</div>
-          <div id="kpi-members-sub" class="text-[11px] text-slate-500 mt-1">สมาชิกใช้งานอยู่ 0 คน</div>
+          <div id="kpi-pending-req" class="text-2xl sm:text-3xl font-bold text-bankPink-600 tabular-nums mt-2.5">0 รายการ</div>
+          <div id="kpi-members-sub" class="text-xs font-medium text-slate-600 mt-1.5">สมาชิกใช้งานอยู่ 0 คน</div>
         </div>
       </div>
 
@@ -221,27 +224,27 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- คิวรอตรวจบัญชี (7 Cols) -->
         <div class="lg:col-span-7 kpi-card p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
-              <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+              <h2 class="font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
                 <i data-lucide="file-clock" class="w-5 h-5 text-bankPink-600"></i>
                 <span>คิวคำขอกู้ที่รอแอดมินตรวจสอบบัญชี</span>
               </h2>
-              <p class="text-xs text-slate-500">ตรวจสอบยอดเงินสะสม หนี้ค้างชำระ และความเห็นกรรมการก่อนส่งเสนอท่านประธาน</p>
+              <p class="text-xs text-slate-600 mt-0.5">ตรวจสอบยอดเงินสะสม หนี้ค้างชำระ และความเห็นกรรมการก่อนส่งเสนอท่านประธาน</p>
             </div>
-            <button type="button" data-goto-tab="requests" class="text-xs font-bold text-bankBlue-600 hover:underline">ดูทั้งหมด &rarr;</button>
+            <button type="button" data-goto-tab="requests" class="text-xs font-bold text-bankBlue-700 hover:underline shrink-0">ดูทั้งหมด &rarr;</button>
           </div>
           <div id="ov-pending-queue" class="space-y-3"></div>
         </div>
 
         <!-- สรุปฐานะกองทุน & สภาพคล่อง (5 Cols) -->
         <div class="lg:col-span-5 kpi-card p-5 sm:p-6 space-y-4">
-          <div>
-            <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <div class="pb-3 border-b border-slate-100">
+            <h2 class="font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
               <i data-lucide="pie-chart" class="w-5 h-5 text-bankBlue-600"></i>
               <span>สรุปฐานะสุทธิและสัดส่วนสินเชื่อกองทุน</span>
             </h2>
-            <p class="text-xs text-slate-500">เปรียบเทียบฐานเงินสะสมของสมาชิกกับยอดปล่อยกู้คงค้างทั้งหมด</p>
+            <p class="text-xs text-slate-600 mt-0.5">เปรียบเทียบฐานเงินสะสมของสมาชิกกับยอดปล่อยกู้คงค้างทั้งหมด</p>
           </div>
           <div id="ov-fund-health" class="space-y-3 text-xs"></div>
         </div>
@@ -252,29 +255,29 @@
          TAB 2: LOAN REQUESTS VERIFICATION QUEUE
     ======================================================================= -->
     <section id="tab-requests" class="admin-tab-panel hidden space-y-4">
-      <div class="kpi-card p-5 space-y-4">
+      <div class="kpi-card p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="file-check-2" class="w-5 h-5 text-bankPink-600"></i>
               <span>ตรวจสอบบัญชีคำขอกู้เงินสวัสดิการ</span>
             </h2>
-            <p class="text-xs text-slate-500">คลิก "ตรวจบัญชี &amp; เอกสาร A4" เพื่อตรวจสอบตัวเลข ติ๊กความเห็นกรรมการ และส่งเสนอประธาน</p>
+            <p class="text-xs text-slate-600 mt-0.5">คลิก "ตรวจบัญชี &amp; เอกสาร A4" เพื่อตรวจสอบตัวเลข ติ๊กความเห็นกรรมการ และส่งเสนอประธาน</p>
           </div>
 
-          <div class="relative w-full sm:w-64">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="req-search-input" type="text" placeholder="ค้นหาเลขที่คำขอ หรือชื่อผู้กู้..." class="form-input pl-9 py-2 text-xs" />
+          <div class="relative w-full sm:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="req-search-input" type="text" placeholder="ค้นหาเลขที่คำขอ หรือชื่อผู้กู้..." class="form-input pl-10 py-2.5 text-xs" />
           </div>
         </div>
 
         <!-- Filter Pills -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" data-req-filter="all" class="req-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-bankBlue-600 text-white">ทั้งหมด</button>
-          <button type="button" data-req-filter="pending_admin" class="req-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">รอตรวจบัญชี</button>
-          <button type="button" data-req-filter="pending_chairman" class="req-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">รอประธานอนุมัติ</button>
-          <button type="button" data-req-filter="approved" class="req-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">อนุมัติแล้ว</button>
-          <button type="button" data-req-filter="rejected" class="req-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">ไม่อนุมัติ / ยกเลิก</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-req-filter="all" class="req-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-bankBlue-600 text-white shadow-xs">ทั้งหมด</button>
+          <button type="button" data-req-filter="pending_admin" class="req-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">รอตรวจบัญชี</button>
+          <button type="button" data-req-filter="pending_chairman" class="req-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">รอประธานอนุมัติ</button>
+          <button type="button" data-req-filter="approved" class="req-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">อนุมัติแล้ว</button>
+          <button type="button" data-req-filter="rejected" class="req-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">ไม่อนุมัติ / ยกเลิก</button>
         </div>
 
         <div id="admin-requests-list" class="space-y-3"></div>
@@ -286,14 +289,14 @@
     ======================================================================= -->
     <section id="tab-ledger" class="admin-tab-panel hidden space-y-5">
       <!-- Ledger Action Header -->
-      <div class="kpi-card p-5 space-y-4">
+      <div class="kpi-card p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="text-lg font-bold text-slate-900">รายการชำระหนี้เงินกู้และเงินฝากสะสมทรัพย์ (16 คอลัมน์)</h2>
               <span id="ledger-period-status-badge"></span>
             </div>
-            <p id="ledger-period-subtitle" class="text-xs text-slate-500 mt-1">-</p>
+            <p id="ledger-period-subtitle" class="text-xs text-slate-600 mt-1">-</p>
           </div>
 
           <!-- Action Buttons -->
@@ -317,9 +320,9 @@
           </div>
         </div>
 
-        <div class="p-3 rounded-2xl bg-bankBlue-50/70 border border-bankBlue-200/80 text-[11px] text-bankBlue-800 flex flex-wrap items-center justify-between gap-2">
-          <span><strong>แก้ไขยอดแบบสด (Inline Edit):</strong> คุณสามารถพิมพ์ปรับตัวเลขในช่อง <strong>"2. ชำระเงินต้น"</strong> (สีฟ้า) หรือ <strong>"7. ส่งเงินสะสมเดือนนี้"</strong> (สีชมพู) แล้วกด Enter หรือคลิกออกเพื่อบันทึกลง Supabase ทันที</span>
-          <span class="font-semibold">ดอกเบี้ยคำนวณอัตโนมัติ = 1% ของเงินต้นยกมา</span>
+        <div class="p-3.5 rounded-2xl bg-bankBlue-50 border border-bankBlue-200 text-xs text-bankBlue-800 flex flex-wrap items-center justify-between gap-2">
+          <span><strong>แก้ไขยอดประจำเดือน:</strong> พิมพ์ปรับตัวเลขในช่อง <strong>"2. ชำระเงินต้น"</strong> (สีฟ้า) หรือ <strong>"7. ส่งเงินสะสมเดือนนี้"</strong> (สีชมพู) แล้วกด Enter เพื่อบันทึกทันที</span>
+          <span class="font-bold">ดอกเบี้ยคำนวณอัตโนมัติ = 1% ของเงินต้นยกมา</span>
         </div>
 
         <!-- 16-Column Ledger Table -->
@@ -327,26 +330,26 @@
           <table class="ledger-table">
             <thead>
               <tr>
-                <th rowspan="3" class="ledger-sticky-col-1 bg-slate-100 text-slate-700">ที่</th>
-                <th rowspan="3" class="ledger-sticky-col-2 bg-slate-100 text-slate-700 text-left min-w-[170px]">ชื่อ - สกุล</th>
-                <th colspan="7" class="bg-sky-100/90 text-sky-900">ลูกหนี้ (เงินกู้สวัสดิการ)</th>
-                <th colspan="3" class="bg-pink-100/90 text-pink-900">เจ้าหนี้ (เงินสะสม)</th>
-                <th rowspan="2" class="bg-indigo-100/90 text-indigo-900">สถานะสุทธิ</th>
-                <th rowspan="2" class="bg-emerald-100/90 text-emerald-900">รวมชำระสุทธิ</th>
+                <th rowspan="3" class="ledger-sticky-col-1 bg-slate-100 text-slate-800">ที่</th>
+                <th rowspan="3" class="ledger-sticky-col-2 bg-slate-100 text-slate-800 text-left min-w-[175px]">ชื่อ - สกุล</th>
+                <th colspan="7" class="bg-sky-100 text-sky-900">ลูกหนี้ (เงินกู้สวัสดิการ)</th>
+                <th colspan="3" class="bg-pink-100 text-pink-900">เจ้าหนี้ (เงินสะสม)</th>
+                <th rowspan="2" class="bg-indigo-100 text-indigo-900">สถานะสุทธิ</th>
+                <th rowspan="2" class="bg-emerald-100 text-emerald-900">รวมชำระสุทธิ</th>
               </tr>
               <tr>
-                <th class="bg-sky-50 text-sky-800">ประเภท</th>
-                <th class="bg-sky-50 text-sky-800">ต้นยกมา</th>
-                <th class="bg-sky-50 text-sky-800">งวดที่</th>
-                <th class="bg-sky-50 text-sky-800">ชำระต้น</th>
-                <th class="bg-sky-50 text-sky-800">ดอกเบี้ย 1%</th>
-                <th class="bg-sky-50 text-sky-800">รวมชำระ</th>
-                <th class="bg-sky-50 text-sky-800">ต้นยกไป</th>
-                <th class="bg-pink-50 text-pink-800">สะสมยกมา</th>
-                <th class="bg-pink-50 text-pink-800">ส่งเดือนนี้</th>
-                <th class="bg-pink-50 text-pink-800">สะสมยกไป</th>
+                <th class="bg-sky-50 text-sky-900">ประเภท</th>
+                <th class="bg-sky-50 text-sky-900">ต้นยกมา</th>
+                <th class="bg-sky-50 text-sky-900">งวดที่</th>
+                <th class="bg-sky-50 text-sky-900">ชำระต้น</th>
+                <th class="bg-sky-50 text-sky-900">ดอกเบี้ย 1%</th>
+                <th class="bg-sky-50 text-sky-900">รวมชำระ</th>
+                <th class="bg-sky-50 text-sky-900">ต้นยกไป</th>
+                <th class="bg-pink-50 text-pink-900">สะสมยกมา</th>
+                <th class="bg-pink-50 text-pink-900">ส่งเดือนนี้</th>
+                <th class="bg-pink-50 text-pink-900">สะสมยกไป</th>
               </tr>
-              <tr class="text-[10px] text-slate-500">
+              <tr class="text-[11px] text-slate-600">
                 <th class="bg-slate-50">การกู้</th>
                 <th class="bg-slate-50">1</th>
                 <th class="bg-slate-50">-</th>
@@ -370,7 +373,7 @@
       <!-- 2 ตารางท้ายบัญชีคุม ตรงตามชีต Excel เดิม (ผู้ประสงค์กู้ต้นเดือน + รายการค้ำประกัน) -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="kpi-card p-5 space-y-3">
-          <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+          <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
             <i data-lucide="file-plus-2" class="w-4 h-4 text-bankBlue-600"></i>
             <span>รายชื่อผู้ประสงค์กู้ในงวดปัจจุบัน</span>
           </h3>
@@ -378,7 +381,7 @@
         </div>
 
         <div class="kpi-card p-5 space-y-3">
-          <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+          <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
             <i data-lucide="shield-check" class="w-4 h-4 text-bankPink-600"></i>
             <span>ทะเบียนคุมรายการค้ำประกันที่ยังมีผลอยู่</span>
           </h3>
@@ -391,14 +394,14 @@
          TAB 4: MEMBER MANAGEMENT & SAVINGS TRANSACTIONS
     ======================================================================= -->
     <section id="tab-members" class="admin-tab-panel hidden space-y-5">
-      <div class="kpi-card p-5 space-y-4">
+      <div class="kpi-card p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="users" class="w-5 h-5 text-bankBlue-600"></i>
               <span>จัดการทะเบียนสมาชิกและบัญชีเงินสะสม</span>
             </h2>
-            <p class="text-xs text-slate-500">เพิ่ม/แก้ไขข้อมูลสมาชิก บันทึกฝาก-ถอนเงินสะสม คืนหุ้นลาออก และรีเซ็ตรหัสผ่าน/ปลดล็อกบัญชี</p>
+            <p class="text-xs text-slate-600 mt-0.5">เพิ่ม/แก้ไขข้อมูลสมาชิก บันทึกฝาก-ถอนเงินสะสม คืนหุ้นลาออก และรีเซ็ตรหัสผ่าน/ปลดล็อกบัญชี</p>
           </div>
           <button type="button" id="btn-open-add-member" class="btn-primary">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
@@ -407,12 +410,12 @@
         </div>
 
         <!-- Search & Status Filter -->
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
           <div class="relative flex-1 min-w-[220px] max-w-sm">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="mem-search-input" type="text" placeholder="ค้นหาชื่อ-สกุล, รหัสสมาชิก, หรือ username..." class="form-input pl-9 py-2 text-xs" />
+            <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="mem-search-input" type="text" placeholder="ค้นหาชื่อ-สกุล, รหัสสมาชิก, หรือ username..." class="form-input pl-10 py-2.5 text-xs" />
           </div>
-          <select id="mem-status-filter" class="form-select w-auto py-2 text-xs">
+          <select id="mem-status-filter" class="form-select w-auto py-2.5 text-xs font-semibold">
             <option value="all">สถานะทั้งหมด</option>
             <option value="active" selected>ใช้งานอยู่ (Active)</option>
             <option value="resigned">ลาออกแล้ว (Resigned)</option>
@@ -422,42 +425,42 @@
         <!-- Members Table -->
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
           <table class="w-full text-xs text-left min-w-[920px]">
-            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <thead class="bg-slate-100 text-slate-800 border-b border-slate-200">
               <tr>
-                <th class="p-3">รหัส</th>
-                <th class="p-3">ชื่อ - สกุล / Username</th>
-                <th class="p-3">บทบาท &amp; สถานะ</th>
-                <th class="p-3 text-right">เงินเดือน</th>
-                <th class="p-3 text-right">เงินสะสมคงเหลือ</th>
-                <th class="p-3 text-right">ส่งสะสม/เดือน</th>
-                <th class="p-3 text-right">หนี้คงเหลือรวม</th>
-                <th class="p-3 text-center">จัดการ</th>
+                <th class="p-3.5">รหัส</th>
+                <th class="p-3.5">ชื่อ - สกุล / Username</th>
+                <th class="p-3.5">บทบาท &amp; สถานะ</th>
+                <th class="p-3.5 text-right">เงินเดือน</th>
+                <th class="p-3.5 text-right">เงินสะสมคงเหลือ</th>
+                <th class="p-3.5 text-right">ส่งสะสม/เดือน</th>
+                <th class="p-3.5 text-right">หนี้คงเหลือรวม</th>
+                <th class="p-3.5 text-center">จัดการ</th>
               </tr>
             </thead>
-            <tbody id="admin-members-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tbody id="admin-members-tbody" class="divide-y divide-slate-200 tabular-nums bg-white"></tbody>
           </table>
         </div>
       </div>
 
       <!-- Recent Savings Transactions across entire fund -->
-      <div class="kpi-card p-5 space-y-3">
+      <div class="kpi-card p-5 sm:p-6 space-y-3">
         <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
           <i data-lucide="arrow-left-right" class="w-4 h-4 text-bankPink-600"></i>
           <span>ประวัติการเคลื่อนไหวเงินสะสมล่าสุด (ทั้งกองทุน)</span>
         </h3>
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
           <table class="w-full text-xs text-left min-w-[700px]">
-            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <thead class="bg-slate-100 text-slate-800 border-b border-slate-200">
               <tr>
-                <th class="p-3">วัน-เวลา</th>
-                <th class="p-3">สมาชิก</th>
-                <th class="p-3">ประเภทรายการ</th>
-                <th class="p-3 text-right">จำนวนเงิน</th>
-                <th class="p-3 text-right">ยอดคงเหลือ</th>
-                <th class="p-3">หมายเหตุ / ผู้บันทึก</th>
+                <th class="p-3.5">วัน-เวลา</th>
+                <th class="p-3.5">สมาชิก</th>
+                <th class="p-3.5">ประเภทรายการ</th>
+                <th class="p-3.5 text-right">จำนวนเงิน</th>
+                <th class="p-3.5 text-right">ยอดคงเหลือ</th>
+                <th class="p-3.5">หมายเหตุ / ผู้บันทึก</th>
               </tr>
             </thead>
-            <tbody id="admin-savings-tx-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tbody id="admin-savings-tx-tbody" class="divide-y divide-slate-200 tabular-nums bg-white"></tbody>
           </table>
         </div>
       </div>
@@ -467,29 +470,29 @@
          TAB 5: CLOSED PERIOD HISTORY (SNAPSHOT ARCHIVE)
     ======================================================================= -->
     <section id="tab-history" class="admin-tab-panel hidden space-y-4">
-      <div class="kpi-card p-5 space-y-4">
+      <div class="kpi-card p-5 sm:p-6 space-y-4">
         <div>
           <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
             <i data-lucide="archive" class="w-5 h-5 text-bankBlue-600"></i>
             <span>ประวัติงวดบัญชีประจำเดือนที่ปิดแล้ว</span>
           </h2>
-          <p class="text-xs text-slate-500">สรุปยอดรับชำระเงินต้น ดอกเบี้ยรับ 1% และเงินสะสมในแต่ละงวดที่ทำการปิดงวดยกยอดเรียบร้อยแล้ว</p>
+          <p class="text-xs text-slate-600 mt-0.5">สรุปยอดรับชำระเงินต้น ดอกเบี้ยรับ 1% และเงินสะสมในแต่ละงวดที่ทำการปิดงวดยกยอดเรียบร้อยแล้ว</p>
         </div>
 
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
           <table class="w-full text-xs text-left min-w-[760px]">
-            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <thead class="bg-slate-100 text-slate-800 border-b border-slate-200">
               <tr>
-                <th class="p-3">งวดประจำเดือน</th>
-                <th class="p-3">รอบลูกหนี้ / เจ้าหนี้</th>
-                <th class="p-3 text-right">รับชำระเงินต้น</th>
-                <th class="p-3 text-right">รับดอกเบี้ย (1%)</th>
-                <th class="p-3 text-right">รับเงินสะสม</th>
-                <th class="p-3 text-right">รวมชำระสุทธิ</th>
-                <th class="p-3">ผู้ปิดงวด / วัน-เวลา</th>
+                <th class="p-3.5">งวดประจำเดือน</th>
+                <th class="p-3.5">รอบลูกหนี้ / เจ้าหนี้</th>
+                <th class="p-3.5 text-right">รับชำระเงินต้น</th>
+                <th class="p-3.5 text-right">รับดอกเบี้ย (1%)</th>
+                <th class="p-3.5 text-right">รับเงินสะสม</th>
+                <th class="p-3.5 text-right">รวมชำระสุทธิ</th>
+                <th class="p-3.5">ผู้ปิดงวด / วัน-เวลา</th>
               </tr>
             </thead>
-            <tbody id="admin-history-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tbody id="admin-history-tbody" class="divide-y divide-slate-200 tabular-nums bg-white"></tbody>
           </table>
         </div>
       </div>
@@ -499,34 +502,34 @@
          TAB 6: SECURITY & AUDIT LOGS
     ======================================================================= -->
     <section id="tab-audit" class="admin-tab-panel hidden space-y-4">
-      <div class="kpi-card p-5 space-y-4">
+      <div class="kpi-card p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="shield-alert" class="w-5 h-5 text-bankPink-600"></i>
               <span>บันทึกความปลอดภัยและประวัติการใช้งาน (Audit Logs)</span>
             </h2>
-            <p class="text-xs text-slate-500">บันทึกอัตโนมัติฝั่งฐานข้อมูลทุกครั้งที่มีการเข้าสู่ระบบ เปลี่ยนรหัส แก้ไขยอด อนุมัติ หรือปิดงวด</p>
+            <p class="text-xs text-slate-600 mt-0.5">บันทึกอัตโนมัติฝั่งฐานข้อมูลทุกครั้งที่มีการเข้าสู่ระบบ เปลี่ยนรหัส แก้ไขยอด อนุมัติ หรือปิดงวด</p>
           </div>
-          <div class="relative w-full sm:w-64">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="audit-search-input" type="text" placeholder="ค้นหาผู้ดำเนินการหรือกิจกรรม..." class="form-input pl-9 py-2 text-xs" />
+          <div class="relative w-full sm:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="audit-search-input" type="text" placeholder="ค้นหาผู้ดำเนินการหรือกิจกรรม..." class="form-input pl-10 py-2.5 text-xs" />
           </div>
         </div>
 
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
           <table class="w-full text-xs text-left min-w-[780px]">
-            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <thead class="bg-slate-100 text-slate-800 border-b border-slate-200">
               <tr>
-                <th class="p-3">วัน-เวลา</th>
-                <th class="p-3">ผู้ดำเนินการ</th>
-                <th class="p-3">บทบาท</th>
-                <th class="p-3">กิจกรรม (Action)</th>
-                <th class="p-3">รายการอ้างอิง</th>
-                <th class="p-3">รายละเอียด</th>
+                <th class="p-3.5">วัน-เวลา</th>
+                <th class="p-3.5">ผู้ดำเนินการ</th>
+                <th class="p-3.5">บทบาท</th>
+                <th class="p-3.5">กิจกรรม (Action)</th>
+                <th class="p-3.5">รายการอ้างอิง</th>
+                <th class="p-3.5">รายละเอียด</th>
               </tr>
             </thead>
-            <tbody id="admin-audit-tbody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="admin-audit-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
           </table>
         </div>
       </div>
@@ -539,10 +542,10 @@
   ========================================================================= -->
   <div id="review-modal" class="modal-overlay hidden no-print">
     <div class="modal-panel max-w-6xl">
-      <div class="px-5 py-3.5 hero-gradient text-white flex items-center justify-between gap-2">
+      <div class="px-5 py-4 hero-gradient text-white flex items-center justify-between gap-2">
         <div>
-          <h3 id="rv-title" class="font-bold text-sm sm:text-base">ตรวจสอบบัญชีคำขอกู้</h3>
-          <div id="rv-sub" class="text-[11px] text-sky-100">-</div>
+          <h3 id="rv-title" class="font-bold text-base">ตรวจสอบบัญชีคำขอกู้</h3>
+          <div id="rv-sub" class="text-xs text-sky-100">-</div>
         </div>
         <button type="button" id="btn-close-review" class="p-1.5 rounded-xl hover:bg-white/20">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -556,39 +559,39 @@
             <!-- Populated by JS -->
           </div>
 
-          <div id="rv-admin-action-panel" class="space-y-3 text-xs">
+          <div id="rv-admin-action-panel" class="space-y-3.5 text-xs">
             <div>
-              <label class="form-label">ความเห็นผู้ตรวจบัญชี / คณะกรรมการ (แสดงเครื่องหมาย ✓ บนแผ่น 1)</label>
+              <label for="rv-decision" class="form-label">ความเห็นผู้ตรวจบัญชี / คณะกรรมการ (แสดงเครื่องหมาย ✓ บนแผ่น 1)</label>
               <select id="rv-decision" class="form-select font-semibold">
                 <option value="approve">สมควร อนุมัติ</option>
                 <option value="reject">สมควร ไม่อนุมัติ</option>
               </select>
             </div>
             <div>
-              <label class="form-label">บันทึกเพิ่มเติมถึงท่านประธานสวัสดิการ</label>
+              <label for="rv-note" class="form-label">บันทึกเพิ่มเติมถึงท่านประธานสวัสดิการ</label>
               <textarea id="rv-note" rows="3" class="form-textarea" placeholder="เช่น ตรวจสอบบัญชีแล้ว ยอดเงินสะสมและหนี้คงค้างถูกต้อง เห็นสมควรอนุมัติ"></textarea>
             </div>
-            <button type="button" id="btn-submit-verify" class="btn-primary w-full py-2.5">
+            <button type="button" id="btn-submit-verify" class="btn-primary w-full py-3">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i>
               <span>บันทึกผลตรวจบัญชี &amp; ส่งเสนอประธาน</span>
             </button>
           </div>
 
-          <div id="rv-readonly-panel" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+          <div id="rv-readonly-panel" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
             <!-- Populated when status != pending_admin -->
           </div>
         </div>
 
         <!-- ฝั่งขวา (8 Cols): พรีวิวเอกสาร A4 ทั้ง 3 แผ่นแบบ Real-time -->
-        <div class="lg:col-span-8 flex flex-col bg-slate-200/70 overflow-hidden">
+        <div class="lg:col-span-8 flex flex-col bg-slate-200/75 overflow-hidden">
           <div class="px-4 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-              <button type="button" data-rv-doc="1" class="rv-doc-tab px-3 py-1 rounded-lg text-xs font-bold bg-white text-bankBlue-700 shadow-xs">แผ่น 1: ใบคำขอกู้</button>
-              <button type="button" data-rv-doc="2" class="rv-doc-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">แผ่น 2: สัญญากู้เงิน</button>
-              <button type="button" data-rv-doc="3" id="rv-doc-tab-3" class="rv-doc-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">แผ่น 3: สัญญาค้ำประกัน</button>
+              <button type="button" data-rv-doc="1" class="rv-doc-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-bankBlue-700 shadow-xs">แผ่น 1: ใบคำขอกู้</button>
+              <button type="button" data-rv-doc="2" class="rv-doc-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">แผ่น 2: สัญญากู้เงิน</button>
+              <button type="button" data-rv-doc="3" id="rv-doc-tab-3" class="rv-doc-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">แผ่น 3: สัญญาค้ำประกัน</button>
             </div>
-            <button type="button" id="btn-rv-print-all" class="btn-blue py-1.5 px-3 text-xs">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <button type="button" id="btn-rv-print-all" class="btn-blue py-1.5 px-3.5 text-xs">
+              <i data-lucide="printer" class="w-4 h-4"></i>
               <span>พิมพ์ / PDF ทั้งชุด</span>
             </button>
           </div>
@@ -608,21 +611,21 @@
           <i data-lucide="user-plus" class="w-5 h-5"></i>
           <span>เพิ่มสมาชิกใหม่</span>
         </h3>
-        <button type="button" id="btn-close-member-modal" class="p-1 rounded-lg hover:bg-white/20">
+        <button type="button" id="btn-close-member-modal" class="p-1.5 rounded-xl hover:bg-white/20">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form id="member-upsert-form" class="p-5 overflow-y-auto space-y-3.5 text-xs custom-scrollbar">
+      <form id="member-upsert-form" class="p-5 overflow-y-auto space-y-4 text-xs custom-scrollbar">
         <input id="mm-id" type="hidden" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
-            <label class="form-label">รหัสสมาชิก</label>
+            <label for="mm-code" class="form-label">รหัสสมาชิก</label>
             <input id="mm-code" type="text" placeholder="อัตโนมัติ (PDC-xxx)" class="form-input font-mono" />
           </div>
           <div>
-            <label class="form-label">คำนำหน้า *</label>
+            <label for="mm-prefix" class="form-label">คำนำหน้า *</label>
             <select id="mm-prefix" class="form-select">
               <option value="นาย">นาย</option>
               <option value="นาง">นาง</option>
@@ -631,22 +634,22 @@
             </select>
           </div>
           <div class="sm:col-span-2">
-            <label class="form-label">ชื่อ - นามสกุล *</label>
-            <input id="mm-name" type="text" required placeholder="เช่น สมชาย ใจดี" class="form-input" />
+            <label for="mm-name" class="form-label">ชื่อ - นามสกุล *</label>
+            <input id="mm-name" type="text" required placeholder="กรอกชื่อและนามสกุล" class="form-input" />
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
-            <label class="form-label">Username (Login) *</label>
+            <label for="mm-username" class="form-label">Username (Login) *</label>
             <input id="mm-username" type="text" required placeholder="ภาษาอังกฤษตัวเล็ก" class="form-input font-mono" />
           </div>
           <div>
-            <label class="form-label" id="mm-pwd-label">รหัสผ่าน *</label>
+            <label for="mm-password" class="form-label" id="mm-pwd-label">รหัสผ่าน *</label>
             <input id="mm-password" type="password" placeholder="อย่างน้อย 4 ตัว" class="form-input" />
           </div>
           <div>
-            <label class="form-label">บทบาทสิทธิ์</label>
+            <label for="mm-role" class="form-label">บทบาทสิทธิ์</label>
             <select id="mm-role" class="form-select">
               <option value="member">สมาชิก (member)</option>
               <option value="admin">แอดมิน/เหรัญญิก (admin)</option>
@@ -654,7 +657,7 @@
             </select>
           </div>
           <div>
-            <label class="form-label">สถานะบัญชี</label>
+            <label for="mm-status" class="form-label">สถานะบัญชี</label>
             <select id="mm-status" class="form-select">
               <option value="active">ใช้งานอยู่ (Active)</option>
               <option value="resigned">ลาออก (ปิดสิทธิ์เข้าใช้)</option>
@@ -662,49 +665,49 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="form-label">ตำแหน่ง</label>
+            <label for="mm-position" class="form-label">ตำแหน่ง</label>
             <input id="mm-position" type="text" value="ครูผู้สอน" class="form-input" />
           </div>
           <div>
-            <label class="form-label">อายุ (ปี)</label>
+            <label for="mm-age" class="form-label">อายุ (ปี)</label>
             <input id="mm-age" type="text" value="35" class="form-input" />
           </div>
           <div>
-            <label class="form-label">เบอร์โทรศัพท์</label>
+            <label for="mm-phone" class="form-label">เบอร์โทรศัพท์</label>
             <input id="mm-phone" type="text" placeholder="08x-xxx-xxxx" class="form-input" />
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-2xl bg-bankBlue-50/60 border border-bankBlue-200/80">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-bankBlue-50 border border-bankBlue-200">
           <div>
-            <label class="form-label">อัตราเงินเดือน (บาท)</label>
+            <label for="mm-salary" class="form-label">อัตราเงินเดือน (บาท)</label>
             <input id="mm-salary" type="number" min="0" step="100" value="18000" class="form-input font-semibold" />
           </div>
           <div>
-            <label class="form-label">ยอดเงินสะสมยกมา (บาท)</label>
+            <label for="mm-savings" class="form-label">ยอดเงินสะสมยกมา (บาท)</label>
             <input id="mm-savings" type="number" min="0" step="100" value="0" class="form-input font-bold text-bankBlue-700" />
           </div>
           <div>
-            <label class="form-label">ส่งเงินสะสม / เดือน (บาท)</label>
+            <label for="mm-monthly" class="form-label">ส่งเงินสะสม / เดือน (บาท)</label>
             <input id="mm-monthly" type="number" min="0" step="100" value="500" class="form-input font-bold text-bankPink-700" />
           </div>
         </div>
 
-        <div class="pt-1 border-t border-slate-100">
-          <div class="font-bold text-slate-700 mb-2">ที่อยู่สำหรับใช้ในสัญญากู้และค้ำประกัน</div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <div><label class="form-label">บ้านเลขที่</label><input id="mm-house" type="text" value="-" class="form-input" /></div>
-            <div><label class="form-label">หมู่ที่</label><input id="mm-moo" type="text" value="-" class="form-input" /></div>
-            <div><label class="form-label">ถนน</label><input id="mm-road" type="text" value="-" class="form-input" /></div>
-            <div><label class="form-label">ตำบล</label><input id="mm-subdistrict" type="text" value="เสนา" class="form-input" /></div>
-            <div><label class="form-label">อำเภอ</label><input id="mm-district" type="text" value="เสนา" class="form-input" /></div>
-            <div><label class="form-label">จังหวัด</label><input id="mm-province" type="text" value="พระนครศรีอยุธยา" class="form-input" /></div>
+        <div class="pt-2 border-t border-slate-200">
+          <div class="font-bold text-slate-800 mb-2.5">ที่อยู่สำหรับใช้ในสัญญากู้และค้ำประกัน</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div><label for="mm-house" class="form-label">บ้านเลขที่</label><input id="mm-house" type="text" value="-" class="form-input" /></div>
+            <div><label for="mm-moo" class="form-label">หมู่ที่</label><input id="mm-moo" type="text" value="-" class="form-input" /></div>
+            <div><label for="mm-road" class="form-label">ถนน</label><input id="mm-road" type="text" value="-" class="form-input" /></div>
+            <div><label for="mm-subdistrict" class="form-label">ตำบล</label><input id="mm-subdistrict" type="text" value="เสนา" class="form-input" /></div>
+            <div><label for="mm-district" class="form-label">อำเภอ</label><input id="mm-district" type="text" value="เสนา" class="form-input" /></div>
+            <div><label for="mm-province" class="form-label">จังหวัด</label><input id="mm-province" type="text" value="พระนครศรีอยุธยา" class="form-input" /></div>
           </div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-200">
           <button type="button" id="btn-cancel-member-modal" class="btn-outline">ยกเลิก</button>
           <button type="submit" id="btn-save-member" class="btn-primary">บันทึกข้อมูลสมาชิก</button>
         </div>
@@ -722,23 +725,23 @@
           <i data-lucide="piggy-bank" class="w-5 h-5"></i>
           <span>ทำรายการเงินสะสมสมาชิก</span>
         </h3>
-        <button type="button" id="btn-close-sav-modal" class="p-1 rounded-lg hover:bg-white/20">
+        <button type="button" id="btn-close-sav-modal" class="p-1.5 rounded-xl hover:bg-white/20">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form id="savings-adjust-form" class="p-5 space-y-3.5 text-xs">
+      <form id="savings-adjust-form" class="p-5 space-y-4 text-xs">
         <input id="sa-member-id" type="hidden" />
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="font-bold text-sm text-slate-900" id="sa-member-name">-</div>
-          <div class="flex items-center justify-between text-slate-500">
+          <div class="flex items-center justify-between text-slate-600">
             <span>ยอดเงินสะสมปัจจุบัน</span>
-            <strong id="sa-current-bal" class="text-bankBlue-700 text-sm tabular-nums">฿0</strong>
+            <strong id="sa-current-bal" class="text-bankBlue-700 text-base tabular-nums">฿0</strong>
           </div>
         </div>
 
         <div>
-          <label class="form-label">ประเภทรายการ *</label>
+          <label for="sa-tx-type" class="form-label">ประเภทรายการ *</label>
           <select id="sa-tx-type" class="form-select font-semibold">
             <option value="withdrawal">ถอนเงินสะสม (เช่น ยอดเกิน 50,000 บาท)</option>
             <option value="deposit">ฝากเงินสะสมเพิ่มเติม</option>
@@ -748,21 +751,21 @@
         </div>
 
         <div>
-          <label class="form-label">จำนวนเงิน (บาท) *</label>
+          <label for="sa-amount" class="form-label">จำนวนเงิน (บาท) *</label>
           <input id="sa-amount" type="number" min="1" step="0.01" required class="form-input font-bold text-base text-bankPink-700" placeholder="ระบุจำนวนเงิน" />
         </div>
 
-        <div class="p-3 rounded-xl bg-bankBlue-50 border border-bankBlue-200 flex items-center justify-between">
-          <span class="text-slate-600">ยอดเงินสะสมคงเหลือหลังทำรายการ</span>
-          <strong id="sa-preview-bal" class="text-sm text-bankBlue-700 tabular-nums">฿0</strong>
+        <div class="p-3.5 rounded-xl bg-bankBlue-50 border border-bankBlue-200 flex items-center justify-between">
+          <span class="font-medium text-slate-700">ยอดเงินสะสมคงเหลือหลังทำรายการ</span>
+          <strong id="sa-preview-bal" class="text-base text-bankBlue-700 tabular-nums">฿0</strong>
         </div>
 
         <div>
-          <label class="form-label">หมายเหตุ / เลขที่เอกสารอ้างอิง *</label>
+          <label for="sa-note" class="form-label">หมายเหตุ / เลขที่เอกสารอ้างอิง *</label>
           <input id="sa-note" type="text" required placeholder="เช่น แจ้งขอถอนหุ้นยอดเกิน 50,000 บาท ประจำเดือน ธ.ค. 69" class="form-input" />
         </div>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-200">
           <button type="button" id="btn-cancel-sav-modal" class="btn-outline">ยกเลิก</button>
           <button type="submit" id="btn-save-sav-adjust" class="btn-pink">ยืนยันทำรายการเงินสะสม</button>
         </div>
@@ -780,22 +783,22 @@
           <i data-lucide="unlock" class="w-5 h-5"></i>
           <span>รีเซ็ตรหัสผ่าน &amp; ปลดล็อกบัญชี</span>
         </h3>
-        <button type="button" id="btn-close-rst-modal" class="p-1 rounded-lg hover:bg-white/20">
+        <button type="button" id="btn-close-rst-modal" class="p-1.5 rounded-xl hover:bg-white/20">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form id="reset-pwd-form" class="p-5 space-y-3.5 text-xs">
+      <form id="reset-pwd-form" class="p-5 space-y-4 text-xs">
         <input id="rp-member-id" type="hidden" />
-        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 leading-relaxed">
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 leading-relaxed">
           กำลังรีเซ็ตรหัสผ่านให้ <strong id="rp-member-name">-</strong><br />
           ระบบจะปลดล็อกบัญชีทันที ยกเลิกการล็อกอินเก่าทั้งหมด และแจ้งให้สมาชิกเปลี่ยนรหัสใหม่เมื่อเข้าสู่ระบบครั้งถัดไป
         </div>
         <div>
-          <label class="form-label">รหัสผ่านชั่วคราวใหม่ (อย่างน้อย 4 ตัวอักษร) *</label>
-          <input id="rp-new-pwd" type="text" required minlength="4" value="1234" class="form-input font-mono font-bold" />
+          <label for="rp-new-pwd" class="form-label">รหัสผ่านชั่วคราวใหม่ (อย่างน้อย 4 ตัวอักษร) *</label>
+          <input id="rp-new-pwd" type="text" required minlength="4" value="1234" class="form-input font-mono font-bold text-base" />
         </div>
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-200">
           <button type="button" id="btn-cancel-rst-modal" class="btn-outline">ยกเลิก</button>
           <button type="submit" id="btn-submit-rst-pwd" class="btn-blue">ยืนยันรีเซ็ต &amp; ปลดล็อก</button>
         </div>
@@ -841,11 +844,7 @@
       // -----------------------------------------------------------------------
       window.addEventListener('DOMContentLoaded', async () => {
         if (window.lucide) window.lucide.createIcons();
-
-        if (!window.PDC || !window.PDC_DOCS) {
-          document.getElementById('missing-deps-banner').classList.remove('hidden');
-          return;
-        }
+        if (!window.PDC || !window.PDC_DOCS) return;
 
         bindStaticEvents();
 
@@ -872,6 +871,10 @@
         document.getElementById('header-user-pos').textContent = state.user.position || 'เหรัญญิก / ผู้ทำบัญชี';
         document.getElementById('header-avatar').textContent = (state.user.fullNameOnly || 'อ').charAt(0);
 
+        // แบนเนอร์แจ้งเปลี่ยนรหัสผ่านเริ่มต้น
+        const mustChange = Boolean(state.user.mustChangePassword);
+        document.getElementById('must-change-pwd-banner').classList.toggle('hidden', !mustChange);
+
         // Pending admin verification badge
         const pendingAdminCount = state.requests.filter(r => r.status === 'pending_admin').length;
         const badge = document.getElementById('badge-pending-admin');
@@ -888,7 +891,7 @@
       }
 
       async function refreshData(showNotify = false) {
-        PDC.showGlobalLoader(true, 'กำลังอัปเดตข้อมูลล่าสุดจาก Supabase...');
+        PDC.showGlobalLoader(true, 'กำลังอัปเดตข้อมูลล่าสุด...');
         try {
           const boot = await PDC.api.getBootstrap();
           if (boot && boot.ok) {
@@ -944,7 +947,7 @@
         const qBox = document.getElementById('ov-pending-queue');
         if (!pendingAdmin.length) {
           qBox.innerHTML = `
-            <div class="p-6 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">
+            <div class="p-7 rounded-2xl border border-dashed border-slate-300 text-center text-xs font-medium text-slate-600">
               ไม่มีคำขอกู้ค้างรอตรวจบัญชีในขณะนี้
             </div>
           `;
@@ -954,18 +957,18 @@
             const m = state.members.find(x => x.id === req.memberId);
             const eff = PDC_DOCS.getEffectiveContractTotal(f);
             return `
-              <div class="p-4 rounded-2xl bg-bankPink-50/40 border border-bankPink-200/80 flex flex-wrap items-center justify-between gap-3">
+              <div class="p-4 rounded-2xl bg-bankPink-50/50 border border-bankPink-200 flex flex-wrap items-center justify-between gap-3">
                 <div class="space-y-1">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-mono font-bold text-xs text-bankBlue-700">${PDC.esc(req.id)}</span>
                     <span class="badge-pill badge-pink">${PDC.esc(PDC.getLoanTypeLabel(f.loanType))}</span>
-                    <span class="text-xs font-bold text-slate-800">${PDC.esc(m ? PDC.memberFullName(m) : f.fullNameOnly)}</span>
+                    <span class="text-sm font-bold text-slate-900">${PDC.esc(m ? PDC.memberFullName(m) : f.fullNameOnly)}</span>
                   </div>
-                  <div class="text-[11px] text-slate-500">
-                    ขอกู้ <strong>฿${PDC.fmt(f.loanAmount)}</strong> (ยอดสัญญา ฿${PDC.fmt(eff)} • ${f.installments} งวด) • ยื่นเมื่อ ${PDC.esc(req.createdAt)}
+                  <div class="text-xs text-slate-600">
+                    ขอกู้ <strong class="text-slate-900">฿${PDC.fmt(f.loanAmount)}</strong> (ยอดสัญญา ฿${PDC.fmt(eff)} • ${f.installments} งวด) • ยื่นเมื่อ ${PDC.esc(req.createdAt)}
                   </div>
                 </div>
-                <button type="button" data-open-review="${PDC.esc(req.id)}" class="btn-primary py-2 px-3.5 text-xs">
+                <button type="button" data-open-review="${PDC.esc(req.id)}" class="btn-primary py-2 px-4 text-xs">
                   <i data-lucide="file-search" class="w-4 h-4"></i>
                   <span>ตรวจบัญชี &amp; A4</span>
                 </button>
@@ -984,35 +987,35 @@
         const netLiquidity = totals.sCF - totals.pCF;
 
         document.getElementById('ov-fund-health').innerHTML = `
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-slate-600">อัตราส่วนหนี้คงเหลือต่อเงินสะสม (Loan-to-Savings)</span>
-              <strong class="${ratioPct > 85 ? 'text-bankPink-600' : 'text-bankBlue-700'}">${ratioPct}%</strong>
+              <span class="font-semibold text-slate-700">อัตราส่วนหนี้คงเหลือต่อเงินสะสม (Loan-to-Savings)</span>
+              <strong class="text-sm ${ratioPct > 85 ? 'text-bankPink-700' : 'text-bankBlue-700'}">${ratioPct}%</strong>
             </div>
-            <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+            <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
               <div class="h-full rounded-full hero-gradient" style="width:${ratioPct}%"></div>
             </div>
-            <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+            <div class="flex items-center justify-between text-xs text-slate-700 pt-1">
               <span>ส่วนต่างสภาพคล่องสุทธิ (ช่อง 9 รวม)</span>
-              <strong class="${netLiquidity >= 0 ? 'text-emerald-700' : 'text-rose-600'} tabular-nums">${netLiquidity >= 0 ? '+' : ''}฿${PDC.fmt(netLiquidity)}</strong>
+              <strong class="${netLiquidity >= 0 ? 'text-emerald-700' : 'text-rose-700'} tabular-nums">${netLiquidity >= 0 ? '+' : ''}฿${PDC.fmt(netLiquidity)}</strong>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="p-3.5 rounded-2xl bg-bankBlue-50/70 border border-bankBlue-200/70">
-              <div class="text-[11px] text-slate-500">สัญญาเงินกู้ปกติ</div>
-              <div class="text-base font-bold text-bankBlue-700 mt-0.5">${normalLoans.length} สัญญา</div>
-              <div class="text-[11px] text-slate-600 tabular-nums">คงเหลือ ฿${PDC.fmt(normalLoans.reduce((s, l) => s + Number(l.remaining || 0), 0))}</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-bankBlue-50 border border-bankBlue-200">
+              <div class="text-xs font-semibold text-slate-700">สัญญาเงินกู้ปกติ</div>
+              <div class="text-lg font-bold text-bankBlue-700 mt-0.5">${normalLoans.length} สัญญา</div>
+              <div class="text-xs font-medium text-slate-700 tabular-nums mt-0.5">คงเหลือ ฿${PDC.fmt(normalLoans.reduce((s, l) => s + Number(l.remaining || 0), 0))}</div>
             </div>
-            <div class="p-3.5 rounded-2xl bg-bankPink-50/70 border border-bankPink-200/70">
-              <div class="text-[11px] text-slate-500">สัญญาเงินกู้ฉุกเฉิน</div>
-              <div class="text-base font-bold text-bankPink-700 mt-0.5">${emgLoans.length} สัญญา</div>
-              <div class="text-[11px] text-slate-600 tabular-nums">คงเหลือ ฿${PDC.fmt(emgLoans.reduce((s, l) => s + Number(l.remaining || 0), 0))}</div>
+            <div class="p-4 rounded-2xl bg-bankPink-50 border border-bankPink-200">
+              <div class="text-xs font-semibold text-slate-700">สัญญาเงินกู้ฉุกเฉิน</div>
+              <div class="text-lg font-bold text-bankPink-700 mt-0.5">${emgLoans.length} สัญญา</div>
+              <div class="text-xs font-medium text-slate-700 tabular-nums mt-0.5">คงเหลือ ฿${PDC.fmt(emgLoans.reduce((s, l) => s + Number(l.remaining || 0), 0))}</div>
             </div>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between">
-            <span class="text-emerald-900 font-semibold">สัญญาที่มีผู้ค้ำประกันผูกอยู่</span>
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+            <span class="text-emerald-950 font-bold">สัญญาที่มีผู้ค้ำประกันผูกอยู่</span>
             <span class="badge-pill badge-emerald">${guarantorCount} สัญญา</span>
           </div>
         `;
@@ -1039,7 +1042,7 @@
 
         const listEl = document.getElementById('admin-requests-list');
         if (!filtered.length) {
-          listEl.innerHTML = `<div class="p-8 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">ไม่พบรายการคำขอกู้ตามเงื่อนไขที่เลือก</div>`;
+          listEl.innerHTML = `<div class="p-8 rounded-2xl border border-dashed border-slate-300 text-center text-xs font-medium text-slate-600">ไม่พบรายการคำขอกู้ตามเงื่อนไขที่เลือก</div>`;
           return;
         }
 
@@ -1049,36 +1052,36 @@
           const eff = PDC_DOCS.getEffectiveContractTotal(f);
           const isPending = req.status === 'pending_admin';
           return `
-            <div class="p-4 sm:p-5 rounded-2xl border ${isPending ? 'border-bankPink-200 bg-bankPink-50/25' : 'border-slate-200 bg-white'} space-y-3">
-              <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="p-4 sm:p-5 rounded-2xl border ${isPending ? 'border-bankPink-300 bg-bankPink-50/35' : 'border-slate-200 bg-white'} space-y-3 shadow-xs">
+              <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-mono font-bold text-sm text-bankBlue-700">${PDC.esc(req.id)}</span>
                     <span class="badge-pill badge-pink">${PDC.esc(PDC.getLoanTypeLabel(f.loanType))}</span>
                     ${PDC.getStatusBadgeHTML(req.status)}
                   </div>
-                  <div class="text-sm font-bold text-slate-900 mt-1">${PDC.esc(m ? PDC.memberFullName(m) : `${f.prefix || ''}${f.fullNameOnly || ''}`)}</div>
-                  <div class="text-[11px] text-slate-500">ยื่นเมื่อ ${PDC.esc(req.createdAt)} • เพื่อ: ${PDC.esc(f.purpose || '-')}</div>
+                  <div class="text-base font-bold text-slate-900 mt-1">${PDC.esc(m ? PDC.memberFullName(m) : `${f.prefix || ''}${f.fullNameOnly || ''}`)}</div>
+                  <div class="text-xs text-slate-600 mt-0.5">ยื่นเมื่อ ${PDC.esc(req.createdAt)} • เพื่อ: ${PDC.esc(f.purpose || '-')}</div>
                 </div>
                 <div class="text-right">
-                  <div class="text-[11px] text-slate-400">ขอกู้ (ยอดรวมสัญญาใหม่)</div>
-                  <div class="text-base font-bold text-slate-900 tabular-nums">฿${PDC.fmt(f.loanAmount)} <span class="text-xs font-normal text-slate-500">(รวม ฿${PDC.fmt(eff)})</span></div>
-                  <div class="text-[11px] text-slate-500">ผ่อนต้น ฿${PDC.fmt(f.monthlyPrincipal)}/ด. • ${f.installments} งวด</div>
+                  <div class="text-xs text-slate-600">ขอกู้ (ยอดรวมสัญญาใหม่)</div>
+                  <div class="text-lg font-bold text-slate-900 tabular-nums">฿${PDC.fmt(f.loanAmount)} <span class="text-xs font-semibold text-slate-600">(รวม ฿${PDC.fmt(eff)})</span></div>
+                  <div class="text-xs text-slate-600">ผ่อนต้น ฿${PDC.fmt(f.monthlyPrincipal)}/ด. • ${f.installments} งวด</div>
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-                <div class="text-[11px] text-slate-500">
-                  ผู้ค้ำประกัน: <strong class="text-slate-700">${PDC.esc(f.includeGuarantor ? (f.guarantorName || '-') : 'ไม่แนบผู้ค้ำ')}</strong>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200/70 text-xs">
+                <div class="text-slate-600">
+                  ผู้ค้ำประกัน: <strong class="text-slate-900">${PDC.esc(f.includeGuarantor ? (f.guarantorName || '-') : 'ไม่แนบผู้ค้ำ')}</strong>
                   ${req.adminVerifiedBy ? ` • ตรวจโดย: <strong class="text-bankBlue-700">${PDC.esc(req.adminVerifiedBy)}</strong>` : ''}
                 </div>
                 <div class="flex flex-wrap gap-2">
-                  <button type="button" data-print-req="${PDC.esc(req.id)}" class="btn-outline py-1.5 px-3 text-xs">
-                    <i data-lucide="printer" class="w-3.5 h-3.5"></i><span>พิมพ์ PDF</span>
+                  <button type="button" data-print-req="${PDC.esc(req.id)}" class="btn-outline py-1.5 px-3.5 text-xs">
+                    <i data-lucide="printer" class="w-4 h-4"></i><span>พิมพ์ PDF</span>
                   </button>
-                  <button type="button" data-open-review="${PDC.esc(req.id)}" class="${isPending ? 'btn-primary' : 'btn-blue'} py-1.5 px-3.5 text-xs">
-                    <i data-lucide="${isPending ? 'file-check' : 'eye'}" class="w-3.5 h-3.5"></i>
-                    <span>${isPending ? 'ตรวจบัญชี & ส่งเสนอประธาน' : 'ดูเอกสาร A4'}</span>
+                  <button type="button" data-open-review="${PDC.esc(req.id)}" class="${isPending ? 'btn-primary' : 'btn-blue'} py-1.5 px-4 text-xs">
+                    <i data-lucide="${isPending ? 'file-check' : 'eye'}" class="w-4 h-4"></i>
+                    <span>${isPending ? 'ตรวจบัญชี &amp; ส่งเสนอประธาน' : 'ดูเอกสาร A4'}</span>
                   </button>
                 </div>
               </div>
@@ -1122,12 +1125,12 @@
             <span>ข้อมูลบัญชีจริงในระบบ (Cross-Check)</span>
             ${PDC.getStatusBadgeHTML(req.status)}
           </div>
-          <div class="space-y-1.5 pt-1 text-xs">
-            <div class="flex justify-between"><span class="text-slate-600">เงินสะสมจริงปัจจุบัน</span><strong class="text-bankBlue-700 tabular-nums">฿${PDC.fmt(liveSavings)}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-600">หนี้ค้างชำระจริงปัจจุบัน (${liveLoans.length} สัญญา)</span><strong class="text-slate-800 tabular-nums">฿${PDC.fmt(liveDebt)}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-600">วงเงินที่ขอกู้รอบนี้</span><strong class="text-bankPink-700 tabular-nums">+฿${PDC.fmt(f.loanAmount)}</strong></div>
-            <div class="flex justify-between pt-1.5 border-t border-bankBlue-200"><span class="font-semibold text-slate-700">ยอดสัญญาใหม่ (${f.installments} งวด)</span><strong class="text-slate-900 tabular-nums">฿${PDC.fmt(eff)}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-600">สถานะสุทธิคาดการณ์หลังอนุมัติ</span><strong class="${projectedNet >= 0 ? 'text-emerald-700' : 'text-rose-600'} tabular-nums">${projectedNet >= 0 ? '+' : ''}฿${PDC.fmt(projectedNet)}</strong></div>
+          <div class="space-y-1.5 pt-1.5 text-xs">
+            <div class="flex justify-between"><span class="text-slate-700">เงินสะสมจริงปัจจุบัน</span><strong class="text-bankBlue-700 tabular-nums">฿${PDC.fmt(liveSavings)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-700">หนี้ค้างชำระจริงปัจจุบัน (${liveLoans.length} สัญญา)</span><strong class="text-slate-900 tabular-nums">฿${PDC.fmt(liveDebt)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-700">วงเงินที่ขอกู้รอบนี้</span><strong class="text-bankPink-700 tabular-nums">+฿${PDC.fmt(f.loanAmount)}</strong></div>
+            <div class="flex justify-between pt-2 border-t border-bankBlue-200"><span class="font-bold text-slate-800">ยอดสัญญาใหม่ (${f.installments} งวด)</span><strong class="text-slate-900 tabular-nums">฿${PDC.fmt(eff)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-700">สถานะสุทธิคาดการณ์หลังอนุมัติ</span><strong class="${projectedNet >= 0 ? 'text-emerald-700' : 'text-rose-700'} tabular-nums">${projectedNet >= 0 ? '+' : ''}฿${PDC.fmt(projectedNet)}</strong></div>
           </div>
         `;
 
@@ -1140,11 +1143,11 @@
           document.getElementById('rv-note').value = req.adminNote || `ตรวจสอบบัญชีแล้ว เงินสะสม ${PDC.fmt(liveSavings)} บาท หนี้ค้างชำระ ${PDC.fmt(liveDebt)} บาท เห็นสมควรอนุมัติ`;
         } else {
           document.getElementById('rv-readonly-panel').innerHTML = `
-            <div class="font-bold text-slate-800">สถานะการพิจารณาปัจจุบัน</div>
+            <div class="font-bold text-slate-900">สถานะการพิจารณาปัจจุบัน</div>
             <div><strong>ผู้ตรวจบัญชี:</strong> ${PDC.esc(req.adminVerifiedBy || '-')}</div>
             <div><strong>ความเห็นกรรมการ:</strong> ${req.committeeDecision === 'approve' ? 'สมควรอนุมัติ' : (req.committeeDecision === 'reject' ? 'สมควรไม่อนุมัติ' : '-')}</div>
             <div><strong>บันทึกแอดมิน:</strong> ${PDC.esc(req.adminNote || '-')}</div>
-            ${req.chairmanNote ? `<div class="pt-1.5 border-t border-slate-200"><strong>ผลพิจารณาประธาน (${PDC.esc(req.decidedAt || '')}):</strong> ${PDC.esc(req.chairmanNote)}</div>` : ''}
+            ${req.chairmanNote ? `<div class="pt-2 border-t border-slate-200"><strong>ผลพิจารณาประธาน (${PDC.esc(req.decidedAt || '')}):</strong> ${PDC.esc(req.chairmanNote)}</div>` : ''}
           `;
         }
 
@@ -1160,11 +1163,10 @@
         document.querySelectorAll('.rv-doc-tab').forEach(btn => {
           const active = btn.dataset.rvDoc === state.reviewDocTab;
           btn.className = active
-            ? 'rv-doc-tab px-3 py-1 rounded-lg text-xs font-bold bg-white text-bankBlue-700 shadow-xs'
-            : 'rv-doc-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
+            ? 'rv-doc-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-bankBlue-700 shadow-xs'
+            : 'rv-doc-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600';
         });
 
-        // หากกำลังอยู่ในขั้นตอนรอแอดมินตรวจ ให้แสดงติ๊กความเห็นกรรมการแบบ Live บนแผ่นที่ 1
         const previewMeta = { ...req };
         if (req.status === 'pending_admin') {
           previewMeta.committeeDecision = document.getElementById('rv-decision').value;
@@ -1190,7 +1192,7 @@
           desc: `ความเห็น: ${decision === 'approve' ? 'สมควรอนุมัติ' : 'สมควรไม่อนุมัติ'} — เมื่อยืนยันแล้วรายการจะเข้าสู่คิวอนุมัติของท่านประธานทันที`,
           confirmText: 'ยืนยันส่งเสนอประธาน',
           onConfirm: async () => {
-            PDC.showGlobalLoader(true, 'กำลังบันทึกผลตรวจบัญชีลง Supabase...');
+            PDC.showGlobalLoader(true, 'กำลังบันทึกผลตรวจบัญชี...');
             try {
               const res = await PDC.api.adminVerifyRequest(reqId, decision, note);
               if (!res || !res.ok) {
@@ -1220,45 +1222,45 @@
         document.getElementById('ledger-period-subtitle').textContent =
           `${PDC.getPeriodLabel(p)}${p.approvedAt ? ` • ประธานรับรองเมื่อ: ${p.approvedAt}` : ''}`;
 
-        // ปรับสถานะปุ่มส่งประธาน
         const submitBtn = document.getElementById('btn-submit-period');
         submitBtn.disabled = p.status !== 'open';
         submitBtn.classList.toggle('opacity-50', p.status !== 'open');
 
-        // Render tbody
         const tbody = document.getElementById('admin-ledger-tbody');
-        tbody.innerHTML = rows.map(r => {
-          const isEmg = r.loan && r.loan.type === 'emergency';
-          const rowBg = isEmg ? 'bg-pink-50/30' : 'bg-white';
-          return `
-            <tr class="${rowBg}">
-              <td class="ledger-sticky-col-1 text-center font-semibold text-slate-600">${PDC.esc(r.no)}</td>
-              <td class="ledger-sticky-col-2 font-semibold text-slate-800">${PDC.esc(PDC.memberFullName(r.member))}</td>
-              <td class="text-center">
-                ${r.loan ? `<span class="badge-pill ${isEmg ? 'badge-pink' : 'badge-blue'} text-[10px]">${PDC.esc(r.loanType)}</span>` : '<span class="text-slate-300">—</span>'}
-              </td>
-              <td class="text-right text-slate-700">${r.pBF ? PDC.fmt(r.pBF) : '—'}</td>
-              <td class="text-center font-mono text-slate-600">${PDC.esc(r.inst)}</td>
-              <td class="text-right">
-                ${r.loan
-                  ? `<input type="number" min="0" step="100" value="${r.pPaid}" data-ledger-loan="${PDC.esc(r.loan.id)}" class="ledger-inline-input" />`
-                  : '<span class="text-slate-300">—</span>'}
-              </td>
-              <td class="text-right text-slate-700">${r.interest ? PDC.fmt(r.interest, 2) : '—'}</td>
-              <td class="text-right font-semibold text-bankBlue-700">${r.debtPay ? PDC.fmt(r.debtPay, 2) : '—'}</td>
-              <td class="text-right text-slate-800">${r.pCF ? PDC.fmt(r.pCF) : '—'}</td>
-              <td class="text-right text-slate-700">${r.isPrimary ? PDC.fmt(r.sBF) : ''}</td>
-              <td class="text-right">
-                ${r.isPrimary
-                  ? `<input type="number" min="0" step="100" value="${r.sPaid}" data-ledger-member="${PDC.esc(r.member.id)}" class="ledger-inline-input pink" />`
-                  : ''}
-              </td>
-              <td class="text-right font-semibold text-bankPink-700">${r.isPrimary ? PDC.fmt(r.sCF) : ''}</td>
-              <td class="text-right font-bold ${r.statusNet < 0 ? 'text-rose-600' : 'text-emerald-700'}">${PDC.fmt(r.statusNet)}</td>
-              <td class="text-right font-bold text-slate-900 bg-emerald-50/50">${PDC.fmt(r.netPayable, 2)}</td>
-            </tr>
-          `;
-        }).join('');
+        tbody.innerHTML = rows.length
+          ? rows.map(r => {
+              const isEmg = r.loan && r.loan.type === 'emergency';
+              const rowBg = isEmg ? 'bg-pink-50/35' : 'bg-white';
+              return `
+                <tr class="${rowBg}">
+                  <td class="ledger-sticky-col-1 text-center font-bold text-slate-700">${PDC.esc(r.no)}</td>
+                  <td class="ledger-sticky-col-2 font-bold text-slate-900">${PDC.esc(PDC.memberFullName(r.member))}</td>
+                  <td class="text-center">
+                    ${r.loan ? `<span class="badge-pill ${isEmg ? 'badge-pink' : 'badge-blue'}">${PDC.esc(r.loanType)}</span>` : '<span class="text-slate-400">—</span>'}
+                  </td>
+                  <td class="text-right text-slate-800">${r.pBF ? PDC.fmt(r.pBF) : '—'}</td>
+                  <td class="text-center font-mono font-semibold text-slate-700">${PDC.esc(r.inst)}</td>
+                  <td class="text-right">
+                    ${r.loan
+                      ? `<input type="number" min="0" step="100" value="${r.pPaid}" data-ledger-loan="${PDC.esc(r.loan.id)}" class="ledger-inline-input" />`
+                      : '<span class="text-slate-400">—</span>'}
+                  </td>
+                  <td class="text-right text-slate-800">${r.interest ? PDC.fmt(r.interest, 2) : '—'}</td>
+                  <td class="text-right font-bold text-bankBlue-700">${r.debtPay ? PDC.fmt(r.debtPay, 2) : '—'}</td>
+                  <td class="text-right font-semibold text-slate-900">${r.pCF ? PDC.fmt(r.pCF) : '—'}</td>
+                  <td class="text-right text-slate-800">${r.isPrimary ? PDC.fmt(r.sBF) : ''}</td>
+                  <td class="text-right">
+                    ${r.isPrimary
+                      ? `<input type="number" min="0" step="100" value="${r.sPaid}" data-ledger-member="${PDC.esc(r.member.id)}" class="ledger-inline-input pink" />`
+                      : ''}
+                  </td>
+                  <td class="text-right font-bold text-bankPink-700">${r.isPrimary ? PDC.fmt(r.sCF) : ''}</td>
+                  <td class="text-right font-bold ${r.statusNet < 0 ? 'text-rose-700' : 'text-emerald-700'}">${PDC.fmt(r.statusNet)}</td>
+                  <td class="text-right font-bold text-slate-900 bg-emerald-50/60">${PDC.fmt(r.netPayable, 2)}</td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="14" class="p-8 text-center text-slate-600">ยังไม่มีรายการสมาชิกในงวดบัญชีนี้</td></tr>`;
 
         // Bind inline edit events
         tbody.querySelectorAll('[data-ledger-loan]').forEach(inp => {
@@ -1268,7 +1270,7 @@
             try {
               const res = await PDC.api.adminUpdateLedger('loan', loanId, amount);
               if (!res || !res.ok) { PDC.showToast(res?.error || 'ปรับยอดไม่สำเร็จ', 'error'); return; }
-              PDC.showToast('บันทึกยอดชำระเงินต้นประจำเดือนลง Supabase แล้ว', 'success');
+              PDC.showToast('บันทึกยอดชำระเงินต้นประจำเดือนเรียบร้อยแล้ว', 'success');
               await refreshData(false);
             } catch (err) {
               PDC.showToast(err.message || 'ปรับยอดไม่สำเร็จ', 'error');
@@ -1283,7 +1285,7 @@
             try {
               const res = await PDC.api.adminUpdateLedger('member', memId, amount);
               if (!res || !res.ok) { PDC.showToast(res?.error || 'ปรับยอดไม่สำเร็จ', 'error'); return; }
-              PDC.showToast('บันทึกยอดส่งเงินสะสมประจำเดือนลง Supabase แล้ว', 'success');
+              PDC.showToast('บันทึกยอดส่งเงินสะสมประจำเดือนเรียบร้อยแล้ว', 'success');
               await refreshData(false);
             } catch (err) {
               PDC.showToast(err.message || 'ปรับยอดไม่สำเร็จ', 'error');
@@ -1294,7 +1296,7 @@
         // Render tfoot totals
         document.getElementById('admin-ledger-tfoot').innerHTML = `
           <tr>
-            <td colspan="3" class="text-center text-slate-800">รวมทั้งสิ้น (${rows.length} แถว)</td>
+            <td colspan="3" class="text-center text-slate-900">รวมทั้งสิ้น (${rows.length} แถว)</td>
             <td class="text-right">${PDC.fmt(totals.pBF)}</td>
             <td></td>
             <td class="text-right text-bankBlue-700">${PDC.fmt(totals.pPaid)}</td>
@@ -1304,8 +1306,8 @@
             <td class="text-right">${PDC.fmt(totals.sBF)}</td>
             <td class="text-right text-bankPink-700">${PDC.fmt(totals.sPaid)}</td>
             <td class="text-right text-bankPink-700">${PDC.fmt(totals.sCF)}</td>
-            <td class="text-right ${totals.statusNet < 0 ? 'text-rose-600' : 'text-emerald-700'}">${PDC.fmt(totals.statusNet)}</td>
-            <td class="text-right text-emerald-800 bg-emerald-100/70">${PDC.fmt(totals.netPayable, 2)}</td>
+            <td class="text-right ${totals.statusNet < 0 ? 'text-rose-700' : 'text-emerald-700'}">${PDC.fmt(totals.statusNet)}</td>
+            <td class="text-right text-emerald-900 bg-emerald-100/80">${PDC.fmt(totals.netPayable, 2)}</td>
           </tr>
         `;
 
@@ -1317,10 +1319,10 @@
               const f = r.formData || {};
               const m = state.members.find(x => x.id === r.memberId);
               return `
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
                   <div>
-                    <span class="font-bold text-slate-700">${i + 1}. ${PDC.esc(m ? PDC.memberFullName(m) : f.fullNameOnly)}</span>
-                    <span class="text-slate-500 ml-1">(${PDC.esc(PDC.getLoanTypeLabel(f.loanType))} • ผู้ค้ำ: ${PDC.esc(f.includeGuarantor ? (f.guarantorName || '-') : '—')})</span>
+                    <span class="font-bold text-slate-900">${i + 1}. ${PDC.esc(m ? PDC.memberFullName(m) : f.fullNameOnly)}</span>
+                    <span class="text-slate-600 ml-1">(${PDC.esc(PDC.getLoanTypeLabel(f.loanType))} • ผู้ค้ำ: ${PDC.esc(f.includeGuarantor ? (f.guarantorName || '-') : '—')})</span>
                   </div>
                   <div class="flex items-center gap-2 shrink-0">
                     <strong class="tabular-nums text-bankBlue-700">฿${PDC.fmt(f.loanAmount)}</strong>
@@ -1329,7 +1331,7 @@
                 </div>
               `;
             }).join('')
-          : `<div class="p-4 text-center text-slate-400">ยังไม่มีผู้ประสงค์กู้ในงวดนี้</div>`;
+          : `<div class="p-4 text-center text-slate-600">ยังไม่มีผู้ประสงค์กู้ในงวดนี้</div>`;
 
         // ตารางย่อย 2: รายการค้ำประกันที่ยังมีผลอยู่
         const gLoans = state.loans.filter(l => l.status === 'active' && Number(l.remaining) > 0 && l.guarantorName);
@@ -1338,19 +1340,19 @@
           ? gLoans.map((l, i) => {
               const borrower = state.members.find(x => x.id === l.memberId);
               return `
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
                   <div>
-                    <strong class="text-slate-800">${i + 1}. ${PDC.esc(l.guarantorName)}</strong>
-                    <div class="text-[11px] text-slate-500">ค้ำประกัน ${PDC.esc(borrower ? PDC.memberFullName(borrower) : '-')} (${l.type === 'emergency' ? 'ฉุกเฉิน' : 'ปกติ'} • งวด ${l.paidInstallments}/${l.totalInstallments})</div>
+                    <strong class="text-slate-900">${i + 1}. ${PDC.esc(l.guarantorName)}</strong>
+                    <div class="text-xs text-slate-600">ค้ำประกัน ${PDC.esc(borrower ? PDC.memberFullName(borrower) : '-')} (${l.type === 'emergency' ? 'ฉุกเฉิน' : 'ปกติ'} • งวด ${l.paidInstallments}/${l.totalInstallments})</div>
                   </div>
                   <div class="text-right shrink-0">
                     <div class="font-bold text-bankPink-700 tabular-nums">฿${PDC.fmt(l.guaranteedAmount || l.remaining)}</div>
-                    <div class="text-[10px] text-slate-400">คงเหลือ ฿${PDC.fmt(l.remaining)}</div>
+                    <div class="text-xs text-slate-600">คงเหลือ ฿${PDC.fmt(l.remaining)}</div>
                   </div>
                 </div>
               `;
             }).join('')
-          : `<div class="p-4 text-center text-slate-400">ไม่มีรายการค้ำประกันคงค้าง</div>`;
+          : `<div class="p-4 text-center text-slate-600">ไม่มีรายการค้ำประกันคงค้าง</div>`;
       }
 
       // -----------------------------------------------------------------------
@@ -1383,33 +1385,33 @@
 
               return `
                 <tr class="hover:bg-slate-50">
-                  <td class="p-3 font-mono font-semibold text-bankBlue-700">${PDC.esc(m.memberCode || m.id)}</td>
-                  <td class="p-3">
-                    <div class="font-bold text-slate-800">${PDC.esc(PDC.memberFullName(m))}</div>
-                    <div class="text-[11px] text-slate-500 font-mono">@${PDC.esc(m.username)} • ${PDC.esc(m.position || '-')}</div>
+                  <td class="p-3.5 font-mono font-bold text-bankBlue-700">${PDC.esc(m.memberCode || m.id)}</td>
+                  <td class="p-3.5">
+                    <div class="font-bold text-slate-900">${PDC.esc(PDC.memberFullName(m))}</div>
+                    <div class="text-xs text-slate-600 font-mono">@${PDC.esc(m.username)} • ${PDC.esc(m.position || '-')}</div>
                   </td>
-                  <td class="p-3">
-                    <div class="flex flex-wrap items-center gap-1">
+                  <td class="p-3.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
                       <span class="badge-pill ${rCls}">${rLbl}</span>
                       ${m.status === 'resigned' ? '<span class="badge-pill badge-slate">ลาออก</span>' : ''}
                       ${m.isLocked ? '<span class="badge-pill badge-rose">ถูกล็อก</span>' : ''}
                     </div>
                   </td>
-                  <td class="p-3 text-right text-slate-600">฿${PDC.fmt(m.salary)}</td>
-                  <td class="p-3 text-right font-bold text-bankBlue-700">฿${PDC.fmt(m.savings)}</td>
-                  <td class="p-3 text-right font-semibold text-bankPink-700">฿${PDC.fmt(m.monthlySaving)}</td>
-                  <td class="p-3 text-right font-semibold ${mDebt > 0 ? 'text-rose-600' : 'text-slate-400'}">฿${PDC.fmt(mDebt)}</td>
-                  <td class="p-3">
-                    <div class="flex items-center justify-center gap-1">
-                      <button type="button" data-edit-member="${PDC.esc(m.id)}" class="p-1.5 rounded-lg border border-slate-200 hover:bg-bankBlue-50 hover:text-bankBlue-700" title="แก้ไขข้อมูลสมาชิก"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                      <button type="button" data-savings-member="${PDC.esc(m.id)}" class="p-1.5 rounded-lg border border-pink-200 bg-pink-50 text-pink-700 hover:bg-pink-100" title="ฝาก/ถอนเงินสะสม"><i data-lucide="piggy-bank" class="w-3.5 h-3.5"></i></button>
-                      <button type="button" data-reset-pwd="${PDC.esc(m.id)}" class="p-1.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100" title="รีเซ็ตรหัสผ่าน / ปลดล็อกบัญชี"><i data-lucide="key-round" class="w-3.5 h-3.5"></i></button>
+                  <td class="p-3.5 text-right text-slate-800">฿${PDC.fmt(m.salary)}</td>
+                  <td class="p-3.5 text-right font-bold text-bankBlue-700">฿${PDC.fmt(m.savings)}</td>
+                  <td class="p-3.5 text-right font-bold text-bankPink-700">฿${PDC.fmt(m.monthlySaving)}</td>
+                  <td class="p-3.5 text-right font-bold ${mDebt > 0 ? 'text-rose-700' : 'text-slate-500'}">฿${PDC.fmt(mDebt)}</td>
+                  <td class="p-3.5">
+                    <div class="flex items-center justify-center gap-1.5">
+                      <button type="button" data-edit-member="${PDC.esc(m.id)}" class="p-2 rounded-xl border border-slate-300 bg-white hover:bg-bankBlue-50 hover:text-bankBlue-700 hover:border-bankBlue-400 transition" title="แก้ไขข้อมูลสมาชิก"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                      <button type="button" data-savings-member="${PDC.esc(m.id)}" class="p-2 rounded-xl border border-pink-300 bg-pink-50 text-pink-700 hover:bg-pink-100 transition" title="ฝาก/ถอนเงินสะสม"><i data-lucide="piggy-bank" class="w-4 h-4"></i></button>
+                      <button type="button" data-reset-pwd="${PDC.esc(m.id)}" class="p-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition" title="รีเซ็ตรหัสผ่าน / ปลดล็อกบัญชี"><i data-lucide="key-round" class="w-4 h-4"></i></button>
                     </div>
                   </td>
                 </tr>
               `;
             }).join('')
-          : `<tr><td colspan="8" class="p-8 text-center text-slate-400">ไม่พบข้อมูลสมาชิก</td></tr>`;
+          : `<tr><td colspan="8" class="p-8 text-center text-slate-600">ไม่พบข้อมูลสมาชิก</td></tr>`;
 
         tbody.querySelectorAll('[data-edit-member]').forEach(btn => {
           btn.addEventListener('click', () => openMemberModal(btn.dataset.editMember));
@@ -1430,16 +1432,16 @@
               const amt = Number(tx.amount || 0);
               return `
                 <tr class="hover:bg-slate-50">
-                  <td class="p-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${PDC.esc(tx.createdAt)}</td>
-                  <td class="p-3 font-semibold text-slate-800">${PDC.esc(m ? PDC.memberFullName(m) : tx.memberId)}</td>
-                  <td class="p-3"><span class="badge-pill ${meta.cls}">${PDC.esc(meta.label)}</span></td>
-                  <td class="p-3 text-right font-bold ${amt >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${amt >= 0 ? '+' : ''}฿${PDC.fmt(amt, 2)}</td>
-                  <td class="p-3 text-right font-bold text-slate-800">฿${PDC.fmt(tx.balanceAfter, 2)}</td>
-                  <td class="p-3 text-slate-600">${PDC.esc(tx.note || '-')} <span class="text-[10px] text-slate-400">(${PDC.esc(tx.actorName || '-')})</span></td>
+                  <td class="p-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${PDC.esc(tx.createdAt)}</td>
+                  <td class="p-3.5 font-bold text-slate-900">${PDC.esc(m ? PDC.memberFullName(m) : tx.memberId)}</td>
+                  <td class="p-3.5"><span class="badge-pill ${meta.cls}">${PDC.esc(meta.label)}</span></td>
+                  <td class="p-3.5 text-right font-bold ${amt >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${amt >= 0 ? '+' : ''}฿${PDC.fmt(amt, 2)}</td>
+                  <td class="p-3.5 text-right font-bold text-slate-900">฿${PDC.fmt(tx.balanceAfter, 2)}</td>
+                  <td class="p-3.5 text-slate-700">${PDC.esc(tx.note || '-')} <span class="text-xs text-slate-500">(${PDC.esc(tx.actorName || '-')})</span></td>
                 </tr>
               `;
             }).join('')
-          : `<tr><td colspan="6" class="p-6 text-center text-slate-400">ยังไม่มีรายการเคลื่อนไหวเงินสะสม</td></tr>`;
+          : `<tr><td colspan="6" class="p-6 text-center text-slate-600">ยังไม่มีรายการเคลื่อนไหวเงินสะสม</td></tr>`;
       }
 
       function openMemberModal(memberId = '') {
@@ -1499,7 +1501,7 @@
         const nextBal = (type === 'withdrawal' || type === 'resign_refund') ? (cur - amt) : (cur + amt);
         const el = document.getElementById('sa-preview-bal');
         el.textContent = `฿${PDC.fmt(nextBal, 2)}`;
-        el.className = nextBal < 0 ? 'text-sm font-bold text-rose-600 tabular-nums' : 'text-sm font-bold text-bankBlue-700 tabular-nums';
+        el.className = nextBal < 0 ? 'text-base font-bold text-rose-700 tabular-nums' : 'text-base font-bold text-bankBlue-700 tabular-nums';
       }
 
       function openResetPwdModal(memberId) {
@@ -1520,16 +1522,16 @@
         tbody.innerHTML = state.ledgerHistory.length
           ? state.ledgerHistory.map(h => `
               <tr class="hover:bg-slate-50">
-                <td class="p-3 font-bold text-bankBlue-700">${PDC.esc(h.periodLabel)}</td>
-                <td class="p-3 text-slate-600">ลูกหนี้: ${PDC.esc(h.debtorMonth)} / เจ้าหนี้: ${PDC.esc(h.creditorMonth)} ${PDC.esc(h.year)}</td>
-                <td class="p-3 text-right font-semibold text-slate-800">฿${PDC.fmt(h.totalPrincipalPaid, 2)}</td>
-                <td class="p-3 text-right font-semibold text-bankPink-700">฿${PDC.fmt(h.totalInterestPaid, 2)}</td>
-                <td class="p-3 text-right font-semibold text-bankBlue-700">฿${PDC.fmt(h.totalSavingsPaid, 2)}</td>
-                <td class="p-3 text-right font-bold text-emerald-700">฿${PDC.fmt(h.totalNetPayable, 2)}</td>
-                <td class="p-3 text-slate-500 text-[11px]">${PDC.esc(h.closedBy || '-')} • ${PDC.esc(h.closedAt)}</td>
+                <td class="p-3.5 font-bold text-bankBlue-700">${PDC.esc(h.periodLabel)}</td>
+                <td class="p-3.5 text-slate-700">ลูกหนี้: ${PDC.esc(h.debtorMonth)} / เจ้าหนี้: ${PDC.esc(h.creditorMonth)} ${PDC.esc(h.year)}</td>
+                <td class="p-3.5 text-right font-semibold text-slate-900">฿${PDC.fmt(h.totalPrincipalPaid, 2)}</td>
+                <td class="p-3.5 text-right font-semibold text-bankPink-700">฿${PDC.fmt(h.totalInterestPaid, 2)}</td>
+                <td class="p-3.5 text-right font-semibold text-bankBlue-700">฿${PDC.fmt(h.totalSavingsPaid, 2)}</td>
+                <td class="p-3.5 text-right font-bold text-emerald-700">฿${PDC.fmt(h.totalNetPayable, 2)}</td>
+                <td class="p-3.5 text-slate-600 text-xs">${PDC.esc(h.closedBy || '-')} • ${PDC.esc(h.closedAt)}</td>
               </tr>
             `).join('')
-          : `<tr><td colspan="7" class="p-8 text-center text-slate-400">ยังไม่มีประวัตรงวดบัญชีที่ปิดแล้ว (ระบบจะบันทึกอัตโนมัติเมื่อกดปิดงวดยกยอดเดือนถัดไป)</td></tr>`;
+          : `<tr><td colspan="7" class="p-8 text-center text-slate-600">ยังไม่มีประวัตรงวดบัญชีที่ปิดแล้ว (ระบบจะบันทึกอัตโนมัติเมื่อกดปิดงวดยกยอดเดือนถัดไป)</td></tr>`;
       }
 
       // -----------------------------------------------------------------------
@@ -1546,15 +1548,15 @@
         tbody.innerHTML = filtered.length
           ? filtered.map(a => `
               <tr class="hover:bg-slate-50">
-                <td class="p-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${PDC.esc(a.createdAt)}</td>
-                <td class="p-3 font-semibold text-slate-800">${PDC.esc(a.actorName)}</td>
-                <td class="p-3"><span class="badge-pill badge-slate text-[10px]">${PDC.esc(a.actorRole)}</span></td>
-                <td class="p-3 font-mono text-[11px] font-bold text-bankBlue-700">${PDC.esc(a.action)}</td>
-                <td class="p-3 font-mono text-[11px] text-slate-600">${PDC.esc(a.targetId || '-')}</td>
-                <td class="p-3 text-slate-600">${PDC.esc(a.detail || '-')}</td>
+                <td class="p-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${PDC.esc(a.createdAt)}</td>
+                <td class="p-3.5 font-bold text-slate-900">${PDC.esc(a.actorName)}</td>
+                <td class="p-3.5"><span class="badge-pill badge-slate">${PDC.esc(a.actorRole)}</span></td>
+                <td class="p-3.5 font-mono text-xs font-bold text-bankBlue-700">${PDC.esc(a.action)}</td>
+                <td class="p-3.5 font-mono text-xs text-slate-700">${PDC.esc(a.targetId || '-')}</td>
+                <td class="p-3.5 text-slate-700">${PDC.esc(a.detail || '-')}</td>
               </tr>
             `).join('')
-          : `<tr><td colspan="6" class="p-8 text-center text-slate-400">ไม่พบประวัติการใช้งานตามคำค้นหา</td></tr>`;
+          : `<tr><td colspan="6" class="p-8 text-center text-slate-600">ไม่พบประวัติการใช้งานตามคำค้นหา</td></tr>`;
       }
 
       // -----------------------------------------------------------------------
@@ -1564,6 +1566,7 @@
         // Header actions
         document.getElementById('btn-refresh-data').addEventListener('click', () => refreshData(true));
         document.getElementById('btn-open-change-pwd').addEventListener('click', () => PDC.openChangePasswordModal());
+        document.getElementById('btn-banner-change-pwd').addEventListener('click', () => PDC.openChangePasswordModal());
         document.getElementById('btn-logout').addEventListener('click', () => PDC.api.logout(true));
 
         // Navigation tabs
@@ -1585,8 +1588,8 @@
             document.querySelectorAll('.req-filter-btn').forEach(b => {
               const active = b.dataset.reqFilter === state.reqFilter;
               b.className = active
-                ? 'req-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-bankBlue-600 text-white'
-                : 'req-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+                ? 'req-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-bankBlue-600 text-white shadow-xs'
+                : 'req-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
             });
             renderRequestsList();
           });
@@ -1723,7 +1726,7 @@
             const res = await PDC.api.adminUpsertMember(payload);
             if (!res || !res.ok) { PDC.showToast(res?.error || 'บันทึกข้อมูลสมาชิกไม่สำเร็จ', 'error'); return; }
             document.getElementById('member-modal').classList.add('hidden');
-            PDC.showToast(payload.id ? 'บันทึกการแก้ไขข้อมูลสมาชิกแล้ว' : 'เพิ่มสมาชิกใหม่และเข้ารหัสรหัสผ่าน Bcrypt แล้ว', 'success');
+            PDC.showToast(payload.id ? 'บันทึกการแก้ไขข้อมูลสมาชิกเรียบร้อยแล้ว' : 'เพิ่มสมาชิกใหม่เรียบร้อยแล้ว', 'success');
             await refreshData(false);
           } catch (err) {
             PDC.showToast(err.message || 'บันทึกข้อมูลไม่สำเร็จ', 'error');
