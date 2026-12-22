@@ -201,6 +201,34 @@
           <div id="kpi-active-members" class="text-xs font-medium text-slate-600 mt-1.5">สมาชิก 0 ท่าน</div>
         </div>
 
+        <div class="loan-stat-card p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-700">ยอดเงินต้นลูกหนี้คงเหลือ (ช่อง 5)</span>
+            <div class="w-10 h-10 rounded-xl bg-bankPink-100 text-bankPink-700 flex items-center justify-center"><i data-lucide="landmark" class="w-5 h-5"></i></div>
+          </div>
+          <div id="kpi-total-debt" class="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums mt-2.5">฿0</div>
+          <div id="kpi-active-loans" class="text-xs font-medium text-slate-600 mt-1.5">กำลังผ่อนชำระ 0 สัญญา</div>
+        </div>
+
+        <div class="loan-stat-card p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-700">ยอดเรียกเก็บสุทธิเดือนนี้ (ช่อง 10)</span>
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+          </div>
+          <div id="kpi-net-payable" class="text-2xl sm:text-3xl font-bold text-emerald-700 tabular-nums mt-2.5">฿0.00</div>
+          <div id="kpi-interest-month" class="text-xs font-medium text-slate-600 mt-1.5">ดอกเบี้ยรับ 1%: ฿0.00</div>
+        </div>
+
+        <div class="loan-stat-card p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-700">คำขอกู้รอตรวจสอบบัญชี</span>
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="file-clock" class="w-5 h-5"></i></div>
+          </div>
+          <div id="kpi-pending-reqs" class="text-2xl sm:text-3xl font-bold text-bankPink-600 tabular-nums mt-2.5">0 รายการ</div>
+          <div id="kpi-period-status" class="mt-1.5">-</div>
+        </div>
+      </div>
+
       <!-- แจ้งเตือนคำขอสมัครสมาชิกใหม่รออนุมัติ (แสดงอัตโนมัติเมื่อมีผู้สมัครเข้ามา) -->
       <div id="ov-pending-reg-banner" class="hidden kpi-card p-5 border-l-4 border-l-amber-500 bg-amber-50/70 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -1228,6 +1256,10 @@
         const regBanner = document.getElementById('ov-pending-reg-banner');
         regBanner.classList.toggle('hidden', pendingRegMembers.length === 0);
         document.getElementById('ov-pending-reg-cnt').textContent = pendingRegMembers.length;
+
+        const ovList = document.getElementById('ov-pending-list');
+        if (!pendingAdmin.length) {
+          ovList.innerHTML = `<div class="p-6 rounded-2xl border border-dashed border-slate-300 text-center text-sm text-slate-600">ไม่มีคำขอกู้ค้างตรวจสอบบัญชีในขณะนี้</div>`;
         } else {
           ovList.innerHTML = pendingAdmin.slice(0, 5).map(req => {
             const m = state.members.find(x => x.id === req.memberId);
@@ -2176,6 +2208,24 @@
         // Reset Password Modal
         document.getElementById('btn-close-rst-modal').addEventListener('click', () => document.getElementById('reset-pwd-modal').classList.add('hidden'));
         document.getElementById('btn-cancel-rst-modal').addEventListener('click', () => document.getElementById('reset-pwd-modal').classList.add('hidden'));
+        document.getElementById('reset-pwd-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const memId = document.getElementById('rp-member-id').value;
+          const newPwd = document.getElementById('rp-new-pwd').value.trim();
+          const btn = document.getElementById('btn-submit-rst-pwd');
+          btn.disabled = true;
+          try {
+            const res = await PDC.api.adminResetMemberPassword(memId, newPwd || null);
+            if (!res || !res.ok) { PDC.showToast(res?.error || 'รีเซ็ตรหัสผ่านไม่สำเร็จ', 'error'); return; }
+            document.getElementById('reset-pwd-modal').classList.add('hidden');
+            PDC.showToast('รีเซ็ตรหัสผ่านและปลดล็อกบัญชีเรียบร้อยแล้ว (บังคับเปลี่ยนครั้งแรกอัตโนมัติ)', 'success');
+            await refreshData(false);
+          } catch (err) {
+            PDC.showToast(err.message || 'รีเซ็ตรหัสผ่านไม่สำเร็จ', 'error');
+          } finally {
+            btn.disabled = false;
+          }
+        });
 
         // Approve Self-Registration Modal
         document.getElementById('btn-close-apr-modal').addEventListener('click', () => document.getElementById('approve-reg-modal').classList.add('hidden'));
