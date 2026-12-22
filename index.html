@@ -5,197 +5,198 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>เข้าสู่ระบบ — PDC WelfarePay สวัสดิการครู วท.ผดุงเสนาบริหารธุรกิจ</title>
 
-  <!-- Google Fonts: Prompt (Loan App UI) & Sarabun (Official A4 Docs) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+      <!-- ฝั่งขวา (7 Cols): ฟอร์มเข้าสู่ระบบ และ สมัครสมาชิกด้วยตนเอง -->
+      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center bg-white">
+        <div class="max-w-lg w-full mx-auto space-y-5">
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Prompt', 'Sarabun', 'sans-serif'],
-            doc: ['Sarabun', 'Prompt', 'sans-serif']
-          },
-          colors: {
-            bankBlue: {
-              50: '#F0F9FF',
-              100: '#E0F2FE',
-              200: '#BAE6FD',
-              300: '#7DD3FC',
-              500: '#0EA5E9',
-              600: '#0284C7',
-              700: '#1D4ED8'
-            },
-            bankPink: {
-              50: '#FDF2F8',
-              100: '#FCE7F3',
-              200: '#FBCFE8',
-              300: '#F9A8D4',
-              500: '#EC4899',
-              600: '#DB2777',
-              700: '#BE185D'
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Lucide Icons & Supabase JS SDK v2 -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- สไตล์หลักของระบบ (วางไว้ในโฟลเดอร์ชั้นเดียวกัน) -->
-  <link rel="stylesheet" href="style.css" />
-</head>
-
-<body class="soft-mesh-bg min-h-screen text-slate-900 antialiased flex flex-col justify-between">
-  <!-- Toast Container -->
-  <div id="toast-container" class="no-print fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
-
-  <!-- =========================================================================
-       MODERN DIGITAL LOAN APP LOGIN SHELL
-  ========================================================================= -->
-  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-8 sm:py-12 flex items-center justify-center">
-    <div class="w-full grid grid-cols-1 lg:grid-cols-12 rounded-[2rem] overflow-hidden shadow-2xl border border-slate-200/80 bg-white">
-
-      <!-- ฝั่งซ้าย (5 Cols): แบนเนอร์สไตล์แอปสินเชื่อ โทนสีฟ้า-ชมพูเข้มคมชัด -->
-      <div class="lg:col-span-5 bank-passbook-card rounded-none p-7 sm:p-9 flex flex-col justify-between gap-6">
-        <div class="relative z-10 space-y-5">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-white/20 border border-white/30 backdrop-blur-sm flex items-center justify-center text-white shadow-md shrink-0">
-              <i data-lucide="landmark" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <div class="text-xl font-bold tracking-tight text-white">PDC WelfarePay</div>
-              <div class="text-xs font-medium text-sky-100">สวัสดิการออมทรัพย์และสินเชื่อครู</div>
-            </div>
-          </div>
-
-          <div class="space-y-2 pt-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-xs font-bold text-white">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>ระบบสินเชื่อสวัสดิการออนไลน์</span>
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-bold text-white leading-snug">
-              เช็กยอดออม ยื่นกู้ง่าย<br />โปร่งใส ครบจบในที่เดียว
-            </h1>
-            <p class="text-sm text-sky-50/95 leading-relaxed">
-              วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ
-            </p>
-          </div>
-
-          <!-- จุดเด่นสินเชื่อสไตล์แอปการเงิน -->
-          <div class="space-y-2.5 pt-2">
-            <div class="credit-glass-box p-3.5 flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
-                <i data-lucide="percent" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <div class="text-sm font-bold text-white">ดอกเบี้ยพิเศษ 1% ต่อเดือน</div>
-                <div class="text-xs text-sky-100">คำนวณแบบลดต้นลดดอก ตรวจสอบได้ทุกงวด</div>
-              </div>
-            </div>
-
-            <div class="credit-glass-box p-3.5 flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
-                <i data-lucide="file-check-2" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <div class="text-sm font-bold text-white">ยื่นกู้และออกสัญญา A4 อัตโนมัติ</div>
-                <div class="text-xs text-sky-100">รองรับทั้งกู้เพิ่มเติม กู้ทั่วไป และกู้ฉุกเฉิน</div>
-              </div>
-            </div>
-
-            <div class="credit-glass-box p-3.5 flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
-                <i data-lucide="shield-check" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <div class="text-sm font-bold text-white">มาตรฐานความปลอดภัยระดับธนาคาร</div>
-                <div class="text-xs text-sky-100">เข้ารหัสข้อมูลและแยกสิทธิ์ผู้ใช้งานอย่างรัดกุม</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="relative z-10 pt-4 border-t border-white/20 text-xs text-sky-100 flex items-center justify-between">
-          <span>สมาชิก • เหรัญญิก • ประธาน</span>
-          <span class="font-semibold text-white">24 ชม. ออนไลน์</span>
-        </div>
-      </div>
-
-      <!-- ฝั่งขวา (7 Cols): ฟอร์มเข้าสู่ระบบใช้งานจริง ชัดเจน อ่านง่าย -->
-      <div class="lg:col-span-7 p-7 sm:p-11 flex flex-col justify-center bg-white">
-        <div class="max-w-md w-full mx-auto space-y-6">
-          <div class="space-y-1.5">
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bankPink-50 border border-bankPink-200 text-bankPink-700 text-xs font-bold">
-              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-              <span>เข้าสู่ระบบอย่างปลอดภัย</span>
-            </div>
-            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">ยินดีต้อนรับเข้าสู่ระบบ</h2>
-            <p class="text-sm text-slate-600">กรุณากรอกชื่อผู้ใช้งานและรหัสผ่านของคุณเพื่อดำเนินการต่อ</p>
-          </div>
-
-          <!-- แจ้งเตือนเมื่อเซสชันหมดอายุหรือเข้าหน้าข้ามสิทธิ์ -->
-          <div id="auth-reason-banner" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-medium flex items-start gap-2.5">
-            <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0 mt-0.5 text-amber-600"></i>
-            <span id="auth-reason-text"></span>
-          </div>
-
-          <!-- ฟอร์มเข้าสู่ระบบจริง -->
-          <form id="login-form" class="space-y-4">
-            <div>
-              <label for="login-username" class="form-label">ชื่อผู้ใช้งาน (Username)</label>
-              <div class="relative">
-                <i data-lucide="user" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input
-                  id="login-username"
-                  type="text"
-                  required
-                  autocomplete="username"
-                  placeholder="กรอกชื่อผู้ใช้งาน"
-                  class="form-input pl-11 py-3.5 text-base"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label for="login-password" class="form-label">รหัสผ่าน (Password)</label>
-              <div class="relative">
-                <i data-lucide="lock" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input
-                  id="login-password"
-                  type="password"
-                  required
-                  autocomplete="current-password"
-                  placeholder="กรอกรหัสผ่าน"
-                  class="form-input pl-11 pr-12 py-3.5 text-base"
-                />
-                <button
-                  type="button"
-                  id="btn-toggle-pwd"
-                  class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-600 hover:text-bankBlue-700 transition"
-                  aria-label="แสดงหรือซ่อนรหัสผ่าน"
-                >
-                  <i id="pwd-eye-icon" data-lucide="eye" class="w-5 h-5"></i>
-                </button>
-              </div>
-            </div>
-
-            <button type="submit" id="btn-login-submit" class="btn-primary w-full py-3.5 text-base mt-2">
-              <i data-lucide="log-in" class="w-5 h-5"></i>
-              <span id="btn-login-text">เข้าสู่ระบบ</span>
+          <!-- แถบสลับโหมด: เข้าสู่ระบบ / สมัครสมาชิกใหม่ -->
+          <div id="auth-mode-switcher" class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
+            <button type="button" id="tab-btn-login" class="py-2.5 px-4 rounded-xl text-sm font-bold hero-gradient text-white shadow-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span>เข้าสู่ระบบ</span>
             </button>
-          </form>
-
-          <div class="pt-4 border-t border-slate-200 text-center text-xs text-slate-600">
-            หากลืมรหัสผ่านหรือบัญชีถูกล็อก กรุณาติดต่อเหรัญญิกสวัสดิการครูเพื่อปลดล็อกบัญชี
+            <button type="button" id="tab-btn-register" class="py-2.5 px-4 rounded-xl text-sm font-bold text-slate-700 hover:text-bankPink-700 flex items-center justify-center gap-2 transition">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>สมัครสมาชิกใหม่</span>
+            </button>
           </div>
+
+          <!-- ==================== PANEL 1: LOGIN FORM ==================== -->
+          <div id="panel-login" class="space-y-5">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bankPink-50 border border-bankPink-200 text-bankPink-700 text-xs font-bold">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                <span>เข้าสู่ระบบอย่างปลอดภัย</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">ยินดีต้อนรับเข้าสู่ระบบ</h2>
+              <p class="text-sm text-slate-600">กรุณากรอกชื่อผู้ใช้งานและรหัสผ่านของคุณเพื่อดำเนินการต่อ</p>
+            </div>
+
+            <!-- แจ้งเตือนเมื่อเซสชันหมดอายุหรือเข้าหน้าข้ามสิทธิ์ -->
+            <div id="auth-reason-banner" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-medium flex items-start gap-2.5">
+              <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0 mt-0.5 text-amber-600"></i>
+              <span id="auth-reason-text"></span>
+            </div>
+
+            <!-- ฟอร์มเข้าสู่ระบบจริง -->
+            <form id="login-form" class="space-y-4">
+              <div>
+                <label for="login-username" class="form-label">ชื่อผู้ใช้งาน (Username)</label>
+                <div class="relative">
+                  <i data-lucide="user" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input
+                    id="login-username"
+                    type="text"
+                    required
+                    autocomplete="username"
+                    placeholder="กรอกชื่อผู้ใช้งาน"
+                    class="form-input pl-11 py-3.5 text-base"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="login-password" class="form-label">รหัสผ่าน (Password)</label>
+                <div class="relative">
+                  <i data-lucide="lock" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input
+                    id="login-password"
+                    type="password"
+                    required
+                    autocomplete="current-password"
+                    placeholder="กรอกรหัสผ่าน"
+                    class="form-input pl-11 pr-12 py-3.5 text-base"
+                  />
+                  <button
+                    type="button"
+                    id="btn-toggle-pwd"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-600 hover:text-bankBlue-700 transition"
+                    aria-label="แสดงหรือซ่อนรหัสผ่าน"
+                  >
+                    <i id="pwd-eye-icon" data-lucide="eye" class="w-5 h-5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" id="btn-login-submit" class="btn-primary w-full py-3.5 text-base mt-2">
+                <i data-lucide="log-in" class="w-5 h-5"></i>
+                <span id="btn-login-text">เข้าสู่ระบบ</span>
+              </button>
+            </form>
+
+            <div class="pt-4 border-t border-slate-200 text-center text-xs text-slate-600">
+              หากลืมรหัสผ่านหรือบัญชีถูกล็อก กรุณาติดต่อเหรัญญิกสวัสดิการครูเพื่อปลดล็อกบัญชี
+            </div>
+          </div>
+
+          <!-- ==================== PANEL 2: SELF-REGISTRATION FORM ==================== -->
+          <div id="panel-register" class="hidden space-y-4">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bankBlue-50 border border-bankBlue-200 text-bankBlue-700 text-xs font-bold">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                <span>ลงทะเบียนบุคลากร (กรอกเฉพาะข้อมูลพื้นฐาน)</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">สมัครสมาชิกสวัสดิการครู</h2>
+              <p class="text-xs text-slate-600">หลังส่งข้อมูล เหรัญญิกจะตรวจสอบสิทธิ์บุคลากรและบันทึกยอดเงินเดือน/เงินสะสมเพื่อเปิดใช้งานให้คุณ</p>
+            </div>
+
+            <form id="register-form" class="space-y-3 text-xs max-h-[64vh] overflow-y-auto pr-1 custom-scrollbar">
+              <!-- รหัสเชิญของวิทยาลัย -->
+              <div id="reg-invite-wrap" class="p-3.5 rounded-2xl bg-bankPink-50/80 border border-bankPink-200">
+                <label for="reg-invite" class="form-label text-bankPink-800">รหัสเชิญของวิทยาลัย (รับจากเหรัญญิก) *</label>
+                <input id="reg-invite" type="text" required placeholder="กรอกรหัสเชิญ เช่น PDC2569" class="form-input font-mono font-bold uppercase tracking-wider" />
+              </div>
+
+              <!-- ข้อมูลส่วนตัวพื้นฐาน -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label for="reg-prefix" class="form-label">คำนำหน้า *</label>
+                  <select id="reg-prefix" class="form-select">
+                    <option value="นาย">นาย</option>
+                    <option value="นาง">นาง</option>
+                    <option value="นางสาว">นางสาว</option>
+                    <option value="น.ส.">น.ส.</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="reg-fullname" class="form-label">ชื่อ - นามสกุล *</label>
+                  <input id="reg-fullname" type="text" required placeholder="เช่น สมชาย ใจดี" class="form-input" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label for="reg-age" class="form-label">อายุ (ปี)</label>
+                  <input id="reg-age" type="text" placeholder="35" class="form-input" />
+                </div>
+                <div class="col-span-2">
+                  <label for="reg-position" class="form-label">ตำแหน่ง *</label>
+                  <input id="reg-position" type="text" required value="ครูผู้สอน" class="form-input" />
+                </div>
+              </div>
+
+              <div>
+                <label for="reg-phone" class="form-label">เบอร์โทรศัพท์ติดต่อ *</label>
+                <input id="reg-phone" type="tel" required placeholder="08x-xxx-xxxx" class="form-input" />
+              </div>
+
+              <!-- ที่อยู่สำหรับออกสัญญา A4 -->
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="font-bold text-slate-800">ที่อยู่ปัจจุบัน (สำหรับดึงลงแบบฟอร์มสัญญากู้เงิน)</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div><label for="reg-house" class="form-label">บ้านเลขที่</label><input id="reg-house" type="text" placeholder="123/4" class="form-input" /></div>
+                  <div><label for="reg-moo" class="form-label">หมู่ที่</label><input id="reg-moo" type="text" placeholder="1" class="form-input" /></div>
+                  <div><label for="reg-road" class="form-label">ถนน</label><input id="reg-road" type="text" placeholder="-" class="form-input" /></div>
+                  <div><label for="reg-subdistrict" class="form-label">ตำบล</label><input id="reg-subdistrict" type="text" placeholder="เสนา" class="form-input" /></div>
+                  <div><label for="reg-district" class="form-label">อำเภอ</label><input id="reg-district" type="text" placeholder="เสนา" class="form-input" /></div>
+                  <div><label for="reg-province" class="form-label">จังหวัด</label><input id="reg-province" type="text" value="พระนครศรีอยุธยา" class="form-input" /></div>
+                </div>
+              </div>
+
+              <!-- ตั้งค่าบัญชีเข้าสู่ระบบ -->
+              <div class="p-3.5 rounded-2xl bg-bankBlue-50/70 border border-bankBlue-200 space-y-2.5">
+                <div class="font-bold text-slate-900">ตั้งค่าชื่อผู้ใช้งานและรหัสผ่านส่วนตัว</div>
+                <div>
+                  <label for="reg-username" class="form-label">ชื่อผู้ใช้งาน (ภาษาอังกฤษพิมพ์เล็ก/ตัวเลข) *</label>
+                  <input id="reg-username" type="text" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9._-]+" placeholder="เช่น somchai.pdc" class="form-input font-mono" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label id="reg-pwd-label" for="reg-password" class="form-label">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร) *</label>
+                    <input id="reg-password" type="password" required minlength="6" autocomplete="new-password" placeholder="ตั้งรหัสผ่าน" class="form-input" />
+                  </div>
+                  <div>
+                    <label for="reg-password-confirm" class="form-label">ยืนยันรหัสผ่าน *</label>
+                    <input id="reg-password-confirm" type="password" required minlength="6" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง" class="form-input" />
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" id="btn-reg-submit" class="btn-primary w-full py-3.5 text-sm">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span id="btn-reg-text">ส่งคำขอสมัครสมาชิก</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- ==================== PANEL 3: REGISTRATION SUCCESS ==================== -->
+          <div id="panel-register-done" class="hidden py-6 text-center space-y-4">
+            <div class="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto shadow-sm">
+              <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="text-xl font-bold text-slate-900">ส่งคำขอสมัครสมาชิกเรียบร้อยแล้ว!</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                ชื่อผู้ใช้งาน <strong id="reg-done-username" class="font-mono text-bankBlue-700">-</strong> อยู่ในสถานะ <span class="badge-pill badge-amber">รออนุมัติ</span><br />
+                กรุณารอเหรัญญิกตรวจสอบข้อมูลและบันทึกยอดเงินสะสมให้เรียบร้อยก่อน จึงจะสามารถเข้าสู่ระบบได้
+              </p>
+            </div>
+            <button type="button" id="btn-back-to-login" class="btn-blue px-6 py-3">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>กลับหน้าเข้าสู่ระบบ</span>
+            </button>
+          </div>
+
         </div>
       </div>
 
@@ -215,6 +216,33 @@
   <script>
     (function () {
       'use strict';
+
+      let publicConfig = {
+        allowSelfRegistration: true,
+        requireInviteCode: true,
+        minPasswordLength: 6
+      };
+
+      function switchAuthMode(mode) {
+        const isLogin = mode === 'login';
+        const isReg = mode === 'register';
+        const isDone = mode === 'done';
+
+        document.getElementById('panel-login').classList.toggle('hidden', !isLogin);
+        document.getElementById('panel-register').classList.toggle('hidden', !isReg);
+        document.getElementById('panel-register-done').classList.toggle('hidden', !isDone);
+
+        const loginBtn = document.getElementById('tab-btn-login');
+        const regBtn = document.getElementById('tab-btn-register');
+        if (isLogin) {
+          loginBtn.className = 'py-2.5 px-4 rounded-xl text-sm font-bold hero-gradient text-white shadow-sm flex items-center justify-center gap-2 transition';
+          regBtn.className = 'py-2.5 px-4 rounded-xl text-sm font-bold text-slate-700 hover:text-bankPink-700 flex items-center justify-center gap-2 transition';
+        } else {
+          regBtn.className = 'py-2.5 px-4 rounded-xl text-sm font-bold hero-gradient text-white shadow-sm flex items-center justify-center gap-2 transition';
+          loginBtn.className = 'py-2.5 px-4 rounded-xl text-sm font-bold text-slate-700 hover:text-bankBlue-700 flex items-center justify-center gap-2 transition';
+        }
+        if (window.lucide) window.lucide.createIcons();
+      }
 
       function checkUrlReason() {
         const params = new URLSearchParams(window.location.search);
@@ -271,6 +299,31 @@
         if (window.lucide) window.lucide.createIcons();
         checkUrlReason();
 
+        // สลับแท็บเข้าสู่ระบบ / สมัครสมาชิกใหม่
+        document.getElementById('tab-btn-login').addEventListener('click', () => switchAuthMode('login'));
+        document.getElementById('tab-btn-register').addEventListener('click', () => switchAuthMode('register'));
+        document.getElementById('btn-back-to-login').addEventListener('click', () => switchAuthMode('login'));
+
+        // ดึงการตั้งค่าสาธารณะ (เปิด/ปิดรับสมัคร, บังคับรหัสเชิญ, ความยาวรหัสผ่านขั้นต่ำ)
+        if (window.PDC && PDC.api.getPublicConfig) {
+          const cfg = await PDC.api.getPublicConfig();
+          if (cfg && cfg.ok) {
+            publicConfig = cfg;
+            if (!cfg.allowSelfRegistration) {
+              document.getElementById('auth-mode-switcher').classList.add('hidden');
+            }
+            const invWrap = document.getElementById('reg-invite-wrap');
+            const invInput = document.getElementById('reg-invite');
+            invWrap.classList.toggle('hidden', !cfg.requireInviteCode);
+            invInput.required = Boolean(cfg.requireInviteCode);
+
+            const minLen = Math.max(4, Number(cfg.minPasswordLength) || 6);
+            document.getElementById('reg-password').minLength = minLen;
+            document.getElementById('reg-password-confirm').minLength = minLen;
+            document.getElementById('reg-pwd-label').textContent = `รหัสผ่าน (อย่างน้อย ${minLen} ตัวอักษร) *`;
+          }
+        }
+
         // ปุ่มสลับแสดง/ซ่อนรหัสผ่าน
         document.getElementById('btn-toggle-pwd').addEventListener('click', () => {
           const inp = document.getElementById('login-password');
@@ -287,6 +340,64 @@
           const u = document.getElementById('login-username').value.trim();
           const p = document.getElementById('login-password').value;
           await submitLogin(u, p);
+        });
+
+        // ส่งฟอร์มสมัครสมาชิกใหม่ (กรอกเฉพาะข้อมูลพื้นฐาน)
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!window.PDC) return;
+
+          const pwd = document.getElementById('reg-password').value;
+          const pwd2 = document.getElementById('reg-password-confirm').value;
+          const minLen = Math.max(4, Number(publicConfig.minPasswordLength) || 6);
+
+          if (pwd !== pwd2) {
+            PDC.showToast('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน', 'error');
+            return;
+          }
+          if (pwd.length < minLen) {
+            PDC.showToast(`รหัสผ่านต้องมีอย่างน้อย ${minLen} ตัวอักษร`, 'warning');
+            return;
+          }
+
+          const payload = {
+            inviteCode: document.getElementById('reg-invite').value.trim(),
+            prefix: document.getElementById('reg-prefix').value,
+            fullNameOnly: document.getElementById('reg-fullname').value.trim(),
+            age: document.getElementById('reg-age').value.trim(),
+            position: document.getElementById('reg-position').value.trim(),
+            phone: document.getElementById('reg-phone').value.trim(),
+            houseNo: document.getElementById('reg-house').value.trim(),
+            moo: document.getElementById('reg-moo').value.trim(),
+            road: document.getElementById('reg-road').value.trim(),
+            subdistrict: document.getElementById('reg-subdistrict').value.trim(),
+            district: document.getElementById('reg-district').value.trim(),
+            province: document.getElementById('reg-province').value.trim(),
+            username: document.getElementById('reg-username').value.trim().toLowerCase(),
+            password: pwd
+          };
+
+          const btn = document.getElementById('btn-reg-submit');
+          const txt = document.getElementById('btn-reg-text');
+          btn.disabled = true;
+          txt.textContent = 'กำลังส่งคำขอสมัครสมาชิก...';
+
+          try {
+            const res = await PDC.api.registerMember(payload);
+            if (!res || !res.ok) {
+              PDC.showToast(res?.error || 'ส่งคำขอสมัครสมาชิกไม่สำเร็จ', 'error');
+              return;
+            }
+            document.getElementById('register-form').reset();
+            document.getElementById('reg-done-username').textContent = '@' + (res.username || payload.username);
+            switchAuthMode('done');
+            PDC.showToast('ส่งคำขอสมัครสมาชิกสำเร็จ รอแอดมินตรวจสอบอนุมัติ', 'success');
+          } catch (err) {
+            PDC.showToast(err.message || 'เกิดข้อผิดพลาดในการสมัครสมาชิก', 'error');
+          } finally {
+            btn.disabled = false;
+            txt.textContent = 'ส่งคำขอสมัครสมาชิก';
+          }
         });
 
         // หากยังมี Session ที่ใช้งานได้อยู่ ให้พาเข้าหน้าตามบทบาทอัตโนมัติ
