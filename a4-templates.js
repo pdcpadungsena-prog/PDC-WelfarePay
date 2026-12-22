@@ -103,16 +103,16 @@
 
   /**
    * สร้างช่องเส้นประจุดไข่ปลา (Dotted Field) พร้อมกำหนดความกว้างขั้นต่ำ
+   * จัดข้อความให้อยู่กึ่งกลางช่อง (center) เสมอทุกจุดตามมาตรฐานแบบฟอร์มทางการ
    */
   function df(value, minWidthPx = 80, align = 'center', bold = false) {
     const raw = value === null || value === undefined ? '' : String(value).trim();
     const content = raw !== '' ? esc(raw) : '&nbsp;';
     const cls = [
       'doc-field',
-      align === 'left' ? 'doc-field-left' : '',
       bold ? 'doc-field-bold' : ''
     ].filter(Boolean).join(' ');
-    return `<span class="${cls}" style="min-width:${minWidthPx}px;">${content}</span>`;
+    return `<span class="${cls}" style="min-width:${minWidthPx}px;text-align:center;">${content}</span>`;
   }
 
   /**
@@ -247,58 +247,58 @@
       <div class="a4-sheet" data-doc-type="request-additional">
         <!-- ส่วนหัวขวาบน: เขียนที่ / วันที่ -->
         <div class="a4-header-right">
-          <div>เขียนที่ ${df(d.location, 240, 'left')}</div>
+          <div>เขียนที่ ${df(d.location, 240)}</div>
           <div>วันที่ ${df(d.day, 42)} เดือน ${df(d.month, 115)} พ.ศ. ${df(d.year, 58)}</div>
         </div>
 
         <!-- เรื่อง / เรียน -->
         <div class="a4-row">เรื่อง &nbsp;ขอกู้เงินประเภท “กู้เพิ่มเติม”</div>
-        <div class="a4-row" style="margin-bottom:8px;">เรียน &nbsp;ประธานสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
+        <div class="a4-row" style="margin-bottom:6px;">เรียน &nbsp;ประธานสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
 
         <!-- เนื้อความคำขอกู้เพิ่มเติม -->
         <div class="a4-row a4-indent">
-          ข้าพเจ้า ${df(d.fullName, 245, 'left')} ตำแหน่ง ${df(d.position, 175, 'left')}
+          ข้าพเจ้า ${df(d.fullName, 240)} ตำแหน่ง ${df(d.position, 170)}
         </div>
         <div class="a4-row">
-          วิทยาลัย ${df(d.college, 255, 'left')} อัตราเงินเดือน เดือนละ ${df(d.salary ? fmt(d.salary) : '', 115)} บาท
+          วิทยาลัย ${df(d.college, 250)} อัตราเงินเดือน เดือนละ ${df(d.salary ? fmt(d.salary) : '', 110)} บาท
         </div>
         <div class="a4-row">
-          ข้าพเจ้ามีเงินสะสมรวมทั้งสิ้น เป็นเงิน ${df(d.savings ? fmt(d.savings) : '', 145)} บาท มีความประสงค์จะขอกู้เงินสวัสดิการครู
+          ข้าพเจ้ามีเงินสะสมรวมทั้งสิ้น เป็นเงิน ${df(d.savings ? fmt(d.savings) : '', 140)} บาท มีความประสงค์จะขอกู้เงินสวัสดิการครู
         </div>
         <div class="a4-row">
-          “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” เป็นเงิน ${df(d.loanAmount ? fmt(d.loanAmount) : '', 115, 'center', true)} บาท เพื่อ ${df(purp1, 175, 'left')}
+          “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” เป็นเงิน ${df(d.loanAmount ? fmt(d.loanAmount) : '', 115, 'center', true)} บาท เพื่อ ${df(purp1, 170)}
         </div>
         <div class="a4-row">
-          ${df(purp2, 265, 'left')} และมีหนี้เก่าค้างชำระอยู่เป็นเงิน ${df(d.existingDebt ? fmt(d.existingDebt) : '0', 115)} บาท
+          ${df(purp2, 260)} และมีหนี้เก่าค้างชำระอยู่เป็นเงิน ${df(d.existingDebt ? fmt(d.existingDebt) : '0', 110)} บาท
         </div>
         <div class="a4-row a4-indent">
-          ในการกู้ครั้งนี้ ข้าพเจ้าขอผ่อนส่งระยะ ${df(d.installments, 110)} เดือน ข้าพเจ้ายินยอมให้หักหนี้สิน
+          ในการกู้ครั้งนี้ ข้าพเจ้าขอผ่อนส่งระยะ ${df(d.installments, 105)} เดือน ข้าพเจ้ายินยอมให้หักหนี้สิน
         </div>
         <div class="a4-row">
-          เดือนละ ${df(d.monthlyPrincipal ? fmt(d.monthlyPrincipal) : '', 150)} บาท พร้อมดอกเบี้ยทุกเดือน
+          เดือนละ ${df(d.monthlyPrincipal ? fmt(d.monthlyPrincipal) : '', 145)} บาท พร้อมดอกเบี้ยทุกเดือน
         </div>
         <div class="a4-row a4-indent" style="margin-top:4px;">
           จึงเรียนมาเพื่อทราบ และได้โปรดพิจารณาการขอกู้เงินของข้าพเจ้าด้วย
         </div>
 
         <!-- ลงนามผู้กู้ -->
-        <div style="width:55%;margin-left:auto;text-align:center;margin-top:16px;margin-bottom:14px;line-height:1.7;">
+        <div style="width:55%;margin-left:auto;text-align:center;margin-top:12px;margin-bottom:10px;line-height:1.45;">
           <div>ขอแสดงความนับถือ</div>
-          <div style="margin-top:10px;">
+          <div style="margin-top:8px;">
             (ลงชื่อ) ${sigLine(d.borrowerSigData, d.showDigitalSig, 175)} ผู้กู้
           </div>
           <div>(${df(d.fullName, 175)})</div>
         </div>
 
         <!-- ส่วนเรียนเสนอ ประธาน (ตรวจสอบบัญชี + ข้อผูกพัน 4 ข้อ + คณะกรรมการ 4 ตำแหน่ง) -->
-        <div class="a4-row" style="font-weight:700;margin-top:6px;">เรียนเสนอ &nbsp;ประธาน</div>
+        <div class="a4-row" style="font-weight:700;margin-top:4px;">เรียนเสนอ &nbsp;ประธาน</div>
         <div class="a4-row a4-indent" style="margin-top:2px;">
           ตรวจสอบบัญชีแล้ว ปรากฏว่า &nbsp;&nbsp;&nbsp;สมควร &nbsp;
           ${docCheckbox(commApprove)} อนุมัติ &nbsp;&nbsp;&nbsp;&nbsp;
           ${docCheckbox(commReject)} ไม่อนุมัติ
         </div>
-        <div class="a4-row" style="margin-top:4px;">
-          นาย/นาง/นางสาว ${df(d.fullNameOnly, 275, 'left')}
+        <div class="a4-row" style="margin-top:2px;">
+          นาย/นาง/นางสาว ${df(d.fullNameOnly, 270)}
         </div>
         <div class="a4-row a4-indent-sm" style="margin-top:2px;">มีข้อผูกพัน ดังนี้</div>
 
@@ -342,7 +342,7 @@
             <span class="doc-dotted-line">${esc(noteLine2)}</span>
           </div>
 
-          <div style="text-align:center;margin-top:20px;line-height:1.7;">
+          <div style="text-align:center;margin-top:14px;line-height:1.45;">
             <div>(ลงชื่อ) ${sigLine(chairmanSig, true, 195)}</div>
             <div>(${esc(chairmanDisplayName)})</div>
             <div>ประธานสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
@@ -363,7 +363,7 @@
     <div class="a4-sheet" data-doc-type="request-general-emergency">
       <!-- ส่วนหัวขวาบน: เขียนที่ / วันที่ -->
       <div class="a4-header-right">
-        <div>เขียนที่ ${df(d.location, 240, 'left')}</div>
+        <div>เขียนที่ ${df(d.location, 240)}</div>
         <div>วันที่ ${df(d.day, 42)} เดือน ${df(d.month, 115)} พ.ศ. ${df(d.year, 58)}</div>
       </div>
 
@@ -373,38 +373,38 @@
         ${docCheckbox(isGeneral)} ทั่วไป &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         ${docCheckbox(isEmergency)} ฉุกเฉิน
       </div>
-      <div class="a4-row" style="margin-bottom:8px;">เรียน &nbsp;ประธานสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
+      <div class="a4-row" style="margin-bottom:6px;">เรียน &nbsp;ประธานสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
 
       <!-- เนื้อความคำขอกู้ทั่วไป/ฉุกเฉิน -->
       <div class="a4-row a4-indent">
-        ข้าพเจ้า ${df(d.fullName, 245, 'left')} ตำแหน่ง ${df(d.position, 175, 'left')}
+        ข้าพเจ้า ${df(d.fullName, 240)} ตำแหน่ง ${df(d.position, 170)}
       </div>
       <div class="a4-row">
-        วิทยาลัย ${df(d.college, 255, 'left')} อัตราเงินเดือน เดือนละ ${df(d.salary ? fmt(d.salary) : '', 115)} บาท
+        วิทยาลัย ${df(d.college, 250)} อัตราเงินเดือน เดือนละ ${df(d.salary ? fmt(d.salary) : '', 110)} บาท
       </div>
       <div class="a4-row">
-        ข้าพเจ้ามีเงินสะสมรวมทั้งสิ้น เป็นเงิน ${df(d.savings ? fmt(d.savings) : '', 145)} บาท มีความประสงค์จะขอกู้เงินสวัสดิการครู
+        ข้าพเจ้ามีเงินสะสมรวมทั้งสิ้น เป็นเงิน ${df(d.savings ? fmt(d.savings) : '', 140)} บาท มีความประสงค์จะขอกู้เงินสวัสดิการครู
       </div>
       <div class="a4-row">
-        “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” เป็นเงิน ${df(d.loanAmount ? fmt(d.loanAmount) : '', 120, 'center', true)} บาท เพื่อ ${df(purp1, 175, 'left')}
+        “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” เป็นเงิน ${df(d.loanAmount ? fmt(d.loanAmount) : '', 115, 'center', true)} บาท เพื่อ ${df(purp1, 170)}
       </div>
       <div class="a4-row">
-        ${df(purp2, 575, 'left')}
+        ${df(purp2, 560)}
       </div>
       <div class="a4-row a4-indent">
-        ในการกู้ครั้งนี้ ข้าพเจ้าขอผ่อนส่งระยะ ${df(d.installments, 115)} เดือน ข้าพเจ้ายินยอมให้หักหนี้สิน
+        ในการกู้ครั้งนี้ ข้าพเจ้าขอผ่อนส่งระยะ ${df(d.installments, 110)} เดือน ข้าพเจ้ายินยอมให้หักหนี้สิน
       </div>
       <div class="a4-row">
-        เดือนละ ${df(d.monthlyPrincipal ? fmt(d.monthlyPrincipal) : '', 155)} บาท พร้อมดอกเบี้ยทุกเดือน
+        เดือนละ ${df(d.monthlyPrincipal ? fmt(d.monthlyPrincipal) : '', 150)} บาท พร้อมดอกเบี้ยทุกเดือน
       </div>
       <div class="a4-row a4-indent" style="margin-top:4px;">
         จึงเรียนมาเพื่อทราบ และได้โปรดพิจารณาการขอกู้เงินของข้าพเจ้าด้วย
       </div>
 
       <!-- ลงนามผู้กู้ -->
-      <div style="width:55%;margin-left:auto;text-align:center;margin-top:14px;margin-bottom:10px;line-height:1.68;">
+      <div style="width:55%;margin-left:auto;text-align:center;margin-top:10px;margin-bottom:8px;line-height:1.42;">
         <div>ขอแสดงความนับถือ</div>
-        <div style="margin-top:8px;">
+        <div style="margin-top:6px;">
           (ลงชื่อ) ${sigLine(d.borrowerSigData, d.showDigitalSig, 175)} ผู้กู้
         </div>
         <div>(${df(d.fullName, 175)})</div>
@@ -413,7 +413,7 @@
       <!-- ส่วนเรียนเสนอ ประธาน (รูปแบบใบกู้ทั่วไป/ฉุกเฉิน ตรงตามต้นฉบับ) -->
       <div class="a4-row" style="font-weight:700;margin-top:4px;">เรียนเสนอ &nbsp;ประธาน</div>
       <div class="a4-row a4-indent">
-        ตรวจสอบบัญชีแล้ว ปรากฏว่า นาย/นาง/นางสาว ${df(d.fullNameOnly, 250, 'left')}
+        ตรวจสอบบัญชีแล้ว ปรากฏว่า นาย/นาง/นางสาว ${df(d.fullNameOnly, 245)}
       </div>
       <div class="a4-row">มีข้อผูกพัน ดังนี้</div>
       <div class="a4-row">
@@ -421,13 +421,13 @@
       </div>
 
       <!-- ลงชื่อผู้ตรวจสอบบัญชีหนี้สิน -->
-      <div style="width:68%;margin-left:auto;margin-top:6px;line-height:1.7;">
+      <div style="width:68%;margin-left:auto;margin-top:4px;line-height:1.42;">
         <div>(ลงชื่อ) ${df(adminVerifier, 195)} ผู้ตรวจสอบบัญชีหนี้สิน</div>
       </div>
 
       <!-- ช่องสมควร อนุมัติ / ไม่อนุมัติ + ลงชื่อคณะกรรมการ 4 ตำแหน่ง -->
-      <div style="width:68%;margin-left:auto;margin-top:8px;line-height:1.68;">
-        <div style="margin-bottom:6px;">
+      <div style="width:68%;margin-left:auto;margin-top:6px;line-height:1.4;">
+        <div style="margin-bottom:4px;">
           สมควร &nbsp;${docCheckbox(commApprove)} อนุมัติ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
           ${docCheckbox(commReject)} ไม่อนุมัติ
         </div>
@@ -452,7 +452,7 @@
       </div>
 
       <!-- ส่วนการพิจารณาและลงนามประธาน -->
-      <div class="doc-chairman-section" style="margin-top:12px;">
+      <div class="doc-chairman-section" style="margin-top:10px;">
         <div style="display:flex;align-items:flex-end;gap:10px;">
           <span style="text-decoration:underline;white-space:nowrap;">การพิจารณา</span>
           <span class="doc-dotted-line">${esc(noteLine1)}</span>
@@ -461,7 +461,7 @@
           <span class="doc-dotted-line">${esc(noteLine2)}</span>
         </div>
 
-        <div style="text-align:center;margin-top:14px;line-height:1.68;">
+        <div style="text-align:center;margin-top:12px;line-height:1.42;">
           <div>(ลงชื่อ) ${sigLine(chairmanSig, true, 195)}</div>
           <div>(${esc(chairmanDisplayName)})</div>
           <div>ประธานสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
@@ -491,25 +491,25 @@
       </div>
 
       <!-- เขียนที่ / วันที่ มุมขวาบน -->
-      <div class="a4-header-right" style="margin-bottom:10px;">
-        <div>เขียนที่ ${df(d.location, 235, 'left')}</div>
+      <div class="a4-header-right" style="margin-bottom:8px;">
+        <div>เขียนที่ ${df(d.location, 235)}</div>
         <div>วันที่ ${df(d.day, 42)} เดือน ${df(d.month, 115)} พ.ศ. ${df(d.year, 58)}</div>
       </div>
 
       <!-- ข้อมูลผู้กู้และที่อยู่ -->
       <div class="a4-row a4-indent">
-        ข้าพเจ้า ${df(d.fullName, 200, 'left')} อายุ ${df(d.age, 48)} ปี &nbsp;เป็นครู ${df(d.position, 185, 'left')}
+        ข้าพเจ้า ${df(d.fullName, 195)} อายุ ${df(d.age, 48)} ปี &nbsp;เป็นครู ${df(d.position, 180)}
       </div>
       <div class="a4-row">
         อยู่บ้านเลขที่ ${df(d.houseNo, 68)} หมู่ที่ ${df(d.moo, 45)} ถนน ${df(d.road, 95)} ตำบล ${df(d.subdistrict, 95)} อำเภอ ${df(d.district, 95)}
       </div>
-      <div class="a4-row" style="margin-bottom:6px;">
+      <div class="a4-row" style="margin-bottom:5px;">
         จังหวัด ${df(d.province, 125)} ได้ทำหนังสือสัญญากู้เงินให้ไว้แก่สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”
       </div>
 
       <!-- ข้อตกลงสัญญากู้เงิน ข้อ 1 - ข้อ 7 (ข้อความตรงต้นฉบับทุกคำ) -->
       <div class="doc-clause">
-        ข้อ 1. ข้าพเจ้า ${df(d.fullName, 215, 'left')} ได้กู้เงินของ สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” ไปเป็นเงิน ${df(contractAmt ? fmt(contractAmt) : '', 105, 'center', true)} บาท (${df(contractAmtWords, 260)}) เงินจำนวนนี้ ข้าพเจ้าได้รับครบถ้วนแล้วแต่วันทำสัญญานี้
+        ข้อ 1. ข้าพเจ้า ${df(d.fullName, 210)} ได้กู้เงินของ สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” ไปเป็นเงิน ${df(contractAmt ? fmt(contractAmt) : '', 105, 'center', true)} บาท (${df(contractAmtWords, 255)}) เงินจำนวนนี้ ข้าพเจ้าได้รับครบถ้วนแล้วแต่วันทำสัญญานี้
       </div>
 
       <div class="doc-clause">
@@ -537,25 +537,25 @@
       </div>
 
       <!-- ลงนามผู้กู้และประธานกรรมการ -->
-      <div class="doc-sig-block-right" style="margin-top:16px;">
+      <div class="doc-sig-block-right" style="margin-top:12px;">
         <div>(ลงชื่อ) ${sigLine(d.borrowerSigData, d.showDigitalSig, 190)} ผู้กู้</div>
         <div style="padding-left:38px;">(${df(d.fullName, 180)})</div>
-        <div style="margin-top:8px;">(ลงชื่อ) ${sigLine(chairmanSig, true, 190)} ประธานกรรมการ</div>
+        <div style="margin-top:6px;">(ลงชื่อ) ${sigLine(chairmanSig, true, 190)} ประธานกรรมการ</div>
         <div style="padding-left:68px;">(${esc(chairmanDisplayName)})</div>
       </div>
 
       <!-- ข้อความรับรองของพยาน -->
-      <div class="a4-row a4-indent" style="margin-top:14px;">
+      <div class="a4-row a4-indent" style="margin-top:10px;">
         ข้าพเจ้า พยาน ขอรับรองว่า ข้าพเจ้าเข้าใจข้อความในหนังสือสัญญากู้เงินนี้ตลอดแล้ว และได้เห็น คู่สัญญาตกลงยินยอมทำหนังสือสัญญา และลงลายมือชื่อ ต่อหน้าข้าพเจ้าจริง
       </div>
 
       <!-- ลงนามพยาน 3 ท่าน -->
-      <div class="doc-sig-block-right" style="margin-top:12px;line-height:1.65;">
+      <div class="doc-sig-block-right" style="margin-top:10px;line-height:1.42;">
         <div>(ลงชื่อ) ${df('', 195)} พยาน</div>
         <div style="padding-left:38px;">(${df(d.witness1, 185)})</div>
-        <div style="margin-top:4px;">(ลงชื่อ) ${df('', 195)} พยาน</div>
+        <div style="margin-top:3px;">(ลงชื่อ) ${df('', 195)} พยาน</div>
         <div style="padding-left:38px;">(${df(d.witness2, 185)})</div>
-        <div style="margin-top:4px;">(ลงชื่อ) ${df('', 195)} ผู้เขียนและพยาน</div>
+        <div style="margin-top:3px;">(ลงชื่อ) ${df('', 195)} ผู้เขียนและพยาน</div>
         <div style="padding-left:38px;">(${df(d.writerWitness, 185)})</div>
       </div>
     </div>
@@ -582,59 +582,59 @@
       </div>
 
       <!-- เขียนที่ / วันที่ มุมขวาบน -->
-      <div class="a4-header-right" style="margin-bottom:10px;">
-        <div>เขียนที่ ${df(d.location, 235, 'left')}</div>
+      <div class="a4-header-right" style="margin-bottom:8px;">
+        <div>เขียนที่ ${df(d.location, 235)}</div>
         <div>วันที่ ${df(d.day, 42)} เดือน ${df(d.month, 115)} พ.ศ. ${df(d.year, 58)}</div>
       </div>
 
       <!-- ข้อมูลผู้ค้ำประกัน -->
       <div class="a4-row a4-indent">
-        ข้าพเจ้า ${df(d.guarantorName, 195, 'left')} อายุ ${df(d.guarantorAge, 48)} ปี &nbsp;เกี่ยวข้องกับผู้ทำสัญญากู้เงินสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” โดยเป็น ${df(d.guarantorRelation, 145, 'left')} อยู่บ้านเลขที่ ${df(d.gHouseNo, 62)} หมู่ที่ ${df(d.gMoo, 42)}
+        ข้าพเจ้า ${df(d.guarantorName, 190)} อายุ ${df(d.guarantorAge, 48)} ปี &nbsp;เกี่ยวข้องกับผู้ทำสัญญากู้เงินสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” โดยเป็น ${df(d.guarantorRelation, 145)} อยู่บ้านเลขที่ ${df(d.gHouseNo, 62)} หมู่ที่ ${df(d.gMoo, 42)}
       </div>
       <div class="a4-row">
         ถนน ${df(d.gRoad, 95)} ตำบล ${df(d.gSubdistrict, 105)} อำเภอ ${df(d.gDistrict, 105)} จังหวัด ${df(d.gProvince, 125)}
       </div>
-      <div class="a4-row" style="margin-bottom:6px;">
+      <div class="a4-row" style="margin-bottom:5px;">
         ได้ทำหนังสือสัญญาค้ำประกันเงินกู้ให้แก่สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” ดังมีข้อสัญญาต่อไปนี้
       </div>
 
       <!-- ข้อสัญญาค้ำประกัน ข้อที่ 1 - ข้อที่ 3 (ตรงต้นฉบับทุกคำ) -->
       <div class="doc-clause">
-        ข้อที่ 1. ข้าพเจ้า ${df(d.guarantorName, 215, 'left')} ผู้ค้ำประกัน ได้ทราบข้อความในสัญญากู้เงิน ซึ่ง ${df(d.fullName, 195, 'left')} ผู้กู้ ได้ทำสัญญากู้เงินไว้กับสวัสดิการ เป็นเงิน ${df(contractAmt ? fmt(contractAmt) : '', 110, 'center', true)} บาท (${df(contractAmtWords, 265)}) เมื่อวันที่ ${df(d.day, 42)} เดือน ${df(d.month, 105)} พ.ศ. ${df(d.year, 55)} นั้นโดยตลอดแล้ว จึงขอรับรองว่า ถ้าหาก ${df(d.fullName, 200, 'left')} ผู้กู้ ไม่นำเงินต้นและดอกเบี้ยมาชำระให้แก่สวัสดิการตามสัญญาเงินกู้นั้นโดยเหตุใด ๆ เป็นต้นว่า ผู้กู้ตาย หลบหลีกหนีหายไปเสียก็ดี ข้าพเจ้า ${df(d.guarantorName, 215, 'left')} ผู้ค้ำประกัน ยอมใช้เงินต้น ดอกเบี้ย และค่าเสียหายอื่น ๆ ที่สวัสดิการจ่าย ไปในการนี้ ให้แก่สวัสดิการ ตามที่ ${df(d.fullName, 205, 'left')} ผู้กู้ ได้ทำสัญญาให้ไว้แก่สวัสดิการจนครบทันที
+        ข้อที่ 1. ข้าพเจ้า ${df(d.guarantorName, 210)} ผู้ค้ำประกัน ได้ทราบข้อความในสัญญากู้เงิน ซึ่ง ${df(d.fullName, 190)} ผู้กู้ ได้ทำสัญญากู้เงินไว้กับสวัสดิการ เป็นเงิน ${df(contractAmt ? fmt(contractAmt) : '', 105, 'center', true)} บาท (${df(contractAmtWords, 255)}) เมื่อวันที่ ${df(d.day, 42)} เดือน ${df(d.month, 105)} พ.ศ. ${df(d.year, 55)} นั้นโดยตลอดแล้ว จึงขอรับรองว่า ถ้าหาก ${df(d.fullName, 195)} ผู้กู้ ไม่นำเงินต้นและดอกเบี้ยมาชำระให้แก่สวัสดิการตามสัญญาเงินกู้นั้นโดยเหตุใด ๆ เป็นต้นว่า ผู้กู้ตาย หลบหลีกหนีหายไปเสียก็ดี ข้าพเจ้า ${df(d.guarantorName, 210)} ผู้ค้ำประกัน ยอมใช้เงินต้น ดอกเบี้ย และค่าเสียหายอื่น ๆ ที่สวัสดิการจ่าย ไปในการนี้ ให้แก่สวัสดิการ ตามที่ ${df(d.fullName, 200)} ผู้กู้ ได้ทำสัญญาให้ไว้แก่สวัสดิการจนครบทันที
       </div>
 
       <div class="doc-clause">
-        ข้อที่ 2. ข้าพเจ้ายินยอมให้สวัสดิการหักรายได้ของข้าพเจ้าผู้ค้ำประกัน จนครบหนี้สินของ ${df(d.fullName, 215, 'left')} ผู้กู้ ที่มีอยู่กับสวัสดิการทันที โดยไม่เกี่ยวข้องกับหนี้สินอื่นใดของข้าพเจ้า
+        ข้อที่ 2. ข้าพเจ้ายินยอมให้สวัสดิการหักรายได้ของข้าพเจ้าผู้ค้ำประกัน จนครบหนี้สินของ ${df(d.fullName, 210)} ผู้กู้ ที่มีอยู่กับสวัสดิการทันที โดยไม่เกี่ยวข้องกับหนี้สินอื่นใดของข้าพเจ้า
       </div>
 
       <div class="doc-clause">
-        ข้อที่ 3. หาก ข้าพเจ้า ไม่ปฏิบัติตาม ข้อ 1 และ ข้อ 2 ข้าพเจ้า ยอมให้สวัสดิการปฏิบัติกับข้าพเจ้า ได้เช่นเดียวกับ ${df(d.fullName, 215, 'left')} ผู้กู้ ซึ่งทำสัญญาไว้กับสวัสดิการ
+        ข้อที่ 3. หาก ข้าพเจ้า ไม่ปฏิบัติตาม ข้อ 1 และ ข้อ 2 ข้าพเจ้า ยอมให้สวัสดิการปฏิบัติกับข้าพเจ้า ได้เช่นเดียวกับ ${df(d.fullName, 210)} ผู้กู้ ซึ่งทำสัญญาไว้กับสวัสดิการ
       </div>
 
-      <div class="a4-row a4-indent" style="margin-top:8px;">
+      <div class="a4-row a4-indent" style="margin-top:6px;">
         ข้าพเจ้า เข้าใจข้อความในสัญญานี้โดยละเอียดแล้ว โดยผู้เขียนสัญญา อ่านทานให้ข้าพเจ้าฟัง ข้าพเจ้าจึงได้ลงลายมือไว้ต่อหน้าพยานเป็นสำคัญ
       </div>
 
       <!-- ลงนามผู้ค้ำประกันและประธานกรรมการ -->
-      <div class="doc-sig-block-right" style="margin-top:16px;">
+      <div class="doc-sig-block-right" style="margin-top:12px;">
         <div>(ลงชื่อ) ${sigLine(d.guarantorSigData, d.showDigitalSig, 190)} ผู้ค้ำประกัน</div>
         <div style="padding-left:38px;">(${df(d.guarantorName, 180)})</div>
-        <div style="margin-top:8px;">(ลงชื่อ) ${sigLine(chairmanSig, true, 190)} ประธานกรรมการ</div>
+        <div style="margin-top:6px;">(ลงชื่อ) ${sigLine(chairmanSig, true, 190)} ประธานกรรมการ</div>
         <div style="padding-left:68px;">(${esc(chairmanDisplayName)})</div>
       </div>
 
       <!-- ข้อความรับรองของพยาน (คงตามแบบฟอร์มต้นฉบับ) -->
-      <div class="a4-row a4-indent" style="margin-top:14px;">
+      <div class="a4-row a4-indent" style="margin-top:10px;">
         ข้าพเจ้า พยาน ขอรับรองว่า ข้าพเจ้าเข้าใจข้อความในหนังสือสัญญากู้เงินนี้ตลอดแล้ว และได้เห็น คู่สัญญาตกลงยินยอมทำหนังสือสัญญา และลงลายมือชื่อ ต่อหน้าข้าพเจ้าจริง
       </div>
 
       <!-- ลงนามพยาน 3 ท่าน -->
-      <div class="doc-sig-block-right" style="margin-top:12px;line-height:1.65;">
+      <div class="doc-sig-block-right" style="margin-top:10px;line-height:1.42;">
         <div>(ลงชื่อ) ${df('', 195)} พยาน</div>
         <div style="padding-left:38px;">(${df(d.witness1, 185)})</div>
-        <div style="margin-top:4px;">(ลงชื่อ) ${df('', 195)} พยาน</div>
+        <div style="margin-top:3px;">(ลงชื่อ) ${df('', 195)} พยาน</div>
         <div style="padding-left:38px;">(${df(d.witness2, 185)})</div>
-        <div style="margin-top:4px;">(ลงชื่อ) ${df('', 195)} ผู้เขียนและพยาน</div>
+        <div style="margin-top:3px;">(ลงชื่อ) ${df('', 195)} ผู้เขียนและพยาน</div>
         <div style="padding-left:38px;">(${df(d.writerWitness, 185)})</div>
       </div>
     </div>
@@ -642,7 +642,7 @@
   }
 
   // ==========================================================================
-  // 7. MONTHLY 16-COLUMN LEDGER REPORT TEMPLATE (พิมพ์แบบรายงาน Excel เดิม)
+  // 7. MONTHLY 16-COLUMN LEDGER REPORT TEMPLATE (พิมพ์แบบรายงาน Excel เดิม ฟอนต์ TH SarabunPSK)
   // ==========================================================================
   function buildMonthlyLedgerReportHTML(rows, totals, period, activeLoans = [], members = []) {
     const months = (global.PDC && global.PDC.THAI_MONTHS) || [
@@ -660,13 +660,13 @@
     };
 
     return `
-    <div class="a4-sheet" style="padding:10mm 10mm 12mm 10mm;font-size:11px;line-height:1.38;">
-      <div style="text-align:center;font-weight:700;font-size:13.5px;">สวัสดิการครู “วท. ผดุงเสนาบริหารธุรกิจ”</div>
-      <div style="text-align:center;font-weight:700;font-size:12.5px;">รายการชำระหนี้เงินกู้และเงินฝากสะสมทรัพย์ วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
-      <div style="text-align:center;font-size:11.5px;">ประจำเดือน ${esc(debtorMonth)} พ.ศ. ${esc(year)} (กรณีลูกหนี้)</div>
-      <div style="text-align:center;font-size:11.5px;margin-bottom:8px;">ประจำเดือน ${esc(creditorMonth)} พ.ศ. ${esc(year)} (กรณีเจ้าหนี้)</div>
+    <div class="a4-sheet" style="padding:10mm 10mm 12mm 10mm;font-family:'TH SarabunPSK','THSarabunPSK','TH Sarabun New','Sarabun',sans-serif;font-size:13pt;line-height:1.28;">
+      <div style="text-align:center;font-weight:700;font-size:16pt;">สวัสดิการครู “วท. ผดุงเสนาบริหารธุรกิจ”</div>
+      <div style="text-align:center;font-weight:700;font-size:15pt;">รายการชำระหนี้เงินกู้และเงินฝากสะสมทรัพย์ วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
+      <div style="text-align:center;font-size:14pt;">ประจำเดือน ${esc(debtorMonth)} พ.ศ. ${esc(year)} (กรณีลูกหนี้)</div>
+      <div style="text-align:center;font-size:14pt;margin-bottom:8px;">ประจำเดือน ${esc(creditorMonth)} พ.ศ. ${esc(year)} (กรณีเจ้าหนี้)</div>
 
-      <table style="width:100%;border-collapse:collapse;font-size:9.5px;text-align:right;" border="1">
+      <table style="width:100%;border-collapse:collapse;font-size:11.5pt;text-align:right;" border="1">
         <thead>
           <tr style="background:#f1f5f9;text-align:center;font-weight:700;">
             <th rowspan="3" style="border:1px solid #334155;padding:3px;width:24px;">ที่</th>
@@ -766,21 +766,21 @@
       ` : ''}
 
       <!-- ส่วนรับรองเอกสาร 3 ระดับ ตรงตามชีต Excel เดิม -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px;text-align:center;font-size:11px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px;text-align:center;font-size:14pt;">
         <div>
           <div>ลงชื่อ..............................................................ผู้ทำบัญชี</div>
-          <div style="margin-top:4px;">(${esc(period?.preparedBy || 'นางสาวอัสมา  สุดศรี')})</div>
+          <div style="margin-top:2px;">(${esc(period?.preparedBy || 'นางสาวอัสมา  สุดศรี')})</div>
           <div>เหรัญญิก</div>
         </div>
         <div>
           <div>ลงชื่อ..............................................................ผู้ตรวจบัญชี</div>
-          <div style="margin-top:4px;">(............................................................)</div>
+          <div style="margin-top:2px;">(............................................................)</div>
           <div>คณะกรรมการ</div>
         </div>
       </div>
-      <div style="text-align:center;margin-top:22px;font-size:11px;">
+      <div style="text-align:center;margin-top:18px;font-size:14pt;">
         <div>ลงชื่อ..............................................................</div>
-        <div style="margin-top:4px;">(${esc(period?.approvedBy || DEFAULT_CHAIRMAN_NAME)})</div>
+        <div style="margin-top:2px;">(${esc(period?.approvedBy || DEFAULT_CHAIRMAN_NAME)})</div>
         <div>ประธานสวัสดิการครู</div>
       </div>
     </div>
