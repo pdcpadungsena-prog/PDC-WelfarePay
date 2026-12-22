@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ทดสอบฟอนต์ทางการ TH SarabunPSK &amp; จัดหน้าเอกสาร A4 ทั้ง 4 แบบ — PDC WelfarePay</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ฟอนต์ทางการ TH SarabunPSK ปรับสัดส่วนให้ตรงกับ Sarabun 14px (= 16pt ราชการเป๊ะทุกเครื่อง) */
+    @font-face {
+      font-family: 'TH SarabunPSK';
+      src: local('TH SarabunPSK'), local('THSarabunPSK'), local('TH Sarabun New'), local('THSarabunNew');
+      font-weight: 400;
+      font-style: normal;
+      size-adjust: 138%;
+    }
+    @font-face {
+      font-family: 'TH SarabunPSK';
+      src: local('TH SarabunPSK Bold'), local('THSarabunPSK-Bold'), local('TH Sarabun New Bold'), local('THSarabunNew-Bold');
+      font-weight: 700;
+      font-style: normal;
+      size-adjust: 138%;
+    }
+
+    :root {
+      --font-doc: 'TH SarabunPSK', 'Sarabun', sans-serif;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: #e2e8f0;
+      margin: 0;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #db2777 100%);
+    }
+
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      min-height: 297mm;
+      max-height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      font-family: var(--font-doc);
+      font-size: 14px;
+      line-height: 1.52;
+      padding: 15mm 18mm 14mm 20mm;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.18);
+      position: relative;
+      text-align: left;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    .a4-sheet.show-guides::after {
+      content: '';
+      position: absolute;
+      inset: 15mm 18mm 14mm 20mm;
+      border: 1px dashed rgba(2, 132, 199, 0.35);
+      pointer-events: none;
+    }
+
+    .a4-title-center {
+      text-align: center;
+      font-family: var(--font-doc);
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .a4-header-right {
+      width: 56%;
+      margin-left: auto;
+      margin-bottom: 12px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .a4-flex-row {
+      display: flex;
+      align-items: baseline;
+      width: 100%;
+      margin-bottom: 4px;
+      line-height: 1.5;
+      gap: 3px;
+    }
+
+    .a4-flex-row.indent { padding-left: 1.8cm; }
+    .a4-nowrap { white-space: nowrap; flex-shrink: 0; }
+    .a4-row { margin-bottom: 4px; line-height: 1.5; }
+    .a4-indent { text-indent: 1.8cm; }
+    .a4-indent-sm { text-indent: 1cm; }
+
+    .doc-field {
+      display: inline-block;
+      border-bottom: 1px dotted #1f2937;
+      padding: 0 5px 1px 5px;
+      margin: 0 1px;
+      line-height: 1.22;
+      min-height: 19px;
+      text-align: center !important;
+      vertical-align: baseline;
+      color: #000000;
+      font-family: var(--font-doc);
+    }
+
+    .doc-field.grow {
+      flex: 1 1 0%;
+      min-width: 32px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .doc-field-bold { font-weight: 700; }
+
+    .doc-checkbox {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border: 1.3px solid #000;
+      background: #fff;
+      vertical-align: middle;
+      margin: 0 5px;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .doc-checkbox.checked::after { content: '✓'; }
+
+    .doc-clause {
+      margin-top: 3px;
+      margin-bottom: 4px;
+      line-height: 1.5;
+      text-indent: 1.6cm;
+      word-break: break-word;
+    }
+
+    .doc-sig-line-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      vertical-align: bottom;
+      min-width: 165px;
+    }
+    .doc-sig-dots {
+      display: inline-block;
+      width: 100%;
+      border-bottom: 1px dotted #1f2937;
+      height: 20px;
+    }
+
+    .doc-sig-block-right {
+      width: 60%;
+      margin-left: auto;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .doc-review-split {
+      display: grid;
+      grid-template-columns: 44% 56%;
+      gap: 10px;
+      align-items: start;
+      margin-top: 8px;
+    }
+
+    .doc-obligation-list { font-size: 13.8px; line-height: 1.62; padding-top: 2px; }
+    .doc-committee-sigs { font-size: 13.8px; line-height: 1.48; }
+    .doc-committee-sigs .sig-row { margin-bottom: 6px; }
+    .doc-chairman-section { margin-top: 14px; padding-top: 4px; line-height: 1.52; }
+
+    .doc-dotted-line {
+      display: block;
+      width: 100%;
+      border-bottom: 1px dotted #1f2937;
+      min-height: 21px;
+      padding: 0 6px 1px 6px;
+      text-align: center !important;
+      font-family: var(--font-doc);
+    }
+
+    #print-root { display: none; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      .no-print { display: none !important; }
+      html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+      #print-root { display: block !important; }
+      #print-root .a4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      #print-root .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+  <!-- Toolbar -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 shadow-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl hero-gradient text-white flex items-center justify-center">
+          <i data-lucide="file-check-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="font-bold text-sm text-slate-900">ตรวจสอบฟอนต์ทางการ (TH SarabunPSK / Sarabun) &amp; ระยะขอบ A4</div>
+          <div class="text-[11px] text-slate-500">จัดกึ่งกลางทุกช่องเส้นประ • ยืดชิดขอบขวาพอดีอัตโนมัติ • ครบ 1 หน้า A4 ไม่ล้น</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl cursor-pointer">
+          <input id="toggle-guides" type="checkbox" checked class="accent-sky-600" />
+          <span>แสดงเส้นขอบกระดาษ A4</span>
+        </label>
+        <button type="button" id="btn-print-one" class="px-3.5 py-1.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i><span>พิมพ์หน้านี้</span>
+        </button>
+        <button type="button" id="btn-print-all" class="px-3.5 py-1.5 rounded-xl hero-gradient text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="files" class="w-3.5 h-3.5"></i><span>พิมพ์ / PDF ทั้ง 4 แผ่น</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="max-w-6xl mx-auto mt-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" data-doc="1a" class="doc-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white">1A. ใบคำขอกู้เพิ่มเติม</button>
+        <button type="button" data-doc="1b" class="doc-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">1B. ใบคำขอกู้ทั่วไป / ฉุกเฉิน</button>
+        <button type="button" data-doc="2" class="doc-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">2. หนังสือสัญญากู้เงิน (7 ข้อ)</button>
+        <button type="button" data-doc="3" class="doc-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">3. หนังสือสัญญาค้ำประกัน (3 ข้อ)</button>
+      </div>
+
+      <div class="flex items-center gap-1.5 text-xs">
+        <button type="button" id="zoom-out" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">-</button>
+        <span id="zoom-val" class="font-mono font-bold text-slate-700 min-w-[44px] text-center">88%</span>
+        <button type="button" id="zoom-in" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">+</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Preview Canvas -->
+  <main class="no-print flex-1 p-4 sm:p-6 overflow-auto flex justify-center">
+    <div id="scale-wrap" style="transform-origin:top center;transition:transform .15s ease;"></div>
+  </main>
+
+  <div id="print-root"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let activeDoc = '1a';
+      let zoom = 0.88;
+      let showGuides = true;
+
+      const sample = {
+        location: 'วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ',
+        day: '22', month: 'ธันวาคม', year: '2569',
+        fullName: 'นายสมชาย ใจดี', fullNameOnly: 'สมชาย ใจดี',
+        age: '38', position: 'ครูผู้สอน',
+        college: 'วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ',
+        salary: '22,500', savings: '85,000',
+        loanAmount: '10,000', existingDebt: '82,400', totalCombined: '92,400',
+        totalWords: 'เก้าหมื่นสองพันสี่ร้อยบาทถ้วน',
+        installments: '47', monthlyPrincipal: '2,000',
+        purpose1: 'ซ่อมแซมที่อยู่อาศัยและค่าใช้จ่ายในครอบครัว', purpose2: '',
+        payoffDate: 'เมษายน 2570',
+        houseNo: '128/4', moo: '3', road: 'เสนา-อยุธยา', subdistrict: 'สามกอ', district: 'เสนา', province: 'พระนครศรีอยุธยา',
+        gName: 'นางวิภา รักเรียน', gAge: '42', gRel: 'เพื่อนร่วมงาน / ครูผู้สอน',
+        gHouse: '45', gMoo: '2', gRoad: 'วิไลเสนา', gSub: 'เสนา', gDist: 'เสนา', gProv: 'พระนครศรีอยุธยา',
+        adminVerifier: 'นางสาวอัสมา สุดศรี',
+        chairmanNote: 'อนุมัติให้กู้ตามเสนอ โดยหักชำระเงินต้นเดือนละ 2,000 บาท พร้อมดอกเบี้ยร้อยละ 1 ต่อเดือน',
+        chairmanName: 'นายธิภัทร  สุวานิช'
+      };
+
+      const df = (v, w = 70, bold = false) =>
+        `<span class="doc-field ${bold ? 'doc-field-bold' : ''}" style="min-width:${w}px;">${v || '&nbsp;'}</span>`;
+      const dfGrow = (v, w = 40, bold = false, flex = 1) =>
+        `<span class="doc-field grow ${bold ? 'doc-field-bold' : ''}" style="flex:${flex} 1 0%;min-width:${w}px;">${v || '&nbsp;'}</span>`;
+      const chk = (on) => `<span class="doc-checkbox ${on ? 'checked' : ''}"></span>`;
+      const sig = (w = 170) => `<span class="doc-sig-line-wrap" style="min-width:${w}px;width:${w}px;"><span class="doc-sig-dots"></span></span>`;
+
+      function buildDoc(key) {
+        const gCls = showGuides ? 'show-guides' : '';
+
+        if (key === '1a') {
+          return `
+          <div class="a4-sheet ${gCls}">
+            <div class="a4-header-right">
+              <div class="a4-flex-row"><span class="a4-nowrap">เขียนที่</span>${dfGrow(sample.location, 160)}</div>
+              <div class="a4-flex-row"><span class="a4-nowrap">วันที่</span>${df(sample.day, 38)}<span class="a4-nowrap">เดือน</span>${dfGrow(sample.month, 85)}<span class="a4-nowrap">พ.ศ.</span>${df(sample.year, 52)}</div>
+            </div>
+            <div class="a4-row">เรื่อง &nbsp;ขอกู้เงินประเภท “กู้เพิ่มเติม”</div>
+            <div class="a4-row" style="margin-bottom:8px;">เรียน &nbsp;ประธานสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
+
+            <div class="a4-flex-row indent"><span class="a4-nowrap">ข้าพเจ้า</span>${dfGrow(sample.fullName, 150, false, 1.4)}<span class="a4-nowrap">ตำแหน่ง</span>${dfGrow(sample.position, 110, false, 1)}</div>
+            <div class="a4-flex-row"><span class="a4-nowrap">วิทยาลัย</span>${dfGrow(sample.college, 180, false, 1.8)}<span class="a4-nowrap">อัตราเงินเดือน เดือนละ</span>${df(sample.salary, 85)}<span class="a4-nowrap">บาท</span></div>
+            <div class="a4-flex-row"><span class="a4-nowrap">ข้าพเจ้ามีเงินสะสมรวมทั้งสิ้น เป็นเงิน</span>${dfGrow(sample.savings, 90)}<span class="a4-nowrap">บาท มีความประสงค์จะขอกู้เงินสวัสดิการครู</span></div>
+            <div class="a4-flex-row"><span class="a4-nowrap">“วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” เป็นเงิน</span>${df(sample.loanAmount, 95, true)}<span class="a4-nowrap">บาท เพื่อ</span>${dfGrow(sample.purpose1, 90)}</div>
+            <div class="a4-flex-row">${dfGrow(sample.purpose2, 160)}<span class="a4-nowrap">และมีหนี้เก่าค้างชำระอยู่เป็นเงิน</span>${df(sample.existingDebt, 90)}<span class="a4-nowrap">บาท</span></div>
+            <div class="a4-flex-row indent"><span class="a4-nowrap">ในการกู้ครั้งนี้ ข้าพเจ้าขอผ่อนส่งระยะ</span>${dfGrow(sample.installments, 65)}<span class="a4-nowrap">เดือน ข้าพเจ้ายินยอมให้หักหนี้สิน</span></div>
+            <div class="a4-flex-row"><span class="a4-nowrap">เดือนละ</span>${df(sample.monthlyPrincipal, 120)}<span class="a4-nowrap">บาท พร้อมดอกเบี้ยทุกเดือน</span></div>
+            <div class="a4-row a4-indent" style="margin-top:6px;">จึงเรียนมาเพื่อทราบ และได้โปรดพิจารณาการขอกู้เงินของข้าพเจ้าด้วย</div>
+
+            <div style="width:54%;margin-left:auto;text-align:center;margin-top:16px;margin-bottom:14px;line-height:1.5;">
+              <div>ขอแสดงความนับถือ</div>
+              <div style="margin-top:10px;">(ลงชื่อ) ${sig(165)} ผู้กู้</div>
+              <div>(${df(sample.fullName, 165)})</div>
+            </div>
+
+            <div class="a4-row" style="font-weight:700;margin-top:4px;">เรียนเสนอ &nbsp;ประธาน</div>
+            <div class="a4-flex-row indent" style="margin-top:4px;">
+              <span class="a4-nowrap">ตรวจสอบบัญชีแล้ว ปรากฏว่า &nbsp;&nbsp;สมควร</span>${chk(true)}<span class="a4-nowrap">อนุมัติ &nbsp;&nbsp;&nbsp;&nbsp;</span>${chk(false)}<span class="a4-nowrap">ไม่อนุมัติ</span>
+            </div>
+            <div class="a4-flex-row" style="margin-top:4px;width:72%;"><span class="a4-nowrap">นาย/นาง/นางสาว</span>${dfGrow(sample.fullNameOnly, 180)}</div>
+            <div class="a4-row a4-indent-sm" style="margin-top:2px;">มีข้อผูกพัน ดังนี้</div>
+
+            <div class="doc-review-split">
+              <div class="doc-obligation-list">
+                <div class="a4-flex-row"><span class="a4-nowrap">1. &nbsp;มีเงินสะสม</span>${dfGrow(sample.savings, 75)}<span class="a4-nowrap">บาท</span></div>
+                <div class="a4-flex-row"><span class="a4-nowrap">2. &nbsp;มีหนี้ค้างชำระ</span>${dfGrow(sample.existingDebt, 75)}<span class="a4-nowrap">บาท</span></div>
+                <div class="a4-flex-row"><span class="a4-nowrap">3. &nbsp;กู้เพิ่ม</span>${dfGrow(sample.loanAmount, 75)}<span class="a4-nowrap">บาท</span></div>
+                <div class="a4-flex-row"><span class="a4-nowrap">4. &nbsp;รวมกู้ทั้งสิ้น</span>${dfGrow(sample.totalCombined, 75, true)}<span class="a4-nowrap">บาท</span></div>
+              </div>
+              <div class="doc-committee-sigs">
+                ${['กรรมการ', 'กรรมการ', 'เลขานุการ', 'รองประธาน'].map(role => `
+                  <div class="sig-row">
+                    <div class="a4-flex-row"><span class="a4-nowrap">(ลงชื่อ)</span>${dfGrow('', 140)}<span class="a4-nowrap" style="min-width:68px;">${role}</span></div>
+                    <div style="padding-left:38px;padding-right:68px;"><div class="a4-flex-row"><span class="a4-nowrap">(</span>${dfGrow('', 120)}<span class="a4-nowrap">)</span></div></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="doc-chairman-section">
+              <div style="display:flex;align-items:flex-end;gap:10px;"><span style="text-decoration:underline;white-space:nowrap;">การพิจารณา</span><span class="doc-dotted-line">${sample.chairmanNote}</span></div>
+              <div style="padding-left:76px;margin-top:5px;"><span class="doc-dotted-line">&nbsp;</span></div>
+              <div style="text-align:center;margin-top:18px;line-height:1.52;">
+                <div>(ลงชื่อ) ${sig(185)}</div>
+                <div>(${sample.chairmanName})</div>
+                <div>ประธานสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
+              </div>
+            </div>
+          </div>`;
+        }
+
+        if (key === '1b') {
+          return `
+          <div class="a4-sheet ${gCls}">
+            <div class="a4-header-right">
+              <div class="a4-flex-row"><span class="a4-nowrap">เขียนที่</span>${dfGrow(sample.location, 160)}</div>
+              <div class="a4-flex-row"><span class="a4-nowrap">วันที่</span>${df(sample.day, 38)}<span class="a4-nowrap">เดือน</span>${dfGrow(sample.month, 85)}<span class="a4-nowrap">พ.ศ.</span>${df(sample.year, 52)}</div>
+            </div>
+            <div class="a4-flex-row"><span class="a4-nowrap">เรื่อง &nbsp;ขอกู้เงินประเภท</span>${chk(false)}<span class="a4-nowrap">ทั่วไป &nbsp;&nbsp;&nbsp;&nbsp;</span>${chk(true)}<span class="a4-nowrap">ฉุกเฉิน</span></div>
+            <div class="a4-row" style="margin-bottom:8px;">เรียน &nbsp;ประธานสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
+
+            <div class="a4-flex-row indent"><span class="a4-nowrap">ข้าพเจ้า</span>${dfGrow(sample.fullName, 150, false, 1.4)}<span class="a4-nowrap">ตำแหน่ง</span>${dfGrow(sample.position, 110, false, 1)}</div>
+            <div class="a4-flex-row"><span class="a4-nowrap">วิทยาลัย</span>${dfGrow(sample.college, 180, false, 1.8)}<span class="a4-nowrap">อัตราเงินเดือน เดือนละ</span>${df(sample.salary, 85)}<span class="a4-nowrap">บาท</span></div>
+            <div class="a4-flex-row"><span class="a4-nowrap">ข้าพเจ้ามีเงินสะสมรวมทั้งสิ้น เป็นเงิน</span>${dfGrow(sample.savings, 90)}<span class="a4-nowrap">บาท มีความประสงค์จะขอกู้เงินสวัสดิการครู</span></div>
+            <div class="a4-flex-row"><span class="a4-nowrap">“วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” เป็นเงิน</span>${df('10,000', 95, true)}<span class="a4-nowrap">บาท เพื่อ</span>${dfGrow('ค่าใช้จ่ายจำเป็นฉุกเฉินในครอบครัว', 90)}</div>
+            <div class="a4-flex-row">${dfGrow('', 200)}</div>
+            <div class="a4-flex-row indent"><span class="a4-nowrap">ในการกู้ครั้งนี้ ข้าพเจ้าขอผ่อนส่งระยะ</span>${dfGrow('4', 65)}<span class="a4-nowrap">เดือน ข้าพเจ้ายินยอมให้หักหนี้สิน</span></div>
+            <div class="a4-flex-row"><span class="a4-nowrap">เดือนละ</span>${df('2,500', 120)}<span class="a4-nowrap">บาท พร้อมดอกเบี้ยทุกเดือน</span></div>
+            <div class="a4-row a4-indent" style="margin-top:4px;">จึงเรียนมาเพื่อทราบ และได้โปรดพิจารณาการขอกู้เงินของข้าพเจ้าด้วย</div>
+
+            <div style="width:54%;margin-left:auto;text-align:center;margin-top:12px;margin-bottom:10px;line-height:1.48;">
+              <div>ขอแสดงความนับถือ</div>
+              <div style="margin-top:8px;">(ลงชื่อ) ${sig(165)} ผู้กู้</div>
+              <div>(${df(sample.fullName, 165)})</div>
+            </div>
+
+            <div class="a4-row" style="font-weight:700;margin-top:4px;">เรียนเสนอ &nbsp;ประธาน</div>
+            <div class="a4-flex-row indent"><span class="a4-nowrap">ตรวจสอบบัญชีแล้ว ปรากฏว่า นาย/นาง/นางสาว</span>${dfGrow(sample.fullNameOnly, 160)}</div>
+            <div class="a4-row">มีข้อผูกพัน ดังนี้</div>
+            <div class="a4-flex-row">
+              <span class="a4-nowrap">มีเงินสะสม</span>${dfGrow(sample.savings, 70)}
+              <span class="a4-nowrap">บาท มีหนี้ค้างชำระ</span>${dfGrow('0', 70)}
+              <span class="a4-nowrap">บาท ชำระเสร็จสิ้นเมื่อ</span>${dfGrow(sample.payoffDate, 80)}
+            </div>
+            <div style="width:66%;margin-left:auto;margin-top:6px;">
+              <div class="a4-flex-row"><span class="a4-nowrap">(ลงชื่อ)</span>${dfGrow(sample.adminVerifier, 150)}<span class="a4-nowrap">ผู้ตรวจสอบบัญชีหนี้สิน</span></div>
+            </div>
+
+            <div style="width:62%;margin-left:auto;margin-top:8px;">
+              <div class="a4-flex-row" style="margin-bottom:6px;">
+                <span class="a4-nowrap">สมควร</span>${chk(true)}<span class="a4-nowrap">อนุมัติ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>${chk(false)}<span class="a4-nowrap">ไม่อนุมัติ</span>
+              </div>
+              <div class="doc-committee-sigs">
+                ${['กรรมการ', 'กรรมการ', 'เลขานุการ', 'รองประธาน'].map(role => `
+                  <div class="sig-row">
+                    <div class="a4-flex-row"><span class="a4-nowrap">(ลงชื่อ)</span>${dfGrow('', 150)}<span class="a4-nowrap" style="min-width:72px;">${role}</span></div>
+                    <div style="padding-left:38px;padding-right:72px;"><div class="a4-flex-row"><span class="a4-nowrap">(</span>${dfGrow('', 120)}<span class="a4-nowrap">)</span></div></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="doc-chairman-section" style="margin-top:10px;">
+              <div style="display:flex;align-items:flex-end;gap:10px;"><span style="text-decoration:underline;white-space:nowrap;">การพิจารณา</span><span class="doc-dotted-line">${sample.chairmanNote}</span></div>
+              <div style="padding-left:76px;margin-top:4px;"><span class="doc-dotted-line">&nbsp;</span></div>
+              <div style="text-align:center;margin-top:14px;line-height:1.48;">
+                <div>(ลงชื่อ) ${sig(185)}</div>
+                <div>(${sample.chairmanName})</div>
+                <div>ประธานสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
+              </div>
+            </div>
+          </div>`;
+        }
+
+        if (key === '2') {
+          return `
+          <div class="a4-sheet ${gCls}">
+            <div class="a4-title-center">
+              <div>สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
+              <div>หนังสือสัญญากู้เงิน</div>
+            </div>
+            <div class="a4-header-right" style="margin-bottom:8px;">
+              <div class="a4-flex-row"><span class="a4-nowrap">เขียนที่</span>${dfGrow(sample.location, 160)}</div>
+              <div class="a4-flex-row"><span class="a4-nowrap">วันที่</span>${df(sample.day, 38)}<span class="a4-nowrap">เดือน</span>${dfGrow(sample.month, 85)}<span class="a4-nowrap">พ.ศ.</span>${df(sample.year, 52)}</div>
+            </div>
+
+            <div class="a4-flex-row indent"><span class="a4-nowrap">ข้าพเจ้า</span>${dfGrow(sample.fullName, 145, false, 1.4)}<span class="a4-nowrap">อายุ</span>${df(sample.age, 36)}<span class="a4-nowrap">ปี เป็นครู</span>${dfGrow(sample.position, 100, false, 1)}</div>
+            <div class="a4-flex-row"><span class="a4-nowrap">อยู่บ้านเลขที่</span>${df(sample.houseNo, 50)}<span class="a4-nowrap">หมู่ที่</span>${df(sample.moo, 34)}<span class="a4-nowrap">ถนน</span>${dfGrow(sample.road, 65)}<span class="a4-nowrap">ตำบล</span>${dfGrow(sample.subdistrict, 65)}<span class="a4-nowrap">อำเภอ</span>${dfGrow(sample.district, 65)}</div>
+            <div class="a4-flex-row" style="margin-bottom:6px;"><span class="a4-nowrap">จังหวัด</span>${df(sample.province, 115)}<span class="a4-nowrap">ได้ทำหนังสือสัญญากู้เงินให้ไว้แก่สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</span></div>
+
+            <div class="doc-clause">ข้อ 1. ข้าพเจ้า ${df(sample.fullName, 165)} ได้กู้เงินของ สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” ไปเป็นเงิน ${df(sample.totalCombined, 90, true)} บาท (${df(sample.totalWords, 200)}) เงินจำนวนนี้ ข้าพเจ้าได้รับครบถ้วนแล้วแต่วันทำสัญญานี้</div>
+            <div class="doc-clause">ข้อ 2. เพื่อเป็นหลักฐานในการกู้เงิน ข้าพเจ้าขอเอาเงินเดือนซึ่งได้รับเดือนละ ${df(sample.salary, 95)} บาท ไว้เป็นประกัน และข้าพเจ้ารับรองว่าเงินดังกล่าวนี้เป็นกรรมสิทธิ์ของข้าพเจ้าจริงและไม่มีหนี้สินอื่น</div>
+            <div class="doc-clause">ข้อ 3. ในจำนวนเงินที่ข้าพเจ้ากู้ไปนี้ ข้าพเจ้ายอมตกลงว่าจะนำมาใช้ในการผ่อนส่งแบ่งออกเป็น ${df(sample.installments, 55)} งวด งวดละเท่ากันของเงินที่กู้ไป พร้อมทั้งดอกเบี้ย ภายในวันที่ 3 ของทุกเดือนไปจนครบ ตั้งแต่วันทำสัญญานี้ เป็นต้นไป</div>
+            <div class="doc-clause">ข้อ 4. ข้าพเจ้ายอมให้ดอกเบี้ยร้อยละ 1 บาท แก่สวัสดิการทุกเดือนไปจนกว่าจะครบเงินที่กู้ไป</div>
+            <div class="doc-clause">ข้อ 5. ข้าพเจ้าล้มตาย หรือต้องออกจากหน้าที่ครู ข้าพเจ้ายอมให้สวัสดิการยึดเงินเดือนของข้าพเจ้ามาชำระหนี้ให้ครบทั้งเงินต้นและดอกเบี้ยจนครบ</div>
+            <div class="doc-clause">ข้อ 6. ถ้าเงินเดือนของข้าพเจ้าไม่พอชำระหนี้ ใน ข้อ 5 ข้าพเจ้ายอมให้หักเงินสะสมของข้าพเจ้าที่มีอยู่ในสวัสดิการ รวมทั้งเงินที่ข้าพเจ้ามีสิทธิ์รับบำเหน็จในการสะสมกับรัฐบาล จำนวน 3% จนครบถ้วนและหากไม่ครบข้าพเจ้ายินยอมให้เรียกเก็บเงินในทรัพย์สินอื่นของข้าพเจ้าที่มีอยู่จนครบถ้วนและเพียงพอชำระหนี้ที่ขาดพร้อมทั้ง ดอกเบี้ยจนครบถ้วน หากเงินจำนวนดังกล่าวไม่พอ ข้าพเจ้าจะนำเงินของข้าพเจ้ามาชำระให้ครบทั้งต้นและดอกเบี้ยจนครบ</div>
+            <div class="doc-clause">ข้อ 7. ถ้าข้าพเจ้าไม่ปฏิบัติตาม ข้อ 2 ถึง ข้อ 6 ข้าพเจ้ายอมให้สวัสดิการ ทำการฟ้องร้องยึดทรัพย์สินของข้าพเจ้า เพื่อมาชำระหนี้ทั้งเงินต้นและดอกเบี้ย พร้อมทั้งค่าธรรมเนียมต่าง ๆ ที่สวัสดิการต้องเสียไปในการฟ้องร้องเนื่องจากบิดพลิ้วของข้าพเจ้าทุกประการจนครบถ้วน</div>
+
+            <div class="doc-sig-block-right" style="margin-top:12px;">
+              <div>(ลงชื่อ) ${sig(175)} ผู้กู้</div>
+              <div style="padding-left:38px;">(${df(sample.fullName, 170)})</div>
+              <div style="margin-top:8px;">(ลงชื่อ) ${sig(175)} ประธานกรรมการ</div>
+              <div style="padding-left:66px;">(${sample.chairmanName})</div>
+            </div>
+
+            <div class="a4-row a4-indent" style="margin-top:12px;">ข้าพเจ้า พยาน ขอรับรองว่า ข้าพเจ้าเข้าใจข้อความในหนังสือสัญญากู้เงินนี้ตลอดแล้ว และได้เห็น คู่สัญญาตกลงยินยอมทำหนังสือสัญญา และลงลายมือชื่อ ต่อหน้าข้าพเจ้าจริง</div>
+
+            <div class="doc-sig-block-right" style="margin-top:10px;line-height:1.48;">
+              <div>(ลงชื่อ) ${df('', 180)} พยาน</div>
+              <div style="padding-left:38px;">(${df('', 170)})</div>
+              <div style="margin-top:4px;">(ลงชื่อ) ${df('', 180)} พยาน</div>
+              <div style="padding-left:38px;">(${df('', 170)})</div>
+              <div style="margin-top:4px;">(ลงชื่อ) ${df('', 180)} ผู้เขียนและพยาน</div>
+              <div style="padding-left:38px;">(${df('', 170)})</div>
+            </div>
+          </div>`;
+        }
+
+        return `
+        <div class="a4-sheet ${gCls}">
+          <div class="a4-title-center">
+            <div>สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
+            <div>หนังสือสัญญาค้ำประกัน</div>
+          </div>
+          <div class="a4-header-right" style="margin-bottom:8px;">
+            <div class="a4-flex-row"><span class="a4-nowrap">เขียนที่</span>${dfGrow(sample.location, 160)}</div>
+            <div class="a4-flex-row"><span class="a4-nowrap">วันที่</span>${df(sample.day, 38)}<span class="a4-nowrap">เดือน</span>${dfGrow(sample.month, 85)}<span class="a4-nowrap">พ.ศ.</span>${df(sample.year, 52)}</div>
+          </div>
+
+          <div class="doc-clause" style="margin-top:0;margin-bottom:4px;">
+            ข้าพเจ้า ${df(sample.gName, 165)} อายุ ${df(sample.gAge, 40)} ปี เกี่ยวข้องกับผู้ทำสัญญากู้เงินสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” โดยเป็น ${df(sample.gRel, 130)} อยู่บ้านเลขที่ ${df(sample.gHouse, 52)} หมู่ที่ ${df(sample.gMoo, 34)} ถนน ${df(sample.gRoad, 75)} ตำบล ${df(sample.gSub, 80)} อำเภอ ${df(sample.gDist, 80)} จังหวัด ${df(sample.gProv, 105)} ได้ทำหนังสือสัญญาค้ำประกันเงินกู้ให้แก่สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” ดังมีข้อสัญญาต่อไปนี้
+          </div>
+
+          <div class="doc-clause">ข้อที่ 1. ข้าพเจ้า ${df(sample.gName, 165)} ผู้ค้ำประกัน ได้ทราบข้อความในสัญญากู้เงิน ซึ่ง ${df(sample.fullName, 160)} ผู้กู้ ได้ทำสัญญากู้เงินไว้กับสวัสดิการ เป็นเงิน ${df(sample.totalCombined, 90, true)} บาท (${df(sample.totalWords, 200)}) เมื่อวันที่ ${df(sample.day, 36)} เดือน ${df(sample.month, 85)} พ.ศ. ${df(sample.year, 48)} นั้นโดยตลอดแล้ว จึงขอรับรองว่า ถ้าหาก ${df(sample.fullName, 165)} ผู้กู้ ไม่นำเงินต้นและดอกเบี้ยมาชำระให้แก่สวัสดิการตามสัญญาเงินกู้นั้นโดยเหตุใด ๆ เป็นต้นว่า ผู้กู้ตาย หลบหลีกหนีหายไปเสียก็ดี ข้าพเจ้า ${df(sample.gName, 165)} ผู้ค้ำประกัน ยอมใช้เงินต้น ดอกเบี้ย และค่าเสียหายอื่น ๆ ที่สวัสดิการจ่าย ไปในการนี้ ให้แก่สวัสดิการ ตามที่ ${df(sample.fullName, 165)} ผู้กู้ ได้ทำสัญญาให้ไว้แก่สวัสดิการจนครบทันที</div>
+          <div class="doc-clause">ข้อที่ 2. ข้าพเจ้ายินยอมให้สวัสดิการหักรายได้ของข้าพเจ้าผู้ค้ำประกัน จนครบหนี้สินของ ${df(sample.fullName, 165)} ผู้กู้ ที่มีอยู่กับสวัสดิการทันที โดยไม่เกี่ยวข้องกับหนี้สินอื่นใดของข้าพเจ้า</div>
+          <div class="doc-clause">ข้อที่ 3. หาก ข้าพเจ้า ไม่ปฏิบัติตาม ข้อ 1 และ ข้อ 2 ข้าพเจ้า ยอมให้สวัสดิการปฏิบัติกับข้าพเจ้า ได้เช่นเดียวกับ ${df(sample.fullName, 165)} ผู้กู้ ซึ่งทำสัญญาไว้กับสวัสดิการ</div>
+
+          <div class="a4-row a4-indent" style="margin-top:8px;">ข้าพเจ้า เข้าใจข้อความในสัญญานี้โดยละเอียดแล้ว โดยผู้เขียนสัญญา อ่านทานให้ข้าพเจ้าฟัง ข้าพเจ้าจึงได้ลงลายมือไว้ต่อหน้าพยานเป็นสำคัญ</div>
+
+          <div class="doc-sig-block-right" style="margin-top:14px;">
+            <div>(ลงชื่อ) ${sig(175)} ผู้ค้ำประกัน</div>
+            <div style="padding-left:38px;">(${df(sample.gName, 170)})</div>
+            <div style="margin-top:8px;">(ลงชื่อ) ${sig(175)} ประธานกรรมการ</div>
+            <div style="padding-left:66px;">(${sample.chairmanName})</div>
+          </div>
+
+          <div class="a4-row a4-indent" style="margin-top:14px;">ข้าพเจ้า พยาน ขอรับรองว่า ข้าพเจ้าเข้าใจข้อความในหนังสือสัญญากู้เงินนี้ตลอดแล้ว และได้เห็น คู่สัญญาตกลงยินยอมทำหนังสือสัญญา และลงลายมือชื่อ ต่อหน้าข้าพเจ้าจริง</div>
+
+          <div class="doc-sig-block-right" style="margin-top:10px;line-height:1.48;">
+            <div>(ลงชื่อ) ${df('', 180)} พยาน</div>
+            <div style="padding-left:38px;">(${df('', 170)})</div>
+            <div style="margin-top:4px;">(ลงชื่อ) ${df('', 180)} พยาน</div>
+            <div style="padding-left:38px;">(${df('', 170)})</div>
+            <div style="margin-top:4px;">(ลงชื่อ) ${df('', 180)} ผู้เขียนและพยาน</div>
+            <div style="padding-left:38px;">(${df('', 170)})</div>
+          </div>
+        </div>`;
+      }
+
+      function render() {
+        const wrap = document.getElementById('scale-wrap');
+        wrap.innerHTML = buildDoc(activeDoc);
+        wrap.style.transform = `scale(${zoom})`;
+        document.getElementById('zoom-val').textContent = Math.round(zoom * 100) + '%';
+
+        document.querySelectorAll('.doc-tab').forEach(b => {
+          const on = b.dataset.doc === activeDoc;
+          b.className = on
+            ? 'doc-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white'
+            : 'doc-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        if (window.lucide) window.lucide.createIcons();
+        document.querySelectorAll('.doc-tab').forEach(b => b.addEventListener('click', () => { activeDoc = b.dataset.doc; render(); }));
+        document.getElementById('toggle-guides').addEventListener('change', (e) => { showGuides = e.target.checked; render(); });
+        document.getElementById('zoom-in').addEventListener('click', () => { zoom = Math.min(1.15, +(zoom + 0.08).toFixed(2)); render(); });
+        document.getElementById('zoom-out').addEventListener('click', () => { zoom = Math.max(0.5, +(zoom - 0.08).toFixed(2)); render(); });
+
+        document.getElementById('btn-print-one').addEventListener('click', () => {
+          const prevGuide = showGuides;
+          showGuides = false;
+          document.getElementById('print-root').innerHTML = buildDoc(activeDoc);
+          showGuides = prevGuide;
+          setTimeout(() => window.print(), 100);
+        });
+
+        document.getElementById('btn-print-all').addEventListener('click', () => {
+          const prevGuide = showGuides;
+          showGuides = false;
+          document.getElementById('print-root').innerHTML = ['1a', '1b', '2', '3'].map(buildDoc).join('');
+          showGuides = prevGuide;
+          setTimeout(() => window.print(), 100);
+        });
+
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>
