@@ -1,0 +1,892 @@
+/* ============================================================================
+   PDC WelfarePay — ไฟล์ที่ 3/8: SECURE SUPABASE API CLIENT & SHARED UTILITIES
+   ระบบสวัสดิการออมทรัพย์และสินเชื่อครู วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ
+   ตำแหน่งไฟล์: วางไว้ในโฟลเดอร์เดียวกับ index.html, member.html, admin.html, chairman.html
+
+   ส่วนประกอบภายในไฟล์:
+   1. Supabase Configuration & Client Initialization (Publishable Key Only)
+   2. Secure Session Token Management (sessionStorage + Auto-Logout 30 นาที)
+   3. Secure RPC Caller & Error Interceptor (รองรับครบทั้ง 18 RPCs ใน supabase_schema.sql)
+   4. Role-Based Route Guard (ป้องกันการเปิดหน้าข้ามบทบาท member / admin / chairman)
+   5. Shared Domain Formatters & 16-Column Ledger Engine + CSV Exporter
+   6. Reusable Banking UI Helpers (Toast, Global Loader, Confirm Dialog, Change Password Modal)
+   ============================================================================ */
+
+(function (global) {
+  'use strict';
+
+  // ==========================================================================
+  // 1. SUPABASE CONFIGURATION (แก้ไข URL / Publishable Key ที่จุดนี้จุดเดียว)
+  // หมายเหตุความปลอดภัย: ใช้เฉพาะ Publishable Key เท่านั้น (ห้ามใส่ service_role key เด็ดขาด)
+  // เพราะฐานข้อมูลล็อกปิด RLS ทุกตาราง 100% และบังคับตรวจสิทธิ์ผ่าน Secure RPC ฝั่งเซิร์ฟเวอร์
+  // ==========================================================================
+  const SUPABASE_CONFIG = {
+    url: 'https://lemfvgrkkrlrkkjapude.supabase.co',
+    publishableKey: 'sb_publishable_YF5TeH9zIQTuESLDMHe6rA_iJkA2vrP'
+  };
+
+  const SESSION_TOKEN_KEY = 'PDC_WELFAREPAY_SECURE_TOKEN';
+  const SESSION_ROLE_HINT_KEY = 'PDC_WELFAREPAY_ROLE_HINT';
+  const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000; // ออกจากระบบอัตโนมัติเมื่อไม่ใช้งาน 30 นาที
+
+  const THAI_MONTHS = [
+    'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+    'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+  ];
+
+  const THAI_MONTHS_SHORT = [
+    'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+    'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+  ];
+
+  const ROLE_PAGES = {
+    member: 'member.html',
+    admin: 'admin.html',
+    chairman: 'chairman.html'
+  };
+
+  let _sbClient = null;
+  let _inactivityTimer = null;
+  let _inactivityBound = false;
+  let _confirmCallback = null;
+
+  function getSupabaseClient() {
+    if (_sbClient) return _sbClient;
+    if (!global.supabase || typeof global.supabase.createClient !== 'function') {
+      throw new Error('ไม่พบไลบรารี Supabase JS SDK กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+    }
+    _sbClient = global.supabase.createClient(
+      SUPABASE_CONFIG.url,
+      SUPABASE_CONFIG.publishableKey,
+      {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false
+        }
+      }
+    );
+    return _sbClient;
+  }
+
+  // ==========================================================================
+  // 2. SECURE SESSION MANAGEMENT (เก็บใน sessionStorage ล้างทันทีเมื่อปิดแท็บ)
+  // ==========================================================================
+  function getToken() {
+    try {
+      return sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function setToken(token, roleHint) {
+    try {
+      if (token) {
+        sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+        if (roleHint) sessionStorage.setItem(SESSION_ROLE_HINT_KEY, roleHint);
+      } else {
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+        sessionStorage.removeItem(SESSION_ROLE_HINT_KEY);
+      }
+    } catch (err) {
+      console.error('Session storage error:', err);
+    }
+  }
+
+  function clearSession() {
+    setToken('', '');
+    stopInactivityMonitor();
+  }
+
+  function getRolePage(role) {
+    return ROLE_PAGES[role] || 'index.html';
+  }
+
+  function stopInactivityMonitor() {
+    if (_inactivityTimer) {
+      clearTimeout(_inactivityTimer);
+      _inactivityTimer = null;
+    }
+  }
+
+  function resetInactivityTimer() {
+    stopInactivityMonitor();
+    if (!getToken()) return;
+    _inactivityTimer = setTimeout(async () => {
+      showToast('ไม่ได้ใช้งานเกิน 30 นาที ระบบกำลังออกจากระบบอัตโนมัติเพื่อความปลอดภัย', 'warning');
+      await logout(true);
+    }, INACTIVITY_TIMEOUT_MS);
+  }
+
+  function startInactivityMonitor() {
+    if (!_inactivityBound) {
+      ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(ev => {
+        global.addEventListener(ev, () => {
+          if (getToken()) resetInactivityTimer();
+        }, { passive: true });
+      });
+      _inactivityBound = true;
+    }
+    resetInactivityTimer();
+  }
+
+  // ==========================================================================
+  // 3. SECURE RPC CALLER (เชื่อมตรงกับฟังก์ชันทั้ง 18 ตัวใน supabase_schema.sql)
+  // ==========================================================================
+  async function callRpc(fnName, params = {}, options = {}) {
+    const { requireToken = true, silentAuthError = false } = options;
+    const client = getSupabaseClient();
+    const payload = { ...params };
+
+    if (requireToken) {
+      const token = getToken();
+      if (!token) {
+        if (!silentAuthError) {
+          clearSession();
+          redirectToLogin('expired');
+        }
+        throw new Error('กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
+      }
+      payload.p_token = token;
+    }
+
+    const { data, error } = await client.rpc(fnName, payload);
+
+    if (error) {
+      const msg = String(error.message || '');
+      if (
+        error.code === '42501' ||
+        msg.includes('SESSION_INVALID') ||
+        msg.includes('SESSION_EXPIRED')
+      ) {
+        clearSession();
+        if (!silentAuthError) {
+          redirectToLogin('expired');
+        }
+        throw new Error('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
+      }
+      if (msg.includes('FORBIDDEN_ROLE')) {
+        throw new Error('คุณไม่มีสิทธิ์ดำเนินการในส่วนนี้');
+      }
+      throw new Error(msg || 'เกิดข้อผิดพลาดในการเชื่อมต่อฐานข้อมูล Supabase');
+    }
+
+    return data;
+  }
+
+  function redirectToLogin(reason) {
+    const cur = (global.location.pathname || '').split('/').pop() || 'index.html';
+    if (cur !== 'index.html' && cur !== '') {
+      const q = reason ? '?reason=' + encodeURIComponent(reason) : '';
+      global.location.href = 'index.html' + q;
+    }
+  }
+
+  // --- 3.1 Auth & Health RPCs ---
+  async function healthCheck() {
+    try {
+      const data = await callRpc('rpc_health_check', {}, { requireToken: false, silentAuthError: true });
+      return { ok: Boolean(data && data.ok), data };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  }
+
+  async function login(username, password) {
+    const res = await callRpc(
+      'rpc_login',
+      {
+        p_username: String(username || '').trim().toLowerCase(),
+        p_password: String(password || '')
+      },
+      { requireToken: false, silentAuthError: true }
+    );
+    if (res && res.ok && res.token && res.user) {
+      setToken(res.token, res.user.role);
+      startInactivityMonitor();
+    }
+    return res;
+  }
+
+  async function logout(redirect = true) {
+    const token = getToken();
+    if (token) {
+      try {
+        await callRpc('rpc_logout', { p_token: token }, { requireToken: false, silentAuthError: true });
+      } catch (err) {
+        // ข้าม error หากเซสชันหมดอายุแล้ว
+      }
+    }
+    clearSession();
+    if (redirect) {
+      global.location.href = 'index.html';
+    }
+  }
+
+  async function validateSession() {
+    if (!getToken()) return { ok: false };
+    try {
+      return await callRpc('rpc_validate_session', {}, { requireToken: true, silentAuthError: true });
+    } catch (err) {
+      clearSession();
+      return { ok: false, error: err.message };
+    }
+  }
+
+  async function changePassword(oldPassword, newPassword) {
+    return callRpc('rpc_change_password', {
+      p_old_password: oldPassword,
+      p_new_password: newPassword
+    });
+  }
+
+  async function getBootstrap() {
+    return callRpc('rpc_get_bootstrap', {});
+  }
+
+  // --- 3.2 Member RPCs ---
+  async function updateMemberProfile(payload) {
+    return callRpc('rpc_member_update_profile', { p_payload: payload });
+  }
+
+  async function submitLoanRequest(createdLabel, formData) {
+    return callRpc('rpc_submit_loan_request', {
+      p_created_label: createdLabel,
+      p_form_data: formData
+    });
+  }
+
+  async function cancelLoanRequest(reqId) {
+    return callRpc('rpc_cancel_loan_request', { p_req_id: reqId });
+  }
+
+  // --- 3.3 Admin / Treasurer RPCs ---
+  async function adminVerifyRequest(reqId, decision, note) {
+    return callRpc('rpc_admin_verify_request', {
+      p_req_id: reqId,
+      p_decision: decision,
+      p_note: note || ''
+    });
+  }
+
+  async function adminUpsertMember(payload) {
+    return callRpc('rpc_admin_upsert_member', { p_payload: payload });
+  }
+
+  async function adminResetMemberPassword(memberId, newPassword) {
+    return callRpc('rpc_admin_reset_member_password', {
+      p_member_id: memberId,
+      p_new_password: newPassword
+    });
+  }
+
+  async function adminAdjustSavings(memberId, txType, amount, note) {
+    return callRpc('rpc_admin_adjust_savings', {
+      p_member_id: memberId,
+      p_tx_type: txType,
+      p_amount: Number(amount) || 0,
+      p_note: note || ''
+    });
+  }
+
+  async function adminUpdateLedger(targetType, targetId, amount) {
+    return callRpc('rpc_admin_update_ledger', {
+      p_target_type: targetType,
+      p_target_id: targetId,
+      p_amount: Number(amount) || 0
+    });
+  }
+
+  async function adminSubmitPeriod() {
+    return callRpc('rpc_admin_submit_period', {});
+  }
+
+  async function adminRolloverPeriod(snapshotRows) {
+    return callRpc('rpc_admin_rollover_period', {
+      p_snapshot: Array.isArray(snapshotRows) ? snapshotRows : []
+    });
+  }
+
+  // --- 3.4 Chairman RPCs ---
+  async function chairmanDecideRequest(reqId, decision, note, sigData, decidedAt) {
+    return callRpc('rpc_chairman_decide_request', {
+      p_req_id: reqId,
+      p_decision: decision,
+      p_note: note || '',
+      p_sig_data: sigData || '',
+      p_decided_at: decidedAt || ''
+    });
+  }
+
+  async function chairmanLockPeriod(approvedAt) {
+    return callRpc('rpc_chairman_lock_period', {
+      p_approved_at: approvedAt || new Date().toLocaleString('th-TH')
+    });
+  }
+
+  // ==========================================================================
+  // 4. ROLE-BASED ROUTE GUARD (ตรวจสิทธิ์ก่อนโหลดข้อมูลเข้าหน้า member/admin/chairman)
+  // ==========================================================================
+  async function requireAuth(expectedRole) {
+    const token = getToken();
+    if (!token) {
+      redirectToLogin('unauthorized');
+      return null;
+    }
+
+    showGlobalLoader(true, 'กำลังตรวจสอบสิทธิ์และโหลดข้อมูลอย่างปลอดภัย...');
+    try {
+      const res = await getBootstrap();
+      if (!res || !res.ok || !res.currentUser) {
+        clearSession();
+        redirectToLogin('expired');
+        return null;
+      }
+
+      if (expectedRole && res.currentUser.role !== expectedRole) {
+        const dest = getRolePage(res.currentUser.role);
+        global.location.href = dest;
+        return null;
+      }
+
+      startInactivityMonitor();
+      return res;
+    } catch (err) {
+      clearSession();
+      redirectToLogin('expired');
+      return null;
+    } finally {
+      showGlobalLoader(false);
+    }
+  }
+
+  // ==========================================================================
+  // 5. SHARED DOMAIN UTILITIES & 16-COLUMN LEDGER ENGINE
+  // ==========================================================================
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function fmt(num, decimals = 0) {
+    const n = Number(num);
+    if (!Number.isFinite(n)) return '0';
+    return n.toLocaleString('th-TH', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function memberFullName(member) {
+    if (!member) return '-';
+    return `${member.prefix || ''}${member.fullNameOnly || ''}`.trim();
+  }
+
+  function getPeriodLabel(period) {
+    if (!period) return '-';
+    const dM = THAI_MONTHS[period.debtorMonthIndex] || '-';
+    const cM = THAI_MONTHS[period.creditorMonthIndex] || '-';
+    return `ลูกหนี้: ${dM} ${period.year} | เจ้าหนี้: ${cM} ${period.year}`;
+  }
+
+  function getNowThaiLabel(period) {
+    const now = new Date();
+    const mIdx = period ? period.creditorMonthIndex : now.getMonth();
+    const yr = period ? period.year : now.getFullYear() + 543;
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    return `${now.getDate()} ${THAI_MONTHS_SHORT[mIdx] || ''} ${yr} ${hh}:${mm}`;
+  }
+
+  function getLoanTypeLabel(type) {
+    const map = {
+      additional: 'กู้เพิ่มเติม',
+      general: 'กู้ทั่วไป',
+      normal: 'กู้ปกติ',
+      emergency: 'กู้ฉุกเฉิน'
+    };
+    return map[type] || type || '-';
+  }
+
+  function getStatusBadgeHTML(status) {
+    const map = {
+      pending_admin: ['รอแอดมินตรวจบัญชี', 'badge-pill badge-amber'],
+      pending_chairman: ['รอประธานอนุมัติ', 'badge-pill badge-blue'],
+      approved: ['อนุมัติแล้ว', 'badge-pill badge-emerald'],
+      rejected: ['ไม่อนุมัติ', 'badge-pill badge-rose'],
+      cancelled: ['ยกเลิกคำขอแล้ว', 'badge-pill badge-slate']
+    };
+    const [label, cls] = map[status] || [status || '-', 'badge-pill badge-slate'];
+    return `<span class="${cls}">${esc(label)}</span>`;
+  }
+
+  function getPeriodStatusBadgeHTML(status) {
+    const map = {
+      open: ['กำลังเปิดบันทึกงวด', 'badge-pill badge-blue'],
+      submitted_to_chairman: ['ส่งเสนอประธานแล้ว', 'badge-pill badge-amber'],
+      locked: ['ประธานรับรองแล้ว (พร้อมปิดงวด)', 'badge-pill badge-emerald']
+    };
+    const [label, cls] = map[status] || [status || '-', 'badge-pill badge-slate'];
+    return `<span class="${cls}">${esc(label)}</span>`;
+  }
+
+  function getTxTypeMeta(txType) {
+    const map = {
+      monthly_deposit: { label: 'ส่งเงินสะสมประจำเดือน', cls: 'badge-blue', sign: '+' },
+      deposit: { label: 'ฝากเงินสะสมเพิ่ม', cls: 'badge-emerald', sign: '+' },
+      withdrawal: { label: 'ถอนเงินสะสม', cls: 'badge-rose', sign: '-' },
+      resign_refund: { label: 'คืนเงินสะสม (ลาออก)', cls: 'badge-rose', sign: '-' },
+      dividend: { label: 'เงินปันผล / เฉลี่ยคืน', cls: 'badge-pink', sign: '+' },
+      adjustment: { label: 'ปรับปรุงยอดบัญชี', cls: 'badge-slate', sign: '' }
+    };
+    return map[txType] || { label: txType || '-', cls: 'badge-slate', sign: '' };
+  }
+
+  /**
+   * คำนวณตารางบัญชีคุม 16 คอลัมน์ ตรงตามโครงสร้างไฟล์ Excel สวัสดิการครู 100%
+   * - ช่อง 1 (pBF): เงินต้นคงค้างยกมา
+   * - ช่อง 2 (pPaid): ชำระเงินต้น
+   * - ช่อง 3 (interest): ชำระดอกเบี้ย = pBF * 1% (ปัดทศนิยม 2 ตำแหน่ง)
+   * - ช่อง 4 (debtPay): รวมชำระหนี้ = 2 + 3
+   * - ช่อง 5 (pCF): เงินต้นคงเหลือยกไป = 1 - 2
+   * - ช่อง 6 (sBF): เงินสะสมยกมา (แสดงเฉพาะแถวหลักของสมาชิก ไม่เบิ้ลแถวฉุกเฉิน)
+   * - ช่อง 7 (sPaid): ส่งเงินสะสมเดือนนี้
+   * - ช่อง 8 (sCF): เงินสะสมยกไป = 6 + 7
+   * - ช่อง 9 (statusNet): สถานะสุทธิ = 8 - 5
+   * - ช่อง 10 (netPayable): รวมชำระสุทธิ = 4 + 7
+   */
+  function computeLedger(members, loans) {
+    const activeMembers = (members || []).filter(m => m.status !== 'resigned');
+    const activeLoans = (loans || []).filter(l => l.status === 'active' && Number(l.remaining) > 0);
+    const rows = [];
+    let runningNo = 1;
+
+    activeMembers.forEach(m => {
+      const mLoans = activeLoans
+        .filter(l => l.memberId === m.id)
+        .sort((a, b) => (a.type === 'normal' ? -1 : 1));
+
+      if (mLoans.length === 0) {
+        const sBF = Number(m.savings) || 0;
+        const sPaid = Number(m.monthlySaving) || 0;
+        const sCF = sBF + sPaid;
+        rows.push({
+          no: runningNo++,
+          isPrimary: true,
+          member: m,
+          loan: null,
+          loanType: '—',
+          pBF: 0,
+          inst: '—',
+          pPaid: 0,
+          interest: 0,
+          debtPay: 0,
+          pCF: 0,
+          sBF,
+          sPaid,
+          sCF,
+          statusNet: sCF,
+          netPayable: sPaid
+        });
+      } else {
+        mLoans.forEach((l, idx) => {
+          const isPrimary = idx === 0;
+          const pBF = Number(l.remaining) || 0;
+          const pPaid = Math.min(Number(l.monthlyPrincipal) || 0, pBF);
+          const interest = Math.round(pBF * 0.01 * 100) / 100;
+          const debtPay = Math.round((pPaid + interest) * 100) / 100;
+          const pCF = Math.max(0, Math.round((pBF - pPaid) * 100) / 100);
+          const sBF = isPrimary ? (Number(m.savings) || 0) : 0;
+          const sPaid = isPrimary ? (Number(m.monthlySaving) || 0) : 0;
+          const sCF = sBF + sPaid;
+          const statusNet = Math.round((sCF - pCF) * 100) / 100;
+          const netPayable = Math.round((debtPay + sPaid) * 100) / 100;
+
+          rows.push({
+            no: isPrimary ? runningNo++ : '',
+            isPrimary,
+            member: m,
+            loan: l,
+            loanType: l.type === 'emergency' ? 'ฉุกเฉิน' : 'ปกติ',
+            pBF,
+            inst: `${l.paidInstallments}/${l.totalInstallments}`,
+            pPaid,
+            interest,
+            debtPay,
+            pCF,
+            sBF,
+            sPaid,
+            sCF,
+            statusNet,
+            netPayable
+          });
+        });
+      }
+    });
+
+    const totals = rows.reduce(
+      (acc, r) => {
+        acc.pBF += r.pBF;
+        acc.pPaid += r.pPaid;
+        acc.interest += r.interest;
+        acc.debtPay += r.debtPay;
+        acc.pCF += r.pCF;
+        acc.sBF += r.sBF;
+        acc.sPaid += r.sPaid;
+        acc.sCF += r.sCF;
+        acc.statusNet += r.statusNet;
+        acc.netPayable += r.netPayable;
+        return acc;
+      },
+      {
+        pBF: 0, pPaid: 0, interest: 0, debtPay: 0, pCF: 0,
+        sBF: 0, sPaid: 0, sCF: 0, statusNet: 0, netPayable: 0
+      }
+    );
+
+    Object.keys(totals).forEach(k => {
+      totals[k] = Math.round(totals[k] * 100) / 100;
+    });
+
+    return { rows, totals };
+  }
+
+  function exportLedgerCSV(rows, totals, period) {
+    const header = [
+      'ที่', 'คำนำหน้า', 'ชื่อ-สกุล', 'ประเภทการกู้',
+      '1_เงินต้นยกมา', 'งวดที่', '2_ชำระเงินต้น', '3_ชำระดอกเบี้ย(1%)',
+      '4_รวมชำระหนี้', '5_เงินต้นยกไป',
+      '6_เงินสะสมยกมา', '7_ส่งเงินสะสมเดือนนี้', '8_เงินสะสมยกไป',
+      '9_สถานะสุทธิ', '10_รวมชำระสุทธิ'
+    ];
+
+    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+    const lines = [header.map(escapeCsv).join(',')];
+    rows.forEach(r => {
+      lines.push([
+        r.no,
+        r.member.prefix,
+        r.member.fullNameOnly,
+        r.loanType,
+        r.pBF,
+        r.inst,
+        r.pPaid,
+        r.interest,
+        r.debtPay,
+        r.pCF,
+        r.isPrimary ? r.sBF : '',
+        r.isPrimary ? r.sPaid : '',
+        r.isPrimary ? r.sCF : '',
+        r.statusNet,
+        r.netPayable
+      ].map(escapeCsv).join(','));
+    });
+
+    lines.push([
+      '', '', 'รวมทั้งสิ้น', '',
+      totals.pBF, '', totals.pPaid, totals.interest,
+      totals.debtPay, totals.pCF,
+      totals.sBF, totals.sPaid, totals.sCF,
+      totals.statusNet, totals.netPayable
+    ].map(escapeCsv).join(','));
+
+    const monthName = period ? (THAI_MONTHS[period.creditorMonthIndex] || 'งวดปัจจุบัน') : 'งวดปัจจุบัน';
+    const yearLabel = period ? period.year : '';
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `บัญชีคุมสวัสดิการ_${monthName}_${yearLabel}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('ส่งออกไฟล์ Excel/CSV ตาราง 16 คอลัมน์เรียบร้อยแล้ว', 'success');
+  }
+
+  // ==========================================================================
+  // 6. REUSABLE BANKING UI HELPERS (Toast, Loader, Confirm Modal, Password Modal)
+  // ==========================================================================
+  function ensureToastContainer() {
+    let el = document.getElementById('toast-container');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast-container';
+      el.className = 'no-print fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function showToast(message, type = 'info', duration = 3600) {
+    const container = ensureToastContainer();
+    const icons = {
+      success: 'check-circle-2',
+      error: 'alert-octagon',
+      warning: 'alert-triangle',
+      info: 'info'
+    };
+    const item = document.createElement('div');
+    item.className = `toast-item ${type}`;
+    item.innerHTML = `
+      <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 mt-0.5"></i>
+      <span class="flex-1 leading-snug">${esc(message)}</span>
+    `;
+    container.appendChild(item);
+    if (global.lucide) global.lucide.createIcons();
+
+    setTimeout(() => {
+      item.style.opacity = '0';
+      item.style.transform = 'translateX(12px)';
+      item.style.transition = 'all 0.25s ease';
+      setTimeout(() => item.remove(), 260);
+    }, duration);
+  }
+
+  function showGlobalLoader(show, message = 'กำลังดำเนินการ...') {
+    let el = document.getElementById('pdc-global-loader');
+    if (show) {
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'pdc-global-loader';
+        el.className = 'global-loader-overlay no-print';
+        el.innerHTML = `
+          <div class="bg-white px-6 py-5 rounded-3xl shadow-xl border border-slate-200 flex flex-col items-center gap-3">
+            <div class="loading-spinner" style="width:32px;height:32px;border-width:3px;"></div>
+            <div id="pdc-global-loader-msg" class="text-xs font-semibold text-slate-700"></div>
+          </div>
+        `;
+        document.body.appendChild(el);
+      }
+      const msgEl = document.getElementById('pdc-global-loader-msg');
+      if (msgEl) msgEl.textContent = message;
+      el.style.display = 'flex';
+    } else if (el) {
+      el.style.display = 'none';
+    }
+  }
+
+  function ensureConfirmDialog() {
+    let el = document.getElementById('pdc-confirm-modal');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'pdc-confirm-modal';
+      el.className = 'modal-overlay hidden no-print';
+      el.innerHTML = `
+        <div class="modal-panel max-w-md p-6 space-y-4">
+          <div class="flex items-start gap-3">
+            <div id="pdc-cd-icon-box" class="w-11 h-11 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center shrink-0">
+              <i data-lucide="alert-circle" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 id="pdc-cd-title" class="font-bold text-base text-slate-900">ยืนยันการทำรายการ</h3>
+              <p id="pdc-cd-desc" class="text-xs text-slate-500 mt-1 leading-relaxed">-</p>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="pdc-cd-cancel" class="btn-outline">ยกเลิก</button>
+            <button type="button" id="pdc-cd-confirm" class="btn-primary">ยืนยันดำเนินการ</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(el);
+      document.getElementById('pdc-cd-cancel').addEventListener('click', closeConfirmDialog);
+      document.getElementById('pdc-cd-confirm').addEventListener('click', async () => {
+        const fn = _confirmCallback;
+        closeConfirmDialog();
+        if (typeof fn === 'function') await fn();
+      });
+    }
+    return el;
+  }
+
+  function openConfirmDialog(opts) {
+    const el = ensureConfirmDialog();
+    const {
+      title = 'ยืนยันการทำรายการ',
+      desc = '',
+      confirmText = 'ยืนยันดำเนินการ',
+      danger = false,
+      onConfirm = null
+    } = opts || {};
+
+    document.getElementById('pdc-cd-title').textContent = title;
+    document.getElementById('pdc-cd-desc').textContent = desc;
+    const btn = document.getElementById('pdc-cd-confirm');
+    btn.textContent = confirmText;
+    btn.className = danger ? 'btn-pink' : 'btn-primary';
+    _confirmCallback = onConfirm;
+
+    el.classList.remove('hidden');
+    if (global.lucide) global.lucide.createIcons();
+  }
+
+  function closeConfirmDialog() {
+    const el = document.getElementById('pdc-confirm-modal');
+    if (el) el.classList.add('hidden');
+    _confirmCallback = null;
+  }
+
+  function ensureChangePasswordModal() {
+    let el = document.getElementById('pdc-password-modal');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'pdc-password-modal';
+      el.className = 'modal-overlay hidden no-print';
+      el.innerHTML = `
+        <div class="modal-panel max-w-md">
+          <div class="px-5 py-4 hero-gradient text-white flex items-center justify-between">
+            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+              <span>เปลี่ยนรหัสผ่าน (เข้ารหัส Bcrypt)</span>
+            </h3>
+            <button type="button" id="pdc-pw-close" class="p-1 rounded-lg hover:bg-white/20">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <form id="pdc-pw-form" class="p-5 space-y-3.5 text-xs">
+            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-sky-800">
+              เมื่อเปลี่ยนรหัสผ่านสำเร็จ ระบบจะยกเลิกการเข้าสู่ระบบในอุปกรณ์อื่นทั้งหมดโดยอัตโนมัติ
+            </div>
+            <div>
+              <label class="form-label">รหัสผ่านเดิม *</label>
+              <input id="pdc-pw-old" type="password" required autocomplete="current-password" class="form-input" placeholder="กรอกรหัสผ่านเดิม" />
+            </div>
+            <div>
+              <label class="form-label">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร) *</label>
+              <input id="pdc-pw-new" type="password" required minlength="6" autocomplete="new-password" class="form-input" placeholder="ตั้งรหัสผ่านใหม่" />
+            </div>
+            <div>
+              <label class="form-label">ยืนยันรหัสผ่านใหม่ *</label>
+              <input id="pdc-pw-confirm" type="password" required minlength="6" autocomplete="new-password" class="form-input" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <button type="button" id="pdc-pw-cancel" class="btn-outline">ยกเลิก</button>
+              <button type="submit" id="pdc-pw-submit" class="btn-primary">บันทึกรหัสผ่านใหม่</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(el);
+      document.getElementById('pdc-pw-close').addEventListener('click', closeChangePasswordModal);
+      document.getElementById('pdc-pw-cancel').addEventListener('click', closeChangePasswordModal);
+      document.getElementById('pdc-pw-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const oldP = document.getElementById('pdc-pw-old').value;
+        const newP = document.getElementById('pdc-pw-new').value;
+        const cfmP = document.getElementById('pdc-pw-confirm').value;
+
+        if (newP !== cfmP) {
+          showToast('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน', 'error');
+          return;
+        }
+        if (newP.length < 6) {
+          showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('pdc-pw-submit');
+        btn.disabled = true;
+        btn.textContent = 'กำลังบันทึก...';
+        try {
+          const res = await changePassword(oldP, newP);
+          if (!res || !res.ok) {
+            showToast(res?.error || 'เปลี่ยนรหัสผ่านไม่สำเร็จ', 'error');
+            return;
+          }
+          closeChangePasswordModal();
+          showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว (เข้ารหัส Bcrypt)', 'success');
+        } catch (err) {
+          showToast(err.message || 'เกิดข้อผิดพลาดในการเปลี่ยนรหัสผ่าน', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'บันทึกรหัสผ่านใหม่';
+        }
+      });
+    }
+    return el;
+  }
+
+  function openChangePasswordModal() {
+    const el = ensureChangePasswordModal();
+    document.getElementById('pdc-pw-old').value = '';
+    document.getElementById('pdc-pw-new').value = '';
+    document.getElementById('pdc-pw-confirm').value = '';
+    el.classList.remove('hidden');
+    if (global.lucide) global.lucide.createIcons();
+  }
+
+  function closeChangePasswordModal() {
+    const el = document.getElementById('pdc-password-modal');
+    if (el) el.classList.add('hidden');
+  }
+
+  // ==========================================================================
+  // 7. EXPORT TO GLOBAL NAMESPACE (window.PDC)
+  // ==========================================================================
+  global.PDC = {
+    // Config & Constants
+    SUPABASE_CONFIG,
+    THAI_MONTHS,
+    THAI_MONTHS_SHORT,
+    ROLE_PAGES,
+
+    // Session & Guard
+    getToken,
+    setToken,
+    clearSession,
+    getRolePage,
+    requireAuth,
+    startInactivityMonitor,
+    stopInactivityMonitor,
+
+    // RPC API Methods (ครบทั้ง 18 ฟังก์ชัน)
+    api: {
+      healthCheck,
+      login,
+      logout,
+      validateSession,
+      changePassword,
+      getBootstrap,
+      updateMemberProfile,
+      submitLoanRequest,
+      cancelLoanRequest,
+      adminVerifyRequest,
+      adminUpsertMember,
+      adminResetMemberPassword,
+      adminAdjustSavings,
+      adminUpdateLedger,
+      adminSubmitPeriod,
+      adminRolloverPeriod,
+      chairmanDecideRequest,
+      chairmanLockPeriod
+    },
+
+    // Utilities & Ledger
+    esc,
+    fmt,
+    memberFullName,
+    getPeriodLabel,
+    getNowThaiLabel,
+    getLoanTypeLabel,
+    getStatusBadgeHTML,
+    getPeriodStatusBadgeHTML,
+    getTxTypeMeta,
+    computeLedger,
+    exportLedgerCSV,
+
+    // UI Helpers
+    showToast,
+    showGlobalLoader,
+    openConfirmDialog,
+    closeConfirmDialog,
+    openChangePasswordModal,
+    closeChangePasswordModal
+  };
+})(window);
