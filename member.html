@@ -53,60 +53,52 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 
-<body class="bg-slate-50 text-slate-800 min-h-screen antialiased flex flex-col">
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased flex flex-col">
   <!-- Toast Container -->
   <div id="toast-container" class="no-print fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
-  <!-- แจ้งเตือนกรณีเปิดไฟล์เดี่ยวในโหมด Preview โดยยังไม่ได้วางคู่กับ api.js / a4-templates.js -->
-  <div id="missing-deps-banner" class="no-print hidden bg-amber-50 border-b border-amber-200 px-4 py-3 text-xs text-amber-900">
-    <div class="max-w-7xl mx-auto flex items-center gap-2">
-      <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
-      <span><strong>คำแนะนำการรันจริง:</strong> กรุณาบันทึกไฟล์ <code>style.css</code>, <code>api.js</code>, <code>a4-templates.js</code>, <code>index.html</code> และ <code>member.html</code> ไว้ในโฟลเดอร์เดียวกัน แล้วเข้าสู่ระบบผ่าน <code>index.html</code> เพื่อเชื่อมต่อข้อมูลจริงจาก Supabase</span>
-    </div>
-  </div>
-
   <!-- =========================================================================
-       TOP BANKING HEADER & NAVIGATION BAR
+       TOP LOAN APP HEADER & NAVIGATION BAR
   ========================================================================= -->
-  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+  <header class="no-print sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
     <div class="max-w-[1520px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <!-- Brand -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-2xl hero-gradient flex items-center justify-center text-white shadow-sm shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl hero-gradient flex items-center justify-center text-white shadow-md shrink-0">
           <i data-lucide="landmark" class="w-5 h-5"></i>
         </div>
         <div class="truncate">
           <div class="flex items-center gap-2">
-            <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900">
+            <span class="font-bold text-lg tracking-tight text-slate-900">
               PDC <span class="text-bankBlue-600">Welfare</span><span class="text-bankPink-600">Pay</span>
             </span>
-            <span class="badge-pill badge-blue">สมาชิก</span>
+            <span class="badge-pill badge-blue">บัญชีสมาชิก</span>
           </div>
-          <div id="header-period-label" class="text-[11px] text-slate-500 truncate">กำลังโหลดงวดบัญชี...</div>
+          <div id="header-period-label" class="text-xs font-medium text-slate-600 truncate">กำลังโหลดงวดบัญชี...</div>
         </div>
       </div>
 
       <!-- Right Actions -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button type="button" id="btn-refresh-data" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 bg-white hover:bg-bankBlue-50 hover:border-bankBlue-200 text-slate-600 hover:text-bankBlue-700 text-xs font-semibold flex items-center gap-1.5 transition" title="รีเฟรชข้อมูลล่าสุด">
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-refresh-data" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl border border-slate-300 bg-white hover:bg-bankBlue-50 hover:border-bankBlue-500 text-slate-700 hover:text-bankBlue-700 text-xs font-bold flex items-center gap-1.5 transition" title="รีเฟรชข้อมูลล่าสุด">
           <i data-lucide="refresh-cw" class="w-4 h-4"></i>
           <span class="hidden md:inline">รีเฟรช</span>
         </button>
 
-        <button type="button" id="btn-open-change-pwd" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 bg-white hover:bg-bankPink-50 hover:border-bankPink-200 text-slate-600 hover:text-bankPink-700 text-xs font-semibold flex items-center gap-1.5 transition" title="เปลี่ยนรหัสผ่าน">
+        <button type="button" id="btn-open-change-pwd" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl border border-slate-300 bg-white hover:bg-bankPink-50 hover:border-bankPink-400 text-slate-700 hover:text-bankPink-700 text-xs font-bold flex items-center gap-1.5 transition" title="เปลี่ยนรหัสผ่าน">
           <i data-lucide="key-round" class="w-4 h-4 text-bankPink-600"></i>
           <span class="hidden lg:inline">เปลี่ยนรหัสผ่าน</span>
         </button>
 
-        <div class="hidden sm:flex items-center gap-2 bg-slate-50 border border-slate-200/80 rounded-2xl px-3 py-1.5">
-          <div id="header-avatar" class="w-7 h-7 rounded-full pink-gradient text-white flex items-center justify-center text-xs font-bold">ส</div>
+        <div class="hidden sm:flex items-center gap-2.5 bg-slate-100 border border-slate-200 rounded-2xl px-3.5 py-1.5">
+          <div id="header-avatar" class="w-8 h-8 rounded-full pink-gradient text-white flex items-center justify-center text-sm font-bold shadow-xs">ส</div>
           <div class="leading-tight">
-            <div id="header-user-name" class="text-xs font-bold text-slate-800">-</div>
-            <div id="header-user-code" class="text-[10px] text-slate-500 font-mono">-</div>
+            <div id="header-user-name" class="text-sm font-bold text-slate-900">-</div>
+            <div id="header-user-code" class="text-xs text-slate-600 font-mono">-</div>
           </div>
         </div>
 
-        <button type="button" id="btn-logout" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold flex items-center gap-1.5 transition">
+        <button type="button" id="btn-logout" class="px-3.5 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-1.5 transition">
           <i data-lucide="log-out" class="w-4 h-4"></i>
           <span class="hidden sm:inline">ออกจากระบบ</span>
         </button>
@@ -114,11 +106,11 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="border-t border-slate-100 bg-white/90">
-      <div class="max-w-[1520px] mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+    <div class="border-t border-slate-200/80 bg-slate-50/70">
+      <div class="max-w-[1520px] mx-auto px-3 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
         <button type="button" data-tab="dashboard" class="member-nav-tab nav-tab-btn active">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-          <span>หน้าหลักบัญชี</span>
+          <span>หน้าหลักสินเชื่อ</span>
         </button>
         <button type="button" data-tab="apply" class="member-nav-tab nav-tab-btn">
           <i data-lucide="file-signature" class="w-4 h-4"></i>
@@ -127,7 +119,7 @@
         <button type="button" data-tab="requests" class="member-nav-tab nav-tab-btn">
           <i data-lucide="clock" class="w-4 h-4"></i>
           <span>ติดตามคำขอกู้</span>
-          <span id="tab-badge-requests" class="hidden px-1.5 py-0.5 rounded-full bg-bankPink-600 text-white text-[10px] font-bold leading-none">0</span>
+          <span id="tab-badge-requests" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-xs font-bold leading-none">0</span>
         </button>
         <button type="button" data-tab="savings" class="member-nav-tab nav-tab-btn">
           <i data-lucide="piggy-bank" class="w-4 h-4"></i>
@@ -141,141 +133,141 @@
     </div>
   </header>
 
-  <!-- แจ้งเตือนบังคับเปลี่ยนรหัสผ่าน (กรณีเพิ่งสร้างบัญชีหรือแอดมินรีเซ็ตรหัสให้) -->
-  <div id="must-change-pwd-banner" class="no-print hidden bg-gradient-to-r from-amber-50 to-pink-50 border-b border-amber-200 px-4 py-2.5">
-    <div class="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+  <!-- แจ้งเตือนบังคับเปลี่ยนรหัสผ่าน -->
+  <div id="must-change-pwd-banner" class="no-print hidden bg-amber-50 border-b-2 border-amber-300 px-4 py-3">
+    <div class="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-amber-950">
       <div class="flex items-center gap-2">
-        <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0"></i>
+        <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600 shrink-0"></i>
         <span>เพื่อความปลอดภัยของบัญชี กรุณาเปลี่ยนรหัสผ่านเริ่มต้นของคุณทันที</span>
       </div>
-      <button type="button" id="btn-banner-change-pwd" class="btn-pink py-1.5 px-3 text-[11px]">ตั้งรหัสผ่านใหม่ตอนนี้</button>
+      <button type="button" id="btn-banner-change-pwd" class="btn-pink py-1.5 px-4 text-xs">ตั้งรหัสผ่านใหม่ตอนนี้</button>
     </div>
   </div>
 
   <!-- =========================================================================
        MAIN PORTAL CONTENT
   ========================================================================= -->
-  <main class="no-print flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-6 py-5 sm:py-6">
+  <main class="no-print flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-6 py-6">
 
     <!-- =======================================================================
-         TAB 1: DASHBOARD (หน้าหลักสไตล์แอปธนาคาร)
+         TAB 1: DASHBOARD (หน้าหลักสไตล์แอปสินเชื่อ)
     ======================================================================= -->
     <section id="tab-dashboard" class="member-tab-panel space-y-6">
-      <!-- Top Row: Virtual Passbook Card + Monthly Deduction Slip -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Virtual Banking Passbook Card (7 Cols) -->
+      <!-- Top Row: Credit/Loan Hero Card + Monthly Installment Bill -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Virtual Credit & Savings Account Card (7 Cols) -->
         <div class="lg:col-span-7 space-y-4">
           <div class="bank-passbook-card p-6 sm:p-7">
             <div class="relative z-10 flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-3.5">
                 <div class="bank-card-chip"></div>
                 <div>
-                  <div class="text-[11px] uppercase tracking-wider text-sky-100/90 font-semibold">PDC Teacher Welfare Passbook</div>
-                  <div id="card-member-name" class="text-base sm:text-lg font-bold text-white leading-tight">-</div>
+                  <div class="text-xs uppercase tracking-wider text-sky-100 font-semibold">บัญชีเงินสะสมและสินเชื่อสวัสดิการ</div>
+                  <div id="card-member-name" class="text-lg sm:text-xl font-bold text-white leading-tight mt-0.5">-</div>
                 </div>
               </div>
-              <button type="button" id="btn-toggle-balance" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-sm border border-white/25 text-white text-xs font-semibold flex items-center gap-1.5 transition">
-                <i id="icon-toggle-balance" data-lucide="eye" class="w-3.5 h-3.5"></i>
+              <button type="button" id="btn-toggle-balance" class="px-3.5 py-2 rounded-xl bg-slate-900/30 hover:bg-slate-900/45 backdrop-blur-sm border border-white/30 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <i id="icon-toggle-balance" data-lucide="eye" class="w-4 h-4"></i>
                 <span id="text-toggle-balance">ซ่อนยอด</span>
               </button>
             </div>
 
             <div class="relative z-10 mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
               <div>
-                <div class="text-xs text-sky-100/90">ยอดเงินสะสมคงเหลือ (ฝั่งเจ้าหนี้)</div>
-                <div id="card-savings" class="text-3xl sm:text-4xl font-bold text-white tabular-nums tracking-tight mt-0.5">฿0</div>
-                <div class="text-[11px] text-pink-100 mt-1 flex items-center gap-1.5">
-                  <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
-                  <span>ส่งสะสมเดือนละ <strong id="card-monthly-saving" class="text-white">฿0</strong></span>
+                <div class="text-sm font-medium text-sky-100">ยอดเงินสะสมคงเหลือ (ฝั่งเจ้าหนี้)</div>
+                <div id="card-savings" class="text-3xl sm:text-4xl font-bold text-white tabular-nums tracking-tight mt-1">฿0</div>
+                <div class="text-xs font-medium text-pink-100 mt-1.5 flex items-center gap-1.5">
+                  <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                  <span>ส่งสะสมเดือนละ <strong id="card-monthly-saving" class="text-white font-bold">฿0</strong></span>
                 </div>
               </div>
 
-              <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/20 space-y-1.5 text-xs">
+              <div class="credit-glass-box p-4 space-y-2 text-sm">
                 <div class="flex items-center justify-between">
-                  <span class="text-sky-100">หนี้เงินกู้คงเหลือรวม</span>
-                  <strong id="card-total-debt" class="text-white tabular-nums">฿0</strong>
+                  <span class="text-sky-100 font-medium">หนี้สินเชื่อคงเหลือรวม</span>
+                  <strong id="card-total-debt" class="text-white font-bold tabular-nums">฿0</strong>
                 </div>
-                <div class="flex items-center justify-between pt-1.5 border-t border-white/20">
-                  <span class="text-pink-100">สถานะสุทธิ (สะสม - หนี้)</span>
-                  <strong id="card-net-position" class="text-white tabular-nums">฿0</strong>
+                <div class="flex items-center justify-between pt-2 border-t border-white/25">
+                  <span class="text-pink-100 font-medium">สถานะสุทธิ (สะสม - หนี้)</span>
+                  <strong id="card-net-position" class="text-white font-bold tabular-nums">฿0</strong>
                 </div>
               </div>
             </div>
 
-            <div class="relative z-10 mt-5 pt-3.5 border-t border-white/20 flex flex-wrap items-center justify-between gap-2 text-[11px] text-sky-100/90">
-              <span id="card-member-meta">รหัสสมาชิก: - • ตำแหน่ง: -</span>
-              <span class="inline-flex items-center gap-1 font-semibold text-white">
-                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <div class="relative z-10 mt-5 pt-4 border-t border-white/25 flex flex-wrap items-center justify-between gap-2 text-xs text-sky-100">
+              <span id="card-member-meta" class="font-medium">รหัสสมาชิก: - • ตำแหน่ง: -</span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 border border-white/30 font-bold text-white">
+                <i data-lucide="percent" class="w-3.5 h-3.5"></i>
                 <span>ดอกเบี้ยสวัสดิการ 1% / เดือน</span>
               </span>
             </div>
           </div>
 
-          <!-- Quick Actions (4 Banking Tiles) -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- Quick Actions (4 Loan App Feature Tiles) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             <button type="button" data-goto-tab="apply" class="quick-action-tile group">
-              <div class="w-11 h-11 rounded-2xl hero-gradient text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-                <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+              <div class="w-12 h-12 rounded-2xl hero-gradient text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                <i data-lucide="file-plus-2" class="w-6 h-6"></i>
               </div>
-              <span class="text-xs font-bold text-slate-800">ยื่นคำขอกู้ A4</span>
-              <span class="text-[10px] text-slate-400">เพิ่มเติม / ทั่วไป / ฉุกเฉิน</span>
+              <span class="text-sm font-bold text-slate-900">ยื่นขอสินเชื่อ</span>
+              <span class="text-xs text-slate-600">ทั่วไป / ฉุกเฉิน</span>
             </button>
 
             <button type="button" id="btn-quick-topup" class="quick-action-tile group">
-              <div class="w-11 h-11 rounded-2xl pink-gradient text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-                <i data-lucide="trending-up" class="w-5 h-5"></i>
+              <div class="w-12 h-12 rounded-2xl pink-gradient text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                <i data-lucide="trending-up" class="w-6 h-6"></i>
               </div>
-              <span class="text-xs font-bold text-slate-800">ขอกู้เพิ่ม (ทบยอด)</span>
-              <span class="text-[10px] text-slate-400">คำนวณงวดใหม่อัตโนมัติ</span>
+              <span class="text-sm font-bold text-slate-900">กู้เพิ่มทบยอด</span>
+              <span class="text-xs text-slate-600">คำนวณงวดใหม่ทันที</span>
             </button>
 
             <button type="button" data-goto-tab="requests" class="quick-action-tile group">
-              <div class="w-11 h-11 rounded-2xl blue-gradient text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-                <i data-lucide="file-clock" class="w-5 h-5"></i>
+              <div class="w-12 h-12 rounded-2xl blue-gradient text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                <i data-lucide="file-clock" class="w-6 h-6"></i>
               </div>
-              <span class="text-xs font-bold text-slate-800">ติดตามคำขอ</span>
-              <span class="text-[10px] text-slate-400">ดูผลอนุมัติ &amp; พิมพ์ PDF</span>
+              <span class="text-sm font-bold text-slate-900">สถานะคำขอกู้</span>
+              <span class="text-xs text-slate-600">ดูผล &amp; พิมพ์ A4</span>
             </button>
 
             <button type="button" data-goto-tab="savings" class="quick-action-tile group">
-              <div class="w-11 h-11 rounded-2xl emerald-gradient text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-                <i data-lucide="book-open-check" class="w-5 h-5"></i>
+              <div class="w-12 h-12 rounded-2xl emerald-gradient text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                <i data-lucide="book-open-check" class="w-6 h-6"></i>
               </div>
-              <span class="text-xs font-bold text-slate-800">สมุดเงินสะสม</span>
-              <span class="text-[10px] text-slate-400">ประวัติฝาก-ถอนย้อนหลัง</span>
+              <span class="text-sm font-bold text-slate-900">สมุดเงินสะสม</span>
+              <span class="text-xs text-slate-600">ประวัติฝาก-ถอน</span>
             </button>
           </div>
         </div>
 
-        <!-- Monthly Deduction Slip (5 Cols) -->
+        <!-- Monthly Deduction Slip (5 Cols — สไตล์บิลสรุปยอดชำระรายเดือนแอปสินเชื่อ) -->
         <div class="lg:col-span-5">
-          <div class="kpi-card p-5 sm:p-6 h-full flex flex-col justify-between">
+          <div class="kpi-card p-6 h-full flex flex-col justify-between border-t-4 border-t-bankPink-600">
             <div>
-              <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-9 h-9 rounded-xl bg-bankPink-50 text-bankPink-600 flex items-center justify-center">
+              <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-bankPink-100 text-bankPink-700 flex items-center justify-center">
                     <i data-lucide="receipt-text" class="w-5 h-5"></i>
                   </div>
                   <div>
-                    <h3 class="font-bold text-sm text-slate-900">สลิปแจ้งยอดหักประจำเดือน</h3>
-                    <p id="slip-period-sub" class="text-[11px] text-slate-500">-</p>
+                    <h3 class="font-bold text-base text-slate-900">บิลแจ้งยอดชำระประจำเดือน</h3>
+                    <p id="slip-period-sub" class="text-xs font-medium text-slate-600">-</p>
                   </div>
                 </div>
-                <span class="badge-pill badge-pink">อัตโนมัติ</span>
+                <span class="badge-pill badge-pink">หักอัตโนมัติ</span>
               </div>
 
-              <div id="slip-breakdown-list" class="py-4 space-y-2.5 text-xs">
+              <div id="slip-breakdown-list" class="py-4 space-y-3 text-sm">
                 <!-- Populated by JS -->
               </div>
             </div>
 
-            <div class="pt-3.5 border-t-2 border-dashed border-slate-200">
-              <div class="flex items-center justify-between">
+            <div class="pt-4 border-t-2 border-dashed border-slate-300 bg-slate-50 -mx-6 -mb-6 px-6 py-4 rounded-b-3xl">
+              <div class="flex items-center justify-between gap-2">
                 <div>
-                  <div class="text-xs font-bold text-slate-800">รวมชำระสุทธิประจำเดือน (ช่อง 10)</div>
-                  <div class="text-[11px] text-slate-400">รวมชำระหนี้ (ต้น+ดอก) + ส่งเงินสะสมเดือนนี้</div>
+                  <div class="text-sm font-bold text-slate-900">รวมชำระสุทธิประจำเดือน (ช่อง 10)</div>
+                  <div class="text-xs text-slate-600">รวมชำระหนี้ (ต้น+ดอก) + ส่งเงินสะสมเดือนนี้</div>
                 </div>
-                <div id="slip-total-payable" class="text-xl sm:text-2xl font-bold text-bankBlue-700 tabular-nums">฿0.00</div>
+                <div id="slip-total-payable" class="text-2xl sm:text-3xl font-bold text-bankBlue-700 tabular-nums">฿0.00</div>
               </div>
             </div>
           </div>
@@ -283,35 +275,35 @@
       </div>
 
       <!-- Bottom Row: Active Loan Contracts + Guarantor Obligations -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- My Active Loans (7 Cols) -->
-        <div class="lg:col-span-7 kpi-card p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="lg:col-span-7 kpi-card p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
-              <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
-                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-bankBlue-600"></i>
-                <span>สัญญาเงินกู้ของฉันที่กำลังผ่อนชำระ</span>
+              <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                <i data-lucide="file-spreadsheet" class="w-5 h-5 text-bankBlue-600"></i>
+                <span>สัญญาสินเชื่อที่กำลังผ่อนชำระ</span>
               </h3>
-              <p class="text-xs text-slate-500">รองรับทั้งสัญญาเงินกู้ปกติและสัญญาเงินกู้ฉุกเฉินพร้อมกัน</p>
+              <p class="text-xs text-slate-600 mt-0.5">รองรับทั้งสัญญาเงินกู้ปกติและสัญญาเงินกู้ฉุกเฉินพร้อมกัน</p>
             </div>
             <span id="active-loans-count" class="badge-pill badge-blue">0 สัญญา</span>
           </div>
-          <div id="member-active-loans-list" class="space-y-3"></div>
+          <div id="member-active-loans-list" class="space-y-3.5"></div>
         </div>
 
         <!-- My Guarantor Obligations (5 Cols) -->
-        <div class="lg:col-span-5 kpi-card p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="lg:col-span-5 kpi-card p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
-              <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
-                <i data-lucide="shield-check" class="w-4 h-4 text-bankPink-600"></i>
+              <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-5 h-5 text-bankPink-600"></i>
                 <span>รายการที่ฉันเป็นผู้ค้ำประกัน</span>
               </h3>
-              <p class="text-xs text-slate-500">ภาระค้ำประกันจะถูกปลดอัตโนมัติเมื่อผู้กู้ชำระครบ</p>
+              <p class="text-xs text-slate-600 mt-0.5">ปลดภาระค้ำประกันอัตโนมัติเมื่อผู้กู้ชำระครบ</p>
             </div>
             <span id="guarantees-count" class="badge-pill badge-pink">0 รายการ</span>
           </div>
-          <div id="member-guarantees-list" class="space-y-2.5"></div>
+          <div id="member-guarantees-list" class="space-y-3"></div>
         </div>
       </div>
     </section>
@@ -776,12 +768,12 @@
           <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5 text-xs text-emerald-900">
             <div class="font-bold flex items-center gap-1.5">
               <i data-lucide="lock" class="w-4 h-4 text-emerald-600"></i>
-              <span>การป้องกันที่ทำงานอยู่ขณะนี้</span>
+              <span>คำแนะนำด้านความปลอดภัย</span>
             </div>
             <div class="text-[11px] leading-relaxed">
-              • รหัสผ่านเข้ารหัสทางเดียวด้วย Bcrypt ฝั่งฐานข้อมูล<br />
-              • ข้อมูลเงินเดือนและยอดสะสมมองเห็นได้เฉพาะตัวคุณ เหรัญญิก และประธาน<br />
-              • ระบบออกจากระบบอัตโนมัติหากไม่ได้ใช้งานเกิน 30 นาที
+              • แนะนำให้เปลี่ยนรหัสผ่านเริ่มต้นทันทีหลังเข้าใช้งานครั้งแรก<br />
+              • ข้อมูลบัญชีและยอดเงินของคุณเป็นความลับเฉพาะตัวคุณและคณะกรรมการสวัสดิการ<br />
+              • ระบบจะออกจากระบบอัตโนมัติหากไม่ได้ใช้งานเกิน 30 นาที
             </div>
           </div>
 
@@ -870,16 +862,11 @@
       // -----------------------------------------------------------------------
       window.addEventListener('DOMContentLoaded', async () => {
         if (window.lucide) window.lucide.createIcons();
-
-        // ตรวจสอบว่าโหลดไฟล์ api.js และ a4-templates.js ครบหรือไม่
-        if (!window.PDC || !window.PDC_DOCS) {
-          document.getElementById('missing-deps-banner').classList.remove('hidden');
-          return;
-        }
+        if (!window.PDC || !window.PDC_DOCS) return;
 
         bindStaticEvents();
 
-        // ตรวจสิทธิ์และโหลดข้อมูลสมาชิกจาก Supabase Secure RPC
+        // ตรวจสิทธิ์และโหลดข้อมูลสมาชิก
         const boot = await PDC.requireAuth('member');
         if (!boot) return;
 
@@ -926,7 +913,7 @@
           const boot = await PDC.api.getBootstrap();
           if (boot && boot.ok) {
             applyBootstrapData(boot);
-            if (showNotify) PDC.showToast('อัปเดตข้อมูลล่าสุดจาก Supabase แล้ว', 'success');
+            if (showNotify) PDC.showToast('อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว', 'success');
           }
         } catch (err) {
           PDC.showToast(err.message || 'ไม่สามารถโหลดข้อมูลล่าสุดได้', 'error');
@@ -1446,7 +1433,7 @@
           desc: `ประเภท: ${PDC.getLoanTypeLabel(state.form.loanType)} | วงเงินขอกู้ ฿${PDC.fmt(state.form.loanAmount)} (ยอดรวมตามสัญญา ฿${PDC.fmt(eff)} ผ่อน ${state.form.installments} งวด) ส่งให้เหรัญญิกตรวจสอบบัญชี`,
           confirmText: 'ยืนยันส่งเรื่องขอกู้',
           onConfirm: async () => {
-            PDC.showGlobalLoader(true, 'กำลังบันทึกคำขอกู้ลงฐานข้อมูล Supabase...');
+            PDC.showGlobalLoader(true, 'กำลังบันทึกและส่งคำขอกู้...');
             try {
               const label = PDC.getNowThaiLabel(state.period);
               const res = await PDC.api.submitLoanRequest(label, state.form);
