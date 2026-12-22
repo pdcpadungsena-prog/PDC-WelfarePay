@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>พอร์ทัลแอดมิน / เหรัญญิก — PDC WelfarePay สวัสดิการครู วท.ผดุงเสนาบริหารธุรกิจ</title>
+
+  <!-- Google Fonts: Prompt (Banking UI) & Sarabun (Official A4 Docs) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            doc: ['Sarabun', 'Prompt', 'sans-serif']
+          },
+          colors: {
+            bankBlue: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              200: '#BAE6FD',
+              300: '#7DD3FC',
+              500: '#0EA5E9',
+              600: '#0284C7',
+              700: '#1D4ED8'
+            },
+            bankPink: {
+              50: '#FDF2F8',
+              100: '#FCE7F3',
+              200: '#FBCFE8',
+              300: '#F9A8D4',
+              500: '#EC4899',
+              600: '#DB2777',
+              700: '#BE185D'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons & Supabase JS SDK v2 -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- สไตล์หลักของระบบ (วางไว้ในโฟลเดอร์ชั้นเดียวกัน) -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased flex flex-col">
+  <!-- Toast Container -->
+  <div id="toast-container" class="no-print fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- แจ้งเตือนกรณีเปิดไฟล์เดี่ยวโดยยังไม่ได้วางคู่กับ api.js / a4-templates.js -->
+  <div id="missing-deps-banner" class="no-print hidden bg-amber-50 border-b border-amber-200 px-4 py-3 text-xs text-amber-900">
+    <div class="max-w-[1600px] mx-auto flex items-center gap-2">
+      <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+      <span><strong>คำแนะนำการรันจริง:</strong> กรุณาบันทึกไฟล์ <code>style.css</code>, <code>api.js</code>, <code>a4-templates.js</code>, <code>index.html</code> และ <code>admin.html</code> ไว้ในโฟลเดอร์เดียวกัน แล้วเข้าสู่ระบบผ่าน <code>index.html</code> ด้วยบัญชีแอดมิน (<code>admin</code>)</span>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       TOP BANKING HEADER & ADMIN NAVIGATION BAR
+  ========================================================================= -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl hero-gradient flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="landmark" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900">
+              PDC <span class="text-bankBlue-600">Welfare</span><span class="text-bankPink-600">Pay</span>
+            </span>
+            <span class="badge-pill badge-pink">แอดมิน / เหรัญญิก</span>
+          </div>
+          <div id="header-period-label" class="text-[11px] text-slate-500 truncate">กำลังโหลดงวดบัญชี...</div>
+        </div>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="btn-refresh-data" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 bg-white hover:bg-bankBlue-50 hover:border-bankBlue-200 text-slate-600 hover:text-bankBlue-700 text-xs font-semibold flex items-center gap-1.5 transition" title="รีเฟรชข้อมูลล่าสุด">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span class="hidden md:inline">รีเฟรช</span>
+        </button>
+
+        <button type="button" id="btn-open-change-pwd" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 bg-white hover:bg-bankPink-50 hover:border-bankPink-200 text-slate-600 hover:text-bankPink-700 text-xs font-semibold flex items-center gap-1.5 transition" title="เปลี่ยนรหัสผ่าน">
+          <i data-lucide="key-round" class="w-4 h-4 text-bankPink-600"></i>
+          <span class="hidden lg:inline">เปลี่ยนรหัสผ่าน</span>
+        </button>
+
+        <div class="hidden sm:flex items-center gap-2 bg-slate-50 border border-slate-200/80 rounded-2xl px-3 py-1.5">
+          <div id="header-avatar" class="w-7 h-7 rounded-full pink-gradient text-white flex items-center justify-center text-xs font-bold">อ</div>
+          <div class="leading-tight">
+            <div id="header-user-name" class="text-xs font-bold text-slate-800">-</div>
+            <div id="header-user-pos" class="text-[10px] text-slate-500">เหรัญญิก / ผู้ทำบัญชี</div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-logout" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">ออกจากระบบ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Navigation Tabs -->
+    <div class="border-t border-slate-100 bg-white/90">
+      <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-tab="overview" class="admin-nav-tab nav-tab-btn active">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>ภาพรวมกองทุน</span>
+        </button>
+        <button type="button" data-tab="requests" class="admin-nav-tab nav-tab-btn">
+          <i data-lucide="file-check-2" class="w-4 h-4"></i>
+          <span>ตรวจสอบคำขอกู้</span>
+          <span id="badge-pending-admin" class="hidden px-1.5 py-0.5 rounded-full bg-bankPink-600 text-white text-[10px] font-bold leading-none">0</span>
+        </button>
+        <button type="button" data-tab="ledger" class="admin-nav-tab nav-tab-btn">
+          <i data-lucide="table-2" class="w-4 h-4"></i>
+          <span>บัญชีคุม 16 คอลัมน์ &amp; ปิดงวด</span>
+        </button>
+        <button type="button" data-tab="members" class="admin-nav-tab nav-tab-btn">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>จัดการสมาชิก &amp; เงินสะสม</span>
+        </button>
+        <button type="button" data-tab="history" class="admin-nav-tab nav-tab-btn">
+          <i data-lucide="archive" class="w-4 h-4"></i>
+          <span>ประวัติงวดที่ปิดแล้ว</span>
+        </button>
+        <button type="button" data-tab="audit" class="admin-nav-tab nav-tab-btn">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          <span>ความปลอดภัย (Audit Logs)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN ADMIN PORTAL CONTENT
+  ========================================================================= -->
+  <main class="no-print flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-5 sm:py-6">
+
+    <!-- =======================================================================
+         TAB 1: FUND OVERVIEW DASHBOARD
+    ======================================================================= -->
+    <section id="tab-overview" class="admin-tab-panel space-y-6">
+      <!-- Period Status Hero Banner -->
+      <div class="bank-passbook-card p-5 sm:p-6">
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-white/20 border border-white/25 text-[11px] font-bold text-white">รอบบัญชีประจำเดือน</span>
+              <span id="ov-period-badge"></span>
+            </div>
+            <h1 id="ov-period-title" class="text-xl sm:text-2xl font-bold text-white">สวัสดิการครู วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</h1>
+            <p id="ov-period-sub" class="text-xs text-sky-100/90">-</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-goto-tab="ledger" class="px-4 py-2.5 rounded-2xl bg-white text-bankBlue-700 hover:bg-sky-50 text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+              <i data-lucide="table-2" class="w-4 h-4"></i>
+              <span>เปิดตารางบัญชีคุม 16 ช่อง</span>
+            </button>
+            <button type="button" id="btn-ov-add-member" class="px-4 py-2.5 rounded-2xl bg-white/20 hover:bg-white/30 border border-white/30 text-white text-xs font-bold backdrop-blur-sm flex items-center gap-1.5 transition">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>เพิ่มสมาชิกใหม่</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="kpi-card p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">เงินสะสมรวมยกไป (ช่อง 8)</span>
+            <div class="w-9 h-9 rounded-xl bg-bankBlue-50 text-bankBlue-600 flex items-center justify-center"><i data-lucide="piggy-bank" class="w-5 h-5"></i></div>
+          </div>
+          <div id="kpi-total-savings" class="text-2xl font-bold text-slate-900 tabular-nums mt-2">฿0</div>
+          <div id="kpi-savings-sub" class="text-[11px] text-slate-500 mt-1">ส่งสะสมเดือนนี้ +฿0</div>
+        </div>
+
+        <div class="kpi-card p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">เงินต้นลูกหนี้คงเหลือยกไป (ช่อง 5)</span>
+            <div class="w-9 h-9 rounded-xl bg-bankPink-50 text-bankPink-600 flex items-center justify-center"><i data-lucide="landmark" class="w-5 h-5"></i></div>
+          </div>
+          <div id="kpi-total-debt" class="text-2xl font-bold text-slate-900 tabular-nums mt-2">฿0</div>
+          <div id="kpi-debt-sub" class="text-[11px] text-slate-500 mt-1">สัญญาที่กำลังผ่อน 0 สัญญา</div>
+        </div>
+
+        <div class="kpi-card p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">รวมรับชำระสุทธิเดือนนี้ (ช่อง 10)</span>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+          </div>
+          <div id="kpi-net-payable" class="text-2xl font-bold text-emerald-700 tabular-nums mt-2">฿0.00</div>
+          <div id="kpi-interest-sub" class="text-[11px] text-slate-500 mt-1">ดอกเบี้ยรับ 1%: ฿0.00</div>
+        </div>
+
+        <div class="kpi-card p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">คำขอกู้รอตรวจสอบบัญชี</span>
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="clipboard-check" class="w-5 h-5"></i></div>
+          </div>
+          <div id="kpi-pending-req" class="text-2xl font-bold text-bankPink-600 tabular-nums mt-2">0 รายการ</div>
+          <div id="kpi-members-sub" class="text-[11px] text-slate-500 mt-1">สมาชิกใช้งานอยู่ 0 คน</div>
+        </div>
+      </div>
+
+      <!-- Lower Grid: Pending Verification Queue + Fund Health & Guarantors -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- คิวรอตรวจบัญชี (7 Cols) -->
+        <div class="lg:col-span-7 kpi-card p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+                <i data-lucide="file-clock" class="w-5 h-5 text-bankPink-600"></i>
+                <span>คิวคำขอกู้ที่รอแอดมินตรวจสอบบัญชี</span>
+              </h2>
+              <p class="text-xs text-slate-500">ตรวจสอบยอดเงินสะสม หนี้ค้างชำระ และความเห็นกรรมการก่อนส่งเสนอท่านประธาน</p>
+            </div>
+            <button type="button" data-goto-tab="requests" class="text-xs font-bold text-bankBlue-600 hover:underline">ดูทั้งหมด &rarr;</button>
+          </div>
+          <div id="ov-pending-queue" class="space-y-3"></div>
+        </div>
+
+        <!-- สรุปฐานะกองทุน & สภาพคล่อง (5 Cols) -->
+        <div class="lg:col-span-5 kpi-card p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-5 h-5 text-bankBlue-600"></i>
+              <span>สรุปฐานะสุทธิและสัดส่วนสินเชื่อกองทุน</span>
+            </h2>
+            <p class="text-xs text-slate-500">เปรียบเทียบฐานเงินสะสมของสมาชิกกับยอดปล่อยกู้คงค้างทั้งหมด</p>
+          </div>
+          <div id="ov-fund-health" class="space-y-3 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: LOAN REQUESTS VERIFICATION QUEUE
+    ======================================================================= -->
+    <section id="tab-requests" class="admin-tab-panel hidden space-y-4">
+      <div class="kpi-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="file-check-2" class="w-5 h-5 text-bankPink-600"></i>
+              <span>ตรวจสอบบัญชีคำขอกู้เงินสวัสดิการ</span>
+            </h2>
+            <p class="text-xs text-slate-500">คลิก "ตรวจบัญชี &amp; เอกสาร A4" เพื่อตรวจสอบตัวเลข ติ๊กความเห็นกรรมการ และส่งเสนอประธาน</p>
+          </div>
+
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="req-search-input" type="text" placeholder="ค้นหาเลขที่คำขอ หรือชื่อผู้กู้..." class="form-input pl-9 py-2 text-xs" />
+          </div>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-req-filter="all" class="req-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-bankBlue-600 text-white">ทั้งหมด</button>
+          <button type="button" data-req-filter="pending_admin" class="req-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">รอตรวจบัญชี</button>
+          <button type="button" data-req-filter="pending_chairman" class="req-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">รอประธานอนุมัติ</button>
+          <button type="button" data-req-filter="approved" class="req-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">อนุมัติแล้ว</button>
+          <button type="button" data-req-filter="rejected" class="req-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">ไม่อนุมัติ / ยกเลิก</button>
+        </div>
+
+        <div id="admin-requests-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: 16-COLUMN WELFARE LEDGER & MONTHLY ROLLOVER
+    ======================================================================= -->
+    <section id="tab-ledger" class="admin-tab-panel hidden space-y-5">
+      <!-- Ledger Action Header -->
+      <div class="kpi-card p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg font-bold text-slate-900">รายการชำระหนี้เงินกู้และเงินฝากสะสมทรัพย์ (16 คอลัมน์)</h2>
+              <span id="ledger-period-status-badge"></span>
+            </div>
+            <p id="ledger-period-subtitle" class="text-xs text-slate-500 mt-1">-</p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-print-ledger" class="btn-outline text-xs">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>พิมพ์รายงาน 16 ช่อง</span>
+            </button>
+            <button type="button" id="btn-export-csv" class="btn-outline text-xs">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>ส่งออก Excel / CSV</span>
+            </button>
+            <button type="button" id="btn-submit-period" class="btn-blue text-xs">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>ส่งงวดให้ประธานรับรอง</span>
+            </button>
+            <button type="button" id="btn-rollover-period" class="btn-primary text-xs">
+              <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+              <span>ปิดงวด &amp; ยกยอดเดือนถัดไป</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-bankBlue-50/70 border border-bankBlue-200/80 text-[11px] text-bankBlue-800 flex flex-wrap items-center justify-between gap-2">
+          <span><strong>แก้ไขยอดแบบสด (Inline Edit):</strong> คุณสามารถพิมพ์ปรับตัวเลขในช่อง <strong>"2. ชำระเงินต้น"</strong> (สีฟ้า) หรือ <strong>"7. ส่งเงินสะสมเดือนนี้"</strong> (สีชมพู) แล้วกด Enter หรือคลิกออกเพื่อบันทึกลง Supabase ทันที</span>
+          <span class="font-semibold">ดอกเบี้ยคำนวณอัตโนมัติ = 1% ของเงินต้นยกมา</span>
+        </div>
+
+        <!-- 16-Column Ledger Table -->
+        <div class="ledger-scroll-box custom-scrollbar">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th rowspan="3" class="ledger-sticky-col-1 bg-slate-100 text-slate-700">ที่</th>
+                <th rowspan="3" class="ledger-sticky-col-2 bg-slate-100 text-slate-700 text-left min-w-[170px]">ชื่อ - สกุล</th>
+                <th colspan="7" class="bg-sky-100/90 text-sky-900">ลูกหนี้ (เงินกู้สวัสดิการ)</th>
+                <th colspan="3" class="bg-pink-100/90 text-pink-900">เจ้าหนี้ (เงินสะสม)</th>
+                <th rowspan="2" class="bg-indigo-100/90 text-indigo-900">สถานะสุทธิ</th>
+                <th rowspan="2" class="bg-emerald-100/90 text-emerald-900">รวมชำระสุทธิ</th>
+              </tr>
+              <tr>
+                <th class="bg-sky-50 text-sky-800">ประเภท</th>
+                <th class="bg-sky-50 text-sky-800">ต้นยกมา</th>
+                <th class="bg-sky-50 text-sky-800">งวดที่</th>
+                <th class="bg-sky-50 text-sky-800">ชำระต้น</th>
+                <th class="bg-sky-50 text-sky-800">ดอกเบี้ย 1%</th>
+                <th class="bg-sky-50 text-sky-800">รวมชำระ</th>
+                <th class="bg-sky-50 text-sky-800">ต้นยกไป</th>
+                <th class="bg-pink-50 text-pink-800">สะสมยกมา</th>
+                <th class="bg-pink-50 text-pink-800">ส่งเดือนนี้</th>
+                <th class="bg-pink-50 text-pink-800">สะสมยกไป</th>
+              </tr>
+              <tr class="text-[10px] text-slate-500">
+                <th class="bg-slate-50">การกู้</th>
+                <th class="bg-slate-50">1</th>
+                <th class="bg-slate-50">-</th>
+                <th class="bg-slate-50">2</th>
+                <th class="bg-slate-50">3 = 1%</th>
+                <th class="bg-slate-50">4 = (2+3)</th>
+                <th class="bg-slate-50">5 = (1-2)</th>
+                <th class="bg-slate-50">6</th>
+                <th class="bg-slate-50">7</th>
+                <th class="bg-slate-50">8 = (6+7)</th>
+                <th class="bg-slate-50">9 = (8-5)</th>
+                <th class="bg-slate-50">10 = (4+7)</th>
+              </tr>
+            </thead>
+            <tbody id="admin-ledger-tbody"></tbody>
+            <tfoot id="admin-ledger-tfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2 ตารางท้ายบัญชีคุม ตรงตามชีต Excel เดิม (ผู้ประสงค์กู้ต้นเดือน + รายการค้ำประกัน) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="kpi-card p-5 space-y-3">
+          <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+            <i data-lucide="file-plus-2" class="w-4 h-4 text-bankBlue-600"></i>
+            <span>รายชื่อผู้ประสงค์กู้ในงวดปัจจุบัน</span>
+          </h3>
+          <div id="ledger-borrower-queue" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="kpi-card p-5 space-y-3">
+          <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-bankPink-600"></i>
+            <span>ทะเบียนคุมรายการค้ำประกันที่ยังมีผลอยู่</span>
+          </h3>
+          <div id="ledger-guarantors-list" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: MEMBER MANAGEMENT & SAVINGS TRANSACTIONS
+    ======================================================================= -->
+    <section id="tab-members" class="admin-tab-panel hidden space-y-5">
+      <div class="kpi-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="users" class="w-5 h-5 text-bankBlue-600"></i>
+              <span>จัดการทะเบียนสมาชิกและบัญชีเงินสะสม</span>
+            </h2>
+            <p class="text-xs text-slate-500">เพิ่ม/แก้ไขข้อมูลสมาชิก บันทึกฝาก-ถอนเงินสะสม คืนหุ้นลาออก และรีเซ็ตรหัสผ่าน/ปลดล็อกบัญชี</p>
+          </div>
+          <button type="button" id="btn-open-add-member" class="btn-primary">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>เพิ่มสมาชิกใหม่</span>
+          </button>
+        </div>
+
+        <!-- Search & Status Filter -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 min-w-[220px] max-w-sm">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="mem-search-input" type="text" placeholder="ค้นหาชื่อ-สกุล, รหัสสมาชิก, หรือ username..." class="form-input pl-9 py-2 text-xs" />
+          </div>
+          <select id="mem-status-filter" class="form-select w-auto py-2 text-xs">
+            <option value="all">สถานะทั้งหมด</option>
+            <option value="active" selected>ใช้งานอยู่ (Active)</option>
+            <option value="resigned">ลาออกแล้ว (Resigned)</option>
+          </select>
+        </div>
+
+        <!-- Members Table -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs text-left min-w-[920px]">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="p-3">รหัส</th>
+                <th class="p-3">ชื่อ - สกุล / Username</th>
+                <th class="p-3">บทบาท &amp; สถานะ</th>
+                <th class="p-3 text-right">เงินเดือน</th>
+                <th class="p-3 text-right">เงินสะสมคงเหลือ</th>
+                <th class="p-3 text-right">ส่งสะสม/เดือน</th>
+                <th class="p-3 text-right">หนี้คงเหลือรวม</th>
+                <th class="p-3 text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="admin-members-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Savings Transactions across entire fund -->
+      <div class="kpi-card p-5 space-y-3">
+        <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <i data-lucide="arrow-left-right" class="w-4 h-4 text-bankPink-600"></i>
+          <span>ประวัติการเคลื่อนไหวเงินสะสมล่าสุด (ทั้งกองทุน)</span>
+        </h3>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs text-left min-w-[700px]">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="p-3">วัน-เวลา</th>
+                <th class="p-3">สมาชิก</th>
+                <th class="p-3">ประเภทรายการ</th>
+                <th class="p-3 text-right">จำนวนเงิน</th>
+                <th class="p-3 text-right">ยอดคงเหลือ</th>
+                <th class="p-3">หมายเหตุ / ผู้บันทึก</th>
+              </tr>
+            </thead>
+            <tbody id="admin-savings-tx-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: CLOSED PERIOD HISTORY (SNAPSHOT ARCHIVE)
+    ======================================================================= -->
+    <section id="tab-history" class="admin-tab-panel hidden space-y-4">
+      <div class="kpi-card p-5 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="archive" class="w-5 h-5 text-bankBlue-600"></i>
+            <span>ประวัติงวดบัญชีประจำเดือนที่ปิดแล้ว</span>
+          </h2>
+          <p class="text-xs text-slate-500">สรุปยอดรับชำระเงินต้น ดอกเบี้ยรับ 1% และเงินสะสมในแต่ละงวดที่ทำการปิดงวดยกยอดเรียบร้อยแล้ว</p>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs text-left min-w-[760px]">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="p-3">งวดประจำเดือน</th>
+                <th class="p-3">รอบลูกหนี้ / เจ้าหนี้</th>
+                <th class="p-3 text-right">รับชำระเงินต้น</th>
+                <th class="p-3 text-right">รับดอกเบี้ย (1%)</th>
+                <th class="p-3 text-right">รับเงินสะสม</th>
+                <th class="p-3 text-right">รวมชำระสุทธิ</th>
+                <th class="p-3">ผู้ปิดงวด / วัน-เวลา</th>
+              </tr>
+            </thead>
+            <tbody id="admin-history-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 6: SECURITY & AUDIT LOGS
+    ======================================================================= -->
+    <section id="tab-audit" class="admin-tab-panel hidden space-y-4">
+      <div class="kpi-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="shield-alert" class="w-5 h-5 text-bankPink-600"></i>
+              <span>บันทึกความปลอดภัยและประวัติการใช้งาน (Audit Logs)</span>
+            </h2>
+            <p class="text-xs text-slate-500">บันทึกอัตโนมัติฝั่งฐานข้อมูลทุกครั้งที่มีการเข้าสู่ระบบ เปลี่ยนรหัส แก้ไขยอด อนุมัติ หรือปิดงวด</p>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="audit-search-input" type="text" placeholder="ค้นหาผู้ดำเนินการหรือกิจกรรม..." class="form-input pl-9 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs text-left min-w-[780px]">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="p-3">วัน-เวลา</th>
+                <th class="p-3">ผู้ดำเนินการ</th>
+                <th class="p-3">บทบาท</th>
+                <th class="p-3">กิจกรรม (Action)</th>
+                <th class="p-3">รายการอ้างอิง</th>
+                <th class="p-3">รายละเอียด</th>
+              </tr>
+            </thead>
+            <tbody id="admin-audit-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       MODAL 1: ตรวจสอบบัญชีคำขอกู้ & พรีวิวเอกสาร A4 แบบ Split-Screen
+  ========================================================================= -->
+  <div id="review-modal" class="modal-overlay hidden no-print">
+    <div class="modal-panel max-w-6xl">
+      <div class="px-5 py-3.5 hero-gradient text-white flex items-center justify-between gap-2">
+        <div>
+          <h3 id="rv-title" class="font-bold text-sm sm:text-base">ตรวจสอบบัญชีคำขอกู้</h3>
+          <div id="rv-sub" class="text-[11px] text-sky-100">-</div>
+        </div>
+        <button type="button" id="btn-close-review" class="p-1.5 rounded-xl hover:bg-white/20">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 flex-1 overflow-hidden">
+        <!-- ฝั่งซ้าย (4 Cols): ข้อมูลตรวจบัญชี & บันทึกส่งประธาน -->
+        <div class="lg:col-span-4 p-5 border-b lg:border-b-0 lg:border-r border-slate-200 overflow-y-auto space-y-4 custom-scrollbar">
+          <div id="rv-account-check-box" class="p-4 rounded-2xl hero-gradient-soft border border-bankBlue-200 space-y-2 text-xs">
+            <!-- Populated by JS -->
+          </div>
+
+          <div id="rv-admin-action-panel" class="space-y-3 text-xs">
+            <div>
+              <label class="form-label">ความเห็นผู้ตรวจบัญชี / คณะกรรมการ (แสดงเครื่องหมาย ✓ บนแผ่น 1)</label>
+              <select id="rv-decision" class="form-select font-semibold">
+                <option value="approve">สมควร อนุมัติ</option>
+                <option value="reject">สมควร ไม่อนุมัติ</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">บันทึกเพิ่มเติมถึงท่านประธานสวัสดิการ</label>
+              <textarea id="rv-note" rows="3" class="form-textarea" placeholder="เช่น ตรวจสอบบัญชีแล้ว ยอดเงินสะสมและหนี้คงค้างถูกต้อง เห็นสมควรอนุมัติ"></textarea>
+            </div>
+            <button type="button" id="btn-submit-verify" class="btn-primary w-full py-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>บันทึกผลตรวจบัญชี &amp; ส่งเสนอประธาน</span>
+            </button>
+          </div>
+
+          <div id="rv-readonly-panel" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+            <!-- Populated when status != pending_admin -->
+          </div>
+        </div>
+
+        <!-- ฝั่งขวา (8 Cols): พรีวิวเอกสาร A4 ทั้ง 3 แผ่นแบบ Real-time -->
+        <div class="lg:col-span-8 flex flex-col bg-slate-200/70 overflow-hidden">
+          <div class="px-4 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+              <button type="button" data-rv-doc="1" class="rv-doc-tab px-3 py-1 rounded-lg text-xs font-bold bg-white text-bankBlue-700 shadow-xs">แผ่น 1: ใบคำขอกู้</button>
+              <button type="button" data-rv-doc="2" class="rv-doc-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">แผ่น 2: สัญญากู้เงิน</button>
+              <button type="button" data-rv-doc="3" id="rv-doc-tab-3" class="rv-doc-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">แผ่น 3: สัญญาค้ำประกัน</button>
+            </div>
+            <button type="button" id="btn-rv-print-all" class="btn-blue py-1.5 px-3 text-xs">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>พิมพ์ / PDF ทั้งชุด</span>
+            </button>
+          </div>
+          <div id="rv-a4-viewport" class="flex-1 p-4 overflow-auto custom-scrollbar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: เพิ่ม / แก้ไขข้อมูลสมาชิก
+  ========================================================================= -->
+  <div id="member-modal" class="modal-overlay hidden no-print">
+    <div class="modal-panel max-w-2xl">
+      <div class="px-5 py-4 hero-gradient text-white flex items-center justify-between">
+        <h3 id="mm-title" class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="user-plus" class="w-5 h-5"></i>
+          <span>เพิ่มสมาชิกใหม่</span>
+        </h3>
+        <button type="button" id="btn-close-member-modal" class="p-1 rounded-lg hover:bg-white/20">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="member-upsert-form" class="p-5 overflow-y-auto space-y-3.5 text-xs custom-scrollbar">
+        <input id="mm-id" type="hidden" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="form-label">รหัสสมาชิก</label>
+            <input id="mm-code" type="text" placeholder="อัตโนมัติ (PDC-xxx)" class="form-input font-mono" />
+          </div>
+          <div>
+            <label class="form-label">คำนำหน้า *</label>
+            <select id="mm-prefix" class="form-select">
+              <option value="นาย">นาย</option>
+              <option value="นาง">นาง</option>
+              <option value="นางสาว">นางสาว</option>
+              <option value="น.ส.">น.ส.</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="form-label">ชื่อ - นามสกุล *</label>
+            <input id="mm-name" type="text" required placeholder="เช่น สมชาย ใจดี" class="form-input" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="form-label">Username (Login) *</label>
+            <input id="mm-username" type="text" required placeholder="ภาษาอังกฤษตัวเล็ก" class="form-input font-mono" />
+          </div>
+          <div>
+            <label class="form-label" id="mm-pwd-label">รหัสผ่าน *</label>
+            <input id="mm-password" type="password" placeholder="อย่างน้อย 4 ตัว" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">บทบาทสิทธิ์</label>
+            <select id="mm-role" class="form-select">
+              <option value="member">สมาชิก (member)</option>
+              <option value="admin">แอดมิน/เหรัญญิก (admin)</option>
+              <option value="chairman">ประธาน (chairman)</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">สถานะบัญชี</label>
+            <select id="mm-status" class="form-select">
+              <option value="active">ใช้งานอยู่ (Active)</option>
+              <option value="resigned">ลาออก (ปิดสิทธิ์เข้าใช้)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="form-label">ตำแหน่ง</label>
+            <input id="mm-position" type="text" value="ครูผู้สอน" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">อายุ (ปี)</label>
+            <input id="mm-age" type="text" value="35" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">เบอร์โทรศัพท์</label>
+            <input id="mm-phone" type="text" placeholder="08x-xxx-xxxx" class="form-input" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-2xl bg-bankBlue-50/60 border border-bankBlue-200/80">
+          <div>
+            <label class="form-label">อัตราเงินเดือน (บาท)</label>
+            <input id="mm-salary" type="number" min="0" step="100" value="18000" class="form-input font-semibold" />
+          </div>
+          <div>
+            <label class="form-label">ยอดเงินสะสมยกมา (บาท)</label>
+            <input id="mm-savings" type="number" min="0" step="100" value="0" class="form-input font-bold text-bankBlue-700" />
+          </div>
+          <div>
+            <label class="form-label">ส่งเงินสะสม / เดือน (บาท)</label>
+            <input id="mm-monthly" type="number" min="0" step="100" value="500" class="form-input font-bold text-bankPink-700" />
+          </div>
+        </div>
+
+        <div class="pt-1 border-t border-slate-100">
+          <div class="font-bold text-slate-700 mb-2">ที่อยู่สำหรับใช้ในสัญญากู้และค้ำประกัน</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div><label class="form-label">บ้านเลขที่</label><input id="mm-house" type="text" value="-" class="form-input" /></div>
+            <div><label class="form-label">หมู่ที่</label><input id="mm-moo" type="text" value="-" class="form-input" /></div>
+            <div><label class="form-label">ถนน</label><input id="mm-road" type="text" value="-" class="form-input" /></div>
+            <div><label class="form-label">ตำบล</label><input id="mm-subdistrict" type="text" value="เสนา" class="form-input" /></div>
+            <div><label class="form-label">อำเภอ</label><input id="mm-district" type="text" value="เสนา" class="form-input" /></div>
+            <div><label class="form-label">จังหวัด</label><input id="mm-province" type="text" value="พระนครศรีอยุธยา" class="form-input" /></div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" id="btn-cancel-member-modal" class="btn-outline">ยกเลิก</button>
+          <button type="submit" id="btn-save-member" class="btn-primary">บันทึกข้อมูลสมาชิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: ฝากพิเศษ / ถอนเงินสะสม / ปันผล / คืนหุ้นลาออก
+  ========================================================================= -->
+  <div id="savings-adjust-modal" class="modal-overlay hidden no-print">
+    <div class="modal-panel max-w-md">
+      <div class="px-5 py-4 pink-gradient text-white flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+          <span>ทำรายการเงินสะสมสมาชิก</span>
+        </h3>
+        <button type="button" id="btn-close-sav-modal" class="p-1 rounded-lg hover:bg-white/20">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="savings-adjust-form" class="p-5 space-y-3.5 text-xs">
+        <input id="sa-member-id" type="hidden" />
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="font-bold text-sm text-slate-900" id="sa-member-name">-</div>
+          <div class="flex items-center justify-between text-slate-500">
+            <span>ยอดเงินสะสมปัจจุบัน</span>
+            <strong id="sa-current-bal" class="text-bankBlue-700 text-sm tabular-nums">฿0</strong>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label">ประเภทรายการ *</label>
+          <select id="sa-tx-type" class="form-select font-semibold">
+            <option value="withdrawal">ถอนเงินสะสม (เช่น ยอดเกิน 50,000 บาท)</option>
+            <option value="deposit">ฝากเงินสะสมเพิ่มเติม</option>
+            <option value="dividend">จ่ายเงินปันผล / เฉลี่ยคืนเข้าสะสม</option>
+            <option value="resign_refund">คืนเงินสะสมทั้งหมด (ลาออกจากสวัสดิการ)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label">จำนวนเงิน (บาท) *</label>
+          <input id="sa-amount" type="number" min="1" step="0.01" required class="form-input font-bold text-base text-bankPink-700" placeholder="ระบุจำนวนเงิน" />
+        </div>
+
+        <div class="p-3 rounded-xl bg-bankBlue-50 border border-bankBlue-200 flex items-center justify-between">
+          <span class="text-slate-600">ยอดเงินสะสมคงเหลือหลังทำรายการ</span>
+          <strong id="sa-preview-bal" class="text-sm text-bankBlue-700 tabular-nums">฿0</strong>
+        </div>
+
+        <div>
+          <label class="form-label">หมายเหตุ / เลขที่เอกสารอ้างอิง *</label>
+          <input id="sa-note" type="text" required placeholder="เช่น แจ้งขอถอนหุ้นยอดเกิน 50,000 บาท ประจำเดือน ธ.ค. 69" class="form-input" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btn-cancel-sav-modal" class="btn-outline">ยกเลิก</button>
+          <button type="submit" id="btn-save-sav-adjust" class="btn-pink">ยืนยันทำรายการเงินสะสม</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 4: รีเซ็ตรหัสผ่านและปลดล็อกบัญชีสมาชิก
+  ========================================================================= -->
+  <div id="reset-pwd-modal" class="modal-overlay hidden no-print">
+    <div class="modal-panel max-w-md">
+      <div class="px-5 py-4 blue-gradient text-white flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="unlock" class="w-5 h-5"></i>
+          <span>รีเซ็ตรหัสผ่าน &amp; ปลดล็อกบัญชี</span>
+        </h3>
+        <button type="button" id="btn-close-rst-modal" class="p-1 rounded-lg hover:bg-white/20">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="reset-pwd-form" class="p-5 space-y-3.5 text-xs">
+        <input id="rp-member-id" type="hidden" />
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 leading-relaxed">
+          กำลังรีเซ็ตรหัสผ่านให้ <strong id="rp-member-name">-</strong><br />
+          ระบบจะปลดล็อกบัญชีทันที ยกเลิกการล็อกอินเก่าทั้งหมด และแจ้งให้สมาชิกเปลี่ยนรหัสใหม่เมื่อเข้าสู่ระบบครั้งถัดไป
+        </div>
+        <div>
+          <label class="form-label">รหัสผ่านชั่วคราวใหม่ (อย่างน้อย 4 ตัวอักษร) *</label>
+          <input id="rp-new-pwd" type="text" required minlength="4" value="1234" class="form-input font-mono font-bold" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btn-cancel-rst-modal" class="btn-outline">ยกเลิก</button>
+          <button type="submit" id="btn-submit-rst-pwd" class="btn-blue">ยืนยันรีเซ็ต &amp; ปลดล็อก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- พื้นที่สั่งพิมพ์ A4 แยกหน้าพอดีอัตโนมัติ -->
+  <div id="print-root"></div>
+
+  <!-- โหลดโมดูลกลาง (วางในโฟลเดอร์ชั้นเดียวกัน) -->
+  <script src="api.js"></script>
+  <script src="a4-templates.js"></script>
+
+  <!-- =========================================================================
+       ADMIN / TREASURER PORTAL CONTROLLER
+  ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const state = {
+        user: null,
+        period: null,
+        members: [],
+        loans: [],
+        requests: [],
+        savingsTransactions: [],
+        ledgerHistory: [],
+        auditLogs: [],
+        activeTab: 'overview',
+        reqFilter: 'all',
+        reqSearch: '',
+        memSearch: '',
+        memStatus: 'active',
+        auditSearch: '',
+        reviewReqId: null,
+        reviewDocTab: '1'
+      };
+
+      // -----------------------------------------------------------------------
+      // 1. INITIALIZATION & AUTH GUARD
+      // -----------------------------------------------------------------------
+      window.addEventListener('DOMContentLoaded', async () => {
+        if (window.lucide) window.lucide.createIcons();
+
+        if (!window.PDC || !window.PDC_DOCS) {
+          document.getElementById('missing-deps-banner').classList.remove('hidden');
+          return;
+        }
+
+        bindStaticEvents();
+
+        const boot = await PDC.requireAuth('admin');
+        if (!boot) return;
+
+        applyBootstrapData(boot);
+        switchTab('overview');
+      });
+
+      function applyBootstrapData(boot) {
+        state.user = boot.currentUser;
+        state.period = boot.period;
+        state.members = boot.members || [];
+        state.loans = boot.loans || [];
+        state.requests = boot.requests || [];
+        state.savingsTransactions = boot.savingsTransactions || [];
+        state.ledgerHistory = boot.ledgerHistory || [];
+        state.auditLogs = boot.auditLogs || [];
+
+        // Header info
+        document.getElementById('header-period-label').textContent = PDC.getPeriodLabel(state.period);
+        document.getElementById('header-user-name').textContent = PDC.memberFullName(state.user);
+        document.getElementById('header-user-pos').textContent = state.user.position || 'เหรัญญิก / ผู้ทำบัญชี';
+        document.getElementById('header-avatar').textContent = (state.user.fullNameOnly || 'อ').charAt(0);
+
+        // Pending admin verification badge
+        const pendingAdminCount = state.requests.filter(r => r.status === 'pending_admin').length;
+        const badge = document.getElementById('badge-pending-admin');
+        badge.textContent = pendingAdminCount;
+        badge.classList.toggle('hidden', pendingAdminCount === 0);
+
+        renderOverview();
+        renderRequestsList();
+        renderLedgerTab();
+        renderMembersTab();
+        renderHistoryTab();
+        renderAuditTab();
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      async function refreshData(showNotify = false) {
+        PDC.showGlobalLoader(true, 'กำลังอัปเดตข้อมูลล่าสุดจาก Supabase...');
+        try {
+          const boot = await PDC.api.getBootstrap();
+          if (boot && boot.ok) {
+            applyBootstrapData(boot);
+            if (showNotify) PDC.showToast('อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว', 'success');
+          }
+        } catch (err) {
+          PDC.showToast(err.message || 'ไม่สามารถดึงข้อมูลล่าสุดได้', 'error');
+        } finally {
+          PDC.showGlobalLoader(false);
+        }
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.admin-tab-panel').forEach(p => {
+          p.classList.toggle('hidden', p.id !== 'tab-' + tabName);
+        });
+        document.querySelectorAll('.admin-nav-tab').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tabName);
+        });
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. TAB 1: OVERVIEW DASHBOARD
+      // -----------------------------------------------------------------------
+      function renderOverview() {
+        const { totals } = PDC.computeLedger(state.members, state.loans);
+        const activeMembers = state.members.filter(m => m.status === 'active');
+        const activeLoans = state.loans.filter(l => l.status === 'active' && Number(l.remaining) > 0);
+        const normalLoans = activeLoans.filter(l => l.type === 'normal');
+        const emgLoans = activeLoans.filter(l => l.type === 'emergency');
+        const pendingAdmin = state.requests.filter(r => r.status === 'pending_admin');
+        const pendingChair = state.requests.filter(r => r.status === 'pending_chairman');
+
+        document.getElementById('ov-period-badge').innerHTML = PDC.getPeriodStatusBadgeHTML(state.period?.status);
+        document.getElementById('ov-period-sub').textContent = PDC.getPeriodLabel(state.period);
+
+        document.getElementById('kpi-total-savings').textContent = `฿${PDC.fmt(totals.sCF)}`;
+        document.getElementById('kpi-savings-sub').textContent = `เงินสะสมยกมา ฿${PDC.fmt(totals.sBF)} • ส่งเดือนนี้ +฿${PDC.fmt(totals.sPaid)}`;
+
+        document.getElementById('kpi-total-debt').textContent = `฿${PDC.fmt(totals.pCF)}`;
+        document.getElementById('kpi-debt-sub').textContent = `กำลังผ่อน ${activeLoans.length} สัญญา (ปกติ ${normalLoans.length} / ฉุกเฉิน ${emgLoans.length})`;
+
+        document.getElementById('kpi-net-payable').textContent = `฿${PDC.fmt(totals.netPayable, 2)}`;
+        document.getElementById('kpi-interest-sub').textContent = `ตัดต้น ฿${PDC.fmt(totals.pPaid)} • ดอกเบี้ย 1% = ฿${PDC.fmt(totals.interest, 2)}`;
+
+        document.getElementById('kpi-pending-req').textContent = `${pendingAdmin.length} รายการ`;
+        document.getElementById('kpi-members-sub').textContent = `สมาชิกใช้งาน ${activeMembers.length} คน • รอประธาน ${pendingChair.length} รายการ`;
+
+        // คิวรอตรวจบัญชีบน Overview
+        const qBox = document.getElementById('ov-pending-queue');
+        if (!pendingAdmin.length) {
+          qBox.innerHTML = `
+            <div class="p-6 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">
+              ไม่มีคำขอกู้ค้างรอตรวจบัญชีในขณะนี้
+            </div>
+          `;
+        } else {
+          qBox.innerHTML = pendingAdmin.map(req => {
+            const f = req.formData || {};
+            const m = state.members.find(x => x.id === req.memberId);
+            const eff = PDC_DOCS.getEffectiveContractTotal(f);
+            return `
+              <div class="p-4 rounded-2xl bg-bankPink-50/40 border border-bankPink-200/80 flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono font-bold text-xs text-bankBlue-700">${PDC.esc(req.id)}</span>
+                    <span class="badge-pill badge-pink">${PDC.esc(PDC.getLoanTypeLabel(f.loanType))}</span>
+                    <span class="text-xs font-bold text-slate-800">${PDC.esc(m ? PDC.memberFullName(m) : f.fullNameOnly)}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-500">
+                    ขอกู้ <strong>฿${PDC.fmt(f.loanAmount)}</strong> (ยอดสัญญา ฿${PDC.fmt(eff)} • ${f.installments} งวด) • ยื่นเมื่อ ${PDC.esc(req.createdAt)}
+                  </div>
+                </div>
+                <button type="button" data-open-review="${PDC.esc(req.id)}" class="btn-primary py-2 px-3.5 text-xs">
+                  <i data-lucide="file-search" class="w-4 h-4"></i>
+                  <span>ตรวจบัญชี &amp; A4</span>
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          qBox.querySelectorAll('[data-open-review]').forEach(btn => {
+            btn.addEventListener('click', () => openReviewModal(btn.dataset.openReview));
+          });
+        }
+
+        // สรุปฐานะสุทธิและสัดส่วนสินเชื่อ
+        const ratioPct = totals.sCF > 0 ? Math.min(100, Math.round((totals.pCF / totals.sCF) * 100)) : 0;
+        const guarantorCount = activeLoans.filter(l => l.guarantorName).length;
+        const netLiquidity = totals.sCF - totals.pCF;
+
+        document.getElementById('ov-fund-health').innerHTML = `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">อัตราส่วนหนี้คงเหลือต่อเงินสะสม (Loan-to-Savings)</span>
+              <strong class="${ratioPct > 85 ? 'text-bankPink-600' : 'text-bankBlue-700'}">${ratioPct}%</strong>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+              <div class="h-full rounded-full hero-gradient" style="width:${ratioPct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+              <span>ส่วนต่างสภาพคล่องสุทธิ (ช่อง 9 รวม)</span>
+              <strong class="${netLiquidity >= 0 ? 'text-emerald-700' : 'text-rose-600'} tabular-nums">${netLiquidity >= 0 ? '+' : ''}฿${PDC.fmt(netLiquidity)}</strong>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3.5 rounded-2xl bg-bankBlue-50/70 border border-bankBlue-200/70">
+              <div class="text-[11px] text-slate-500">สัญญาเงินกู้ปกติ</div>
+              <div class="text-base font-bold text-bankBlue-700 mt-0.5">${normalLoans.length} สัญญา</div>
+              <div class="text-[11px] text-slate-600 tabular-nums">คงเหลือ ฿${PDC.fmt(normalLoans.reduce((s, l) => s + Number(l.remaining || 0), 0))}</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-bankPink-50/70 border border-bankPink-200/70">
+              <div class="text-[11px] text-slate-500">สัญญาเงินกู้ฉุกเฉิน</div>
+              <div class="text-base font-bold text-bankPink-700 mt-0.5">${emgLoans.length} สัญญา</div>
+              <div class="text-[11px] text-slate-600 tabular-nums">คงเหลือ ฿${PDC.fmt(emgLoans.reduce((s, l) => s + Number(l.remaining || 0), 0))}</div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between">
+            <span class="text-emerald-900 font-semibold">สัญญาที่มีผู้ค้ำประกันผูกอยู่</span>
+            <span class="badge-pill badge-emerald">${guarantorCount} สัญญา</span>
+          </div>
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. TAB 2: LOAN REQUESTS VERIFICATION LIST & REVIEW MODAL
+      // -----------------------------------------------------------------------
+      function renderRequestsList() {
+        const q = state.reqSearch.trim().toLowerCase();
+        const filtered = state.requests.filter(req => {
+          if (state.reqFilter === 'rejected') {
+            if (req.status !== 'rejected' && req.status !== 'cancelled') return false;
+          } else if (state.reqFilter !== 'all' && req.status !== state.reqFilter) {
+            return false;
+          }
+          if (q) {
+            const m = state.members.find(x => x.id === req.memberId);
+            const hay = `${req.id} ${m ? PDC.memberFullName(m) : ''} ${req.formData?.fullNameOnly || ''} ${req.formData?.purpose || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const listEl = document.getElementById('admin-requests-list');
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="p-8 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">ไม่พบรายการคำขอกู้ตามเงื่อนไขที่เลือก</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(req => {
+          const f = req.formData || {};
+          const m = state.members.find(x => x.id === req.memberId);
+          const eff = PDC_DOCS.getEffectiveContractTotal(f);
+          const isPending = req.status === 'pending_admin';
+          return `
+            <div class="p-4 sm:p-5 rounded-2xl border ${isPending ? 'border-bankPink-200 bg-bankPink-50/25' : 'border-slate-200 bg-white'} space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono font-bold text-sm text-bankBlue-700">${PDC.esc(req.id)}</span>
+                    <span class="badge-pill badge-pink">${PDC.esc(PDC.getLoanTypeLabel(f.loanType))}</span>
+                    ${PDC.getStatusBadgeHTML(req.status)}
+                  </div>
+                  <div class="text-sm font-bold text-slate-900 mt-1">${PDC.esc(m ? PDC.memberFullName(m) : `${f.prefix || ''}${f.fullNameOnly || ''}`)}</div>
+                  <div class="text-[11px] text-slate-500">ยื่นเมื่อ ${PDC.esc(req.createdAt)} • เพื่อ: ${PDC.esc(f.purpose || '-')}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[11px] text-slate-400">ขอกู้ (ยอดรวมสัญญาใหม่)</div>
+                  <div class="text-base font-bold text-slate-900 tabular-nums">฿${PDC.fmt(f.loanAmount)} <span class="text-xs font-normal text-slate-500">(รวม ฿${PDC.fmt(eff)})</span></div>
+                  <div class="text-[11px] text-slate-500">ผ่อนต้น ฿${PDC.fmt(f.monthlyPrincipal)}/ด. • ${f.installments} งวด</div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                <div class="text-[11px] text-slate-500">
+                  ผู้ค้ำประกัน: <strong class="text-slate-700">${PDC.esc(f.includeGuarantor ? (f.guarantorName || '-') : 'ไม่แนบผู้ค้ำ')}</strong>
+                  ${req.adminVerifiedBy ? ` • ตรวจโดย: <strong class="text-bankBlue-700">${PDC.esc(req.adminVerifiedBy)}</strong>` : ''}
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" data-print-req="${PDC.esc(req.id)}" class="btn-outline py-1.5 px-3 text-xs">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i><span>พิมพ์ PDF</span>
+                  </button>
+                  <button type="button" data-open-review="${PDC.esc(req.id)}" class="${isPending ? 'btn-primary' : 'btn-blue'} py-1.5 px-3.5 text-xs">
+                    <i data-lucide="${isPending ? 'file-check' : 'eye'}" class="w-3.5 h-3.5"></i>
+                    <span>${isPending ? 'ตรวจบัญชี & ส่งเสนอประธาน' : 'ดูเอกสาร A4'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-open-review]').forEach(btn => {
+          btn.addEventListener('click', () => openReviewModal(btn.dataset.openReview));
+        });
+        listEl.querySelectorAll('[data-print-req]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const req = state.requests.find(r => r.id === btn.dataset.printReq);
+            if (req) PDC_DOCS.printDocumentSet(req.formData, req);
+          });
+        });
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function openReviewModal(reqId) {
+        const req = state.requests.find(r => r.id === reqId);
+        if (!req) return;
+        state.reviewReqId = reqId;
+        state.reviewDocTab = '1';
+
+        const f = req.formData || {};
+        const m = state.members.find(x => x.id === req.memberId);
+        const liveLoans = state.loans.filter(l => l.memberId === req.memberId && l.status === 'active');
+        const liveDebt = liveLoans.reduce((s, l) => s + Number(l.remaining || 0), 0);
+        const liveSavings = m ? Number(m.savings || 0) : Number(f.savings || 0);
+        const eff = PDC_DOCS.getEffectiveContractTotal(f);
+        const projectedNet = liveSavings - (f.loanType === 'additional' ? eff : (liveDebt + Number(f.loanAmount || 0)));
+
+        document.getElementById('rv-title').textContent = `ตรวจสอบบัญชีคำขอกู้ ${req.id}`;
+        document.getElementById('rv-sub').textContent = `${m ? PDC.memberFullName(m) : f.fullNameOnly} • ${PDC.getLoanTypeLabel(f.loanType)} • ยื่นเมื่อ ${req.createdAt}`;
+        document.getElementById('rv-doc-tab-3').classList.toggle('hidden', !f.includeGuarantor);
+
+        // กล่องเปรียบเทียบยอดจริงในฐานข้อมูล
+        document.getElementById('rv-account-check-box').innerHTML = `
+          <div class="font-bold text-slate-900 flex items-center justify-between">
+            <span>ข้อมูลบัญชีจริงในระบบ (Cross-Check)</span>
+            ${PDC.getStatusBadgeHTML(req.status)}
+          </div>
+          <div class="space-y-1.5 pt-1 text-xs">
+            <div class="flex justify-between"><span class="text-slate-600">เงินสะสมจริงปัจจุบัน</span><strong class="text-bankBlue-700 tabular-nums">฿${PDC.fmt(liveSavings)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-600">หนี้ค้างชำระจริงปัจจุบัน (${liveLoans.length} สัญญา)</span><strong class="text-slate-800 tabular-nums">฿${PDC.fmt(liveDebt)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-600">วงเงินที่ขอกู้รอบนี้</span><strong class="text-bankPink-700 tabular-nums">+฿${PDC.fmt(f.loanAmount)}</strong></div>
+            <div class="flex justify-between pt-1.5 border-t border-bankBlue-200"><span class="font-semibold text-slate-700">ยอดสัญญาใหม่ (${f.installments} งวด)</span><strong class="text-slate-900 tabular-nums">฿${PDC.fmt(eff)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-600">สถานะสุทธิคาดการณ์หลังอนุมัติ</span><strong class="${projectedNet >= 0 ? 'text-emerald-700' : 'text-rose-600'} tabular-nums">${projectedNet >= 0 ? '+' : ''}฿${PDC.fmt(projectedNet)}</strong></div>
+          </div>
+        `;
+
+        const isPendingAdmin = req.status === 'pending_admin';
+        document.getElementById('rv-admin-action-panel').classList.toggle('hidden', !isPendingAdmin);
+        document.getElementById('rv-readonly-panel').classList.toggle('hidden', isPendingAdmin);
+
+        if (isPendingAdmin) {
+          document.getElementById('rv-decision').value = req.committeeDecision || 'approve';
+          document.getElementById('rv-note').value = req.adminNote || `ตรวจสอบบัญชีแล้ว เงินสะสม ${PDC.fmt(liveSavings)} บาท หนี้ค้างชำระ ${PDC.fmt(liveDebt)} บาท เห็นสมควรอนุมัติ`;
+        } else {
+          document.getElementById('rv-readonly-panel').innerHTML = `
+            <div class="font-bold text-slate-800">สถานะการพิจารณาปัจจุบัน</div>
+            <div><strong>ผู้ตรวจบัญชี:</strong> ${PDC.esc(req.adminVerifiedBy || '-')}</div>
+            <div><strong>ความเห็นกรรมการ:</strong> ${req.committeeDecision === 'approve' ? 'สมควรอนุมัติ' : (req.committeeDecision === 'reject' ? 'สมควรไม่อนุมัติ' : '-')}</div>
+            <div><strong>บันทึกแอดมิน:</strong> ${PDC.esc(req.adminNote || '-')}</div>
+            ${req.chairmanNote ? `<div class="pt-1.5 border-t border-slate-200"><strong>ผลพิจารณาประธาน (${PDC.esc(req.decidedAt || '')}):</strong> ${PDC.esc(req.chairmanNote)}</div>` : ''}
+          `;
+        }
+
+        renderReviewA4();
+        document.getElementById('review-modal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderReviewA4() {
+        const req = state.requests.find(r => r.id === state.reviewReqId);
+        if (!req) return;
+
+        document.querySelectorAll('.rv-doc-tab').forEach(btn => {
+          const active = btn.dataset.rvDoc === state.reviewDocTab;
+          btn.className = active
+            ? 'rv-doc-tab px-3 py-1 rounded-lg text-xs font-bold bg-white text-bankBlue-700 shadow-xs'
+            : 'rv-doc-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
+        });
+
+        // หากกำลังอยู่ในขั้นตอนรอแอดมินตรวจ ให้แสดงติ๊กความเห็นกรรมการแบบ Live บนแผ่นที่ 1
+        const previewMeta = { ...req };
+        if (req.status === 'pending_admin') {
+          previewMeta.committeeDecision = document.getElementById('rv-decision').value;
+          previewMeta.adminVerifiedBy = PDC.memberFullName(state.user);
+        }
+
+        let html = '';
+        if (state.reviewDocTab === '1') html = PDC_DOCS.buildDoc1HTML(req.formData, previewMeta);
+        else if (state.reviewDocTab === '2') html = PDC_DOCS.buildDoc2HTML(req.formData, previewMeta);
+        else html = PDC_DOCS.buildDoc3HTML(req.formData, previewMeta);
+
+        document.getElementById('rv-a4-viewport').innerHTML = PDC_DOCS.wrapScaledA4(html, 0.72);
+      }
+
+      async function handleAdminVerifySubmit() {
+        const reqId = state.reviewReqId;
+        if (!reqId) return;
+        const decision = document.getElementById('rv-decision').value;
+        const note = document.getElementById('rv-note').value.trim();
+
+        PDC.openConfirmDialog({
+          title: `ยืนยันส่งคำขอกู้ ${reqId} เสนอท่านประธาน?`,
+          desc: `ความเห็น: ${decision === 'approve' ? 'สมควรอนุมัติ' : 'สมควรไม่อนุมัติ'} — เมื่อยืนยันแล้วรายการจะเข้าสู่คิวอนุมัติของท่านประธานทันที`,
+          confirmText: 'ยืนยันส่งเสนอประธาน',
+          onConfirm: async () => {
+            PDC.showGlobalLoader(true, 'กำลังบันทึกผลตรวจบัญชีลง Supabase...');
+            try {
+              const res = await PDC.api.adminVerifyRequest(reqId, decision, note);
+              if (!res || !res.ok) {
+                PDC.showToast(res?.error || 'บันทึกผลตรวจบัญชีไม่สำเร็จ', 'error');
+                return;
+              }
+              document.getElementById('review-modal').classList.add('hidden');
+              PDC.showToast(`ตรวจบัญชี ${reqId} และส่งเสนอประธานเรียบร้อยแล้ว`, 'success');
+              await refreshData(false);
+            } catch (err) {
+              PDC.showToast(err.message || 'เกิดข้อผิดพลาดในการบันทึกผลตรวจบัญชี', 'error');
+            } finally {
+              PDC.showGlobalLoader(false);
+            }
+          }
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. TAB 3: 16-COLUMN WELFARE LEDGER & ROLLOVER
+      // -----------------------------------------------------------------------
+      function renderLedgerTab() {
+        const { rows, totals } = PDC.computeLedger(state.members, state.loans);
+        const p = state.period || {};
+
+        document.getElementById('ledger-period-status-badge').innerHTML = PDC.getPeriodStatusBadgeHTML(p.status);
+        document.getElementById('ledger-period-subtitle').textContent =
+          `${PDC.getPeriodLabel(p)}${p.approvedAt ? ` • ประธานรับรองเมื่อ: ${p.approvedAt}` : ''}`;
+
+        // ปรับสถานะปุ่มส่งประธาน
+        const submitBtn = document.getElementById('btn-submit-period');
+        submitBtn.disabled = p.status !== 'open';
+        submitBtn.classList.toggle('opacity-50', p.status !== 'open');
+
+        // Render tbody
+        const tbody = document.getElementById('admin-ledger-tbody');
+        tbody.innerHTML = rows.map(r => {
+          const isEmg = r.loan && r.loan.type === 'emergency';
+          const rowBg = isEmg ? 'bg-pink-50/30' : 'bg-white';
+          return `
+            <tr class="${rowBg}">
+              <td class="ledger-sticky-col-1 text-center font-semibold text-slate-600">${PDC.esc(r.no)}</td>
+              <td class="ledger-sticky-col-2 font-semibold text-slate-800">${PDC.esc(PDC.memberFullName(r.member))}</td>
+              <td class="text-center">
+                ${r.loan ? `<span class="badge-pill ${isEmg ? 'badge-pink' : 'badge-blue'} text-[10px]">${PDC.esc(r.loanType)}</span>` : '<span class="text-slate-300">—</span>'}
+              </td>
+              <td class="text-right text-slate-700">${r.pBF ? PDC.fmt(r.pBF) : '—'}</td>
+              <td class="text-center font-mono text-slate-600">${PDC.esc(r.inst)}</td>
+              <td class="text-right">
+                ${r.loan
+                  ? `<input type="number" min="0" step="100" value="${r.pPaid}" data-ledger-loan="${PDC.esc(r.loan.id)}" class="ledger-inline-input" />`
+                  : '<span class="text-slate-300">—</span>'}
+              </td>
+              <td class="text-right text-slate-700">${r.interest ? PDC.fmt(r.interest, 2) : '—'}</td>
+              <td class="text-right font-semibold text-bankBlue-700">${r.debtPay ? PDC.fmt(r.debtPay, 2) : '—'}</td>
+              <td class="text-right text-slate-800">${r.pCF ? PDC.fmt(r.pCF) : '—'}</td>
+              <td class="text-right text-slate-700">${r.isPrimary ? PDC.fmt(r.sBF) : ''}</td>
+              <td class="text-right">
+                ${r.isPrimary
+                  ? `<input type="number" min="0" step="100" value="${r.sPaid}" data-ledger-member="${PDC.esc(r.member.id)}" class="ledger-inline-input pink" />`
+                  : ''}
+              </td>
+              <td class="text-right font-semibold text-bankPink-700">${r.isPrimary ? PDC.fmt(r.sCF) : ''}</td>
+              <td class="text-right font-bold ${r.statusNet < 0 ? 'text-rose-600' : 'text-emerald-700'}">${PDC.fmt(r.statusNet)}</td>
+              <td class="text-right font-bold text-slate-900 bg-emerald-50/50">${PDC.fmt(r.netPayable, 2)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Bind inline edit events
+        tbody.querySelectorAll('[data-ledger-loan]').forEach(inp => {
+          inp.addEventListener('change', async (e) => {
+            const loanId = e.target.dataset.ledgerLoan;
+            const amount = Math.max(0, Number(e.target.value) || 0);
+            try {
+              const res = await PDC.api.adminUpdateLedger('loan', loanId, amount);
+              if (!res || !res.ok) { PDC.showToast(res?.error || 'ปรับยอดไม่สำเร็จ', 'error'); return; }
+              PDC.showToast('บันทึกยอดชำระเงินต้นประจำเดือนลง Supabase แล้ว', 'success');
+              await refreshData(false);
+            } catch (err) {
+              PDC.showToast(err.message || 'ปรับยอดไม่สำเร็จ', 'error');
+            }
+          });
+        });
+
+        tbody.querySelectorAll('[data-ledger-member]').forEach(inp => {
+          inp.addEventListener('change', async (e) => {
+            const memId = e.target.dataset.ledgerMember;
+            const amount = Math.max(0, Number(e.target.value) || 0);
+            try {
+              const res = await PDC.api.adminUpdateLedger('member', memId, amount);
+              if (!res || !res.ok) { PDC.showToast(res?.error || 'ปรับยอดไม่สำเร็จ', 'error'); return; }
+              PDC.showToast('บันทึกยอดส่งเงินสะสมประจำเดือนลง Supabase แล้ว', 'success');
+              await refreshData(false);
+            } catch (err) {
+              PDC.showToast(err.message || 'ปรับยอดไม่สำเร็จ', 'error');
+            }
+          });
+        });
+
+        // Render tfoot totals
+        document.getElementById('admin-ledger-tfoot').innerHTML = `
+          <tr>
+            <td colspan="3" class="text-center text-slate-800">รวมทั้งสิ้น (${rows.length} แถว)</td>
+            <td class="text-right">${PDC.fmt(totals.pBF)}</td>
+            <td></td>
+            <td class="text-right text-bankBlue-700">${PDC.fmt(totals.pPaid)}</td>
+            <td class="text-right text-bankPink-700">${PDC.fmt(totals.interest, 2)}</td>
+            <td class="text-right text-bankBlue-700">${PDC.fmt(totals.debtPay, 2)}</td>
+            <td class="text-right">${PDC.fmt(totals.pCF)}</td>
+            <td class="text-right">${PDC.fmt(totals.sBF)}</td>
+            <td class="text-right text-bankPink-700">${PDC.fmt(totals.sPaid)}</td>
+            <td class="text-right text-bankPink-700">${PDC.fmt(totals.sCF)}</td>
+            <td class="text-right ${totals.statusNet < 0 ? 'text-rose-600' : 'text-emerald-700'}">${PDC.fmt(totals.statusNet)}</td>
+            <td class="text-right text-emerald-800 bg-emerald-100/70">${PDC.fmt(totals.netPayable, 2)}</td>
+          </tr>
+        `;
+
+        // ตารางย่อย 1: รายชื่อผู้ประสงค์กู้ในงวดนี้
+        const openReqs = state.requests.filter(r => r.status === 'pending_admin' || r.status === 'pending_chairman' || r.status === 'approved').slice(0, 10);
+        const bqEl = document.getElementById('ledger-borrower-queue');
+        bqEl.innerHTML = openReqs.length
+          ? openReqs.map((r, i) => {
+              const f = r.formData || {};
+              const m = state.members.find(x => x.id === r.memberId);
+              return `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                  <div>
+                    <span class="font-bold text-slate-700">${i + 1}. ${PDC.esc(m ? PDC.memberFullName(m) : f.fullNameOnly)}</span>
+                    <span class="text-slate-500 ml-1">(${PDC.esc(PDC.getLoanTypeLabel(f.loanType))} • ผู้ค้ำ: ${PDC.esc(f.includeGuarantor ? (f.guarantorName || '-') : '—')})</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <strong class="tabular-nums text-bankBlue-700">฿${PDC.fmt(f.loanAmount)}</strong>
+                    ${PDC.getStatusBadgeHTML(r.status)}
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div class="p-4 text-center text-slate-400">ยังไม่มีผู้ประสงค์กู้ในงวดนี้</div>`;
+
+        // ตารางย่อย 2: รายการค้ำประกันที่ยังมีผลอยู่
+        const gLoans = state.loans.filter(l => l.status === 'active' && Number(l.remaining) > 0 && l.guarantorName);
+        const glEl = document.getElementById('ledger-guarantors-list');
+        glEl.innerHTML = gLoans.length
+          ? gLoans.map((l, i) => {
+              const borrower = state.members.find(x => x.id === l.memberId);
+              return `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                  <div>
+                    <strong class="text-slate-800">${i + 1}. ${PDC.esc(l.guarantorName)}</strong>
+                    <div class="text-[11px] text-slate-500">ค้ำประกัน ${PDC.esc(borrower ? PDC.memberFullName(borrower) : '-')} (${l.type === 'emergency' ? 'ฉุกเฉิน' : 'ปกติ'} • งวด ${l.paidInstallments}/${l.totalInstallments})</div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="font-bold text-bankPink-700 tabular-nums">฿${PDC.fmt(l.guaranteedAmount || l.remaining)}</div>
+                    <div class="text-[10px] text-slate-400">คงเหลือ ฿${PDC.fmt(l.remaining)}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div class="p-4 text-center text-slate-400">ไม่มีรายการค้ำประกันคงค้าง</div>`;
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. TAB 4: MEMBERS MANAGEMENT & SAVINGS TRANSACTIONS
+      // -----------------------------------------------------------------------
+      function renderMembersTab() {
+        const q = state.memSearch.trim().toLowerCase();
+        const filtered = state.members.filter(m => {
+          if (state.memStatus !== 'all' && m.status !== state.memStatus) return false;
+          if (q) {
+            const hay = `${m.memberCode || ''} ${PDC.memberFullName(m)} ${m.username} ${m.position || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const roleMap = {
+          member: ['สมาชิก', 'badge-blue'],
+          admin: ['แอดมิน', 'badge-pink'],
+          chairman: ['ประธาน', 'badge-indigo']
+        };
+
+        const tbody = document.getElementById('admin-members-tbody');
+        tbody.innerHTML = filtered.length
+          ? filtered.map(m => {
+              const [rLbl, rCls] = roleMap[m.role] || ['สมาชิก', 'badge-slate'];
+              const mDebt = state.loans
+                .filter(l => l.memberId === m.id && l.status === 'active')
+                .reduce((s, l) => s + Number(l.remaining || 0), 0);
+
+              return `
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-mono font-semibold text-bankBlue-700">${PDC.esc(m.memberCode || m.id)}</td>
+                  <td class="p-3">
+                    <div class="font-bold text-slate-800">${PDC.esc(PDC.memberFullName(m))}</div>
+                    <div class="text-[11px] text-slate-500 font-mono">@${PDC.esc(m.username)} • ${PDC.esc(m.position || '-')}</div>
+                  </td>
+                  <td class="p-3">
+                    <div class="flex flex-wrap items-center gap-1">
+                      <span class="badge-pill ${rCls}">${rLbl}</span>
+                      ${m.status === 'resigned' ? '<span class="badge-pill badge-slate">ลาออก</span>' : ''}
+                      ${m.isLocked ? '<span class="badge-pill badge-rose">ถูกล็อก</span>' : ''}
+                    </div>
+                  </td>
+                  <td class="p-3 text-right text-slate-600">฿${PDC.fmt(m.salary)}</td>
+                  <td class="p-3 text-right font-bold text-bankBlue-700">฿${PDC.fmt(m.savings)}</td>
+                  <td class="p-3 text-right font-semibold text-bankPink-700">฿${PDC.fmt(m.monthlySaving)}</td>
+                  <td class="p-3 text-right font-semibold ${mDebt > 0 ? 'text-rose-600' : 'text-slate-400'}">฿${PDC.fmt(mDebt)}</td>
+                  <td class="p-3">
+                    <div class="flex items-center justify-center gap-1">
+                      <button type="button" data-edit-member="${PDC.esc(m.id)}" class="p-1.5 rounded-lg border border-slate-200 hover:bg-bankBlue-50 hover:text-bankBlue-700" title="แก้ไขข้อมูลสมาชิก"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button type="button" data-savings-member="${PDC.esc(m.id)}" class="p-1.5 rounded-lg border border-pink-200 bg-pink-50 text-pink-700 hover:bg-pink-100" title="ฝาก/ถอนเงินสะสม"><i data-lucide="piggy-bank" class="w-3.5 h-3.5"></i></button>
+                      <button type="button" data-reset-pwd="${PDC.esc(m.id)}" class="p-1.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100" title="รีเซ็ตรหัสผ่าน / ปลดล็อกบัญชี"><i data-lucide="key-round" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="8" class="p-8 text-center text-slate-400">ไม่พบข้อมูลสมาชิก</td></tr>`;
+
+        tbody.querySelectorAll('[data-edit-member]').forEach(btn => {
+          btn.addEventListener('click', () => openMemberModal(btn.dataset.editMember));
+        });
+        tbody.querySelectorAll('[data-savings-member]').forEach(btn => {
+          btn.addEventListener('click', () => openSavingsAdjustModal(btn.dataset.savingsMember));
+        });
+        tbody.querySelectorAll('[data-reset-pwd]').forEach(btn => {
+          btn.addEventListener('click', () => openResetPwdModal(btn.dataset.resetPwd));
+        });
+
+        // ประวัติการเคลื่อนไหวเงินสะสมทั้งกองทุน
+        const txTbody = document.getElementById('admin-savings-tx-tbody');
+        txTbody.innerHTML = state.savingsTransactions.length
+          ? state.savingsTransactions.map(tx => {
+              const m = state.members.find(x => x.id === tx.memberId);
+              const meta = PDC.getTxTypeMeta(tx.txType);
+              const amt = Number(tx.amount || 0);
+              return `
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${PDC.esc(tx.createdAt)}</td>
+                  <td class="p-3 font-semibold text-slate-800">${PDC.esc(m ? PDC.memberFullName(m) : tx.memberId)}</td>
+                  <td class="p-3"><span class="badge-pill ${meta.cls}">${PDC.esc(meta.label)}</span></td>
+                  <td class="p-3 text-right font-bold ${amt >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${amt >= 0 ? '+' : ''}฿${PDC.fmt(amt, 2)}</td>
+                  <td class="p-3 text-right font-bold text-slate-800">฿${PDC.fmt(tx.balanceAfter, 2)}</td>
+                  <td class="p-3 text-slate-600">${PDC.esc(tx.note || '-')} <span class="text-[10px] text-slate-400">(${PDC.esc(tx.actorName || '-')})</span></td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="6" class="p-6 text-center text-slate-400">ยังไม่มีรายการเคลื่อนไหวเงินสะสม</td></tr>`;
+      }
+
+      function openMemberModal(memberId = '') {
+        const m = memberId ? state.members.find(x => x.id === memberId) : null;
+        document.getElementById('mm-title').innerHTML = m
+          ? '<i data-lucide="user-cog" class="w-5 h-5"></i><span>แก้ไขข้อมูลสมาชิก</span>'
+          : '<i data-lucide="user-plus" class="w-5 h-5"></i><span>เพิ่มสมาชิกใหม่</span>';
+
+        document.getElementById('mm-id').value = m ? m.id : '';
+        document.getElementById('mm-code').value = m ? (m.memberCode || '') : '';
+        document.getElementById('mm-prefix').value = m ? (m.prefix || 'นาย') : 'นาย';
+        document.getElementById('mm-name').value = m ? (m.fullNameOnly || '') : '';
+        document.getElementById('mm-username').value = m ? (m.username || '') : '';
+        document.getElementById('mm-password').value = '';
+        document.getElementById('mm-password').required = !m;
+        document.getElementById('mm-pwd-label').textContent = m ? 'รหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)' : 'รหัสผ่านเริ่มต้น *';
+        document.getElementById('mm-role').value = m ? (m.role || 'member') : 'member';
+        document.getElementById('mm-status').value = m ? (m.status || 'active') : 'active';
+        document.getElementById('mm-position').value = m ? (m.position || 'ครูผู้สอน') : 'ครูผู้สอน';
+        document.getElementById('mm-age').value = m ? (m.age || '35') : '35';
+        document.getElementById('mm-phone').value = m ? (m.phone || '') : '';
+        document.getElementById('mm-salary').value = m ? Number(m.salary || 0) : 18000;
+        document.getElementById('mm-savings').value = m ? Number(m.savings || 0) : 0;
+        document.getElementById('mm-monthly').value = m ? Number(m.monthlySaving || 0) : 500;
+        document.getElementById('mm-house').value = m ? (m.houseNo || '-') : '-';
+        document.getElementById('mm-moo').value = m ? (m.moo || '-') : '-';
+        document.getElementById('mm-road').value = m ? (m.road || '-') : '-';
+        document.getElementById('mm-subdistrict').value = m ? (m.subdistrict || 'เสนา') : 'เสนา';
+        document.getElementById('mm-district').value = m ? (m.district || 'เสนา') : 'เสนา';
+        document.getElementById('mm-province').value = m ? (m.province || 'พระนครศรีอยุธยา') : 'พระนครศรีอยุธยา';
+
+        document.getElementById('member-modal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function openSavingsAdjustModal(memberId) {
+        const m = state.members.find(x => x.id === memberId);
+        if (!m) return;
+        document.getElementById('sa-member-id').value = m.id;
+        document.getElementById('sa-member-name').textContent = `${PDC.memberFullName(m)} (${m.memberCode || m.username})`;
+        document.getElementById('sa-current-bal').textContent = `฿${PDC.fmt(m.savings)}`;
+        document.getElementById('sa-tx-type').value = 'withdrawal';
+        document.getElementById('sa-amount').value = '';
+        document.getElementById('sa-note').value = '';
+        updateSavingsAdjustPreview();
+        document.getElementById('savings-adjust-modal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function updateSavingsAdjustPreview() {
+        const mId = document.getElementById('sa-member-id').value;
+        const m = state.members.find(x => x.id === mId);
+        if (!m) return;
+        const cur = Number(m.savings || 0);
+        const type = document.getElementById('sa-tx-type').value;
+        const amt = Math.max(0, Number(document.getElementById('sa-amount').value) || 0);
+        const nextBal = (type === 'withdrawal' || type === 'resign_refund') ? (cur - amt) : (cur + amt);
+        const el = document.getElementById('sa-preview-bal');
+        el.textContent = `฿${PDC.fmt(nextBal, 2)}`;
+        el.className = nextBal < 0 ? 'text-sm font-bold text-rose-600 tabular-nums' : 'text-sm font-bold text-bankBlue-700 tabular-nums';
+      }
+
+      function openResetPwdModal(memberId) {
+        const m = state.members.find(x => x.id === memberId);
+        if (!m) return;
+        document.getElementById('rp-member-id').value = m.id;
+        document.getElementById('rp-member-name').textContent = `${PDC.memberFullName(m)} (@${m.username})`;
+        document.getElementById('rp-new-pwd').value = '1234';
+        document.getElementById('reset-pwd-modal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. TAB 5: CLOSED PERIOD HISTORY
+      // -----------------------------------------------------------------------
+      function renderHistoryTab() {
+        const tbody = document.getElementById('admin-history-tbody');
+        tbody.innerHTML = state.ledgerHistory.length
+          ? state.ledgerHistory.map(h => `
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-bold text-bankBlue-700">${PDC.esc(h.periodLabel)}</td>
+                <td class="p-3 text-slate-600">ลูกหนี้: ${PDC.esc(h.debtorMonth)} / เจ้าหนี้: ${PDC.esc(h.creditorMonth)} ${PDC.esc(h.year)}</td>
+                <td class="p-3 text-right font-semibold text-slate-800">฿${PDC.fmt(h.totalPrincipalPaid, 2)}</td>
+                <td class="p-3 text-right font-semibold text-bankPink-700">฿${PDC.fmt(h.totalInterestPaid, 2)}</td>
+                <td class="p-3 text-right font-semibold text-bankBlue-700">฿${PDC.fmt(h.totalSavingsPaid, 2)}</td>
+                <td class="p-3 text-right font-bold text-emerald-700">฿${PDC.fmt(h.totalNetPayable, 2)}</td>
+                <td class="p-3 text-slate-500 text-[11px]">${PDC.esc(h.closedBy || '-')} • ${PDC.esc(h.closedAt)}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="7" class="p-8 text-center text-slate-400">ยังไม่มีประวัตรงวดบัญชีที่ปิดแล้ว (ระบบจะบันทึกอัตโนมัติเมื่อกดปิดงวดยกยอดเดือนถัดไป)</td></tr>`;
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. TAB 6: AUDIT LOGS
+      // -----------------------------------------------------------------------
+      function renderAuditTab() {
+        const q = state.auditSearch.trim().toLowerCase();
+        const filtered = state.auditLogs.filter(a => {
+          if (!q) return true;
+          return `${a.actorName} ${a.actorRole} ${a.action} ${a.targetId} ${a.detail}`.toLowerCase().includes(q);
+        });
+
+        const tbody = document.getElementById('admin-audit-tbody');
+        tbody.innerHTML = filtered.length
+          ? filtered.map(a => `
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${PDC.esc(a.createdAt)}</td>
+                <td class="p-3 font-semibold text-slate-800">${PDC.esc(a.actorName)}</td>
+                <td class="p-3"><span class="badge-pill badge-slate text-[10px]">${PDC.esc(a.actorRole)}</span></td>
+                <td class="p-3 font-mono text-[11px] font-bold text-bankBlue-700">${PDC.esc(a.action)}</td>
+                <td class="p-3 font-mono text-[11px] text-slate-600">${PDC.esc(a.targetId || '-')}</td>
+                <td class="p-3 text-slate-600">${PDC.esc(a.detail || '-')}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="6" class="p-8 text-center text-slate-400">ไม่พบประวัติการใช้งานตามคำค้นหา</td></tr>`;
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. STATIC EVENT BINDINGS
+      // -----------------------------------------------------------------------
+      function bindStaticEvents() {
+        // Header actions
+        document.getElementById('btn-refresh-data').addEventListener('click', () => refreshData(true));
+        document.getElementById('btn-open-change-pwd').addEventListener('click', () => PDC.openChangePasswordModal());
+        document.getElementById('btn-logout').addEventListener('click', () => PDC.api.logout(true));
+
+        // Navigation tabs
+        document.querySelectorAll('.admin-nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+        document.querySelectorAll('[data-goto-tab]').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
+        });
+
+        // Quick Add Member buttons
+        document.getElementById('btn-ov-add-member').addEventListener('click', () => openMemberModal(''));
+        document.getElementById('btn-open-add-member').addEventListener('click', () => openMemberModal(''));
+
+        // Requests filters & search
+        document.querySelectorAll('.req-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.reqFilter = btn.dataset.reqFilter;
+            document.querySelectorAll('.req-filter-btn').forEach(b => {
+              const active = b.dataset.reqFilter === state.reqFilter;
+              b.className = active
+                ? 'req-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-bankBlue-600 text-white'
+                : 'req-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+            renderRequestsList();
+          });
+        });
+        document.getElementById('req-search-input').addEventListener('input', (e) => {
+          state.reqSearch = e.target.value;
+          renderRequestsList();
+        });
+
+        // Review modal controls
+        document.getElementById('btn-close-review').addEventListener('click', () => {
+          document.getElementById('review-modal').classList.add('hidden');
+        });
+        document.querySelectorAll('.rv-doc-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.reviewDocTab = btn.dataset.rvDoc;
+            renderReviewA4();
+          });
+        });
+        document.getElementById('rv-decision').addEventListener('change', renderReviewA4);
+        document.getElementById('btn-submit-verify').addEventListener('click', handleAdminVerifySubmit);
+        document.getElementById('btn-rv-print-all').addEventListener('click', () => {
+          const req = state.requests.find(r => r.id === state.reviewReqId);
+          if (!req) return;
+          const meta = { ...req };
+          if (req.status === 'pending_admin') {
+            meta.committeeDecision = document.getElementById('rv-decision').value;
+            meta.adminVerifiedBy = PDC.memberFullName(state.user);
+          }
+          PDC_DOCS.printDocumentSet(req.formData, meta);
+        });
+
+        // Ledger actions: Print, Export CSV, Submit to Chairman, Rollover
+        document.getElementById('btn-print-ledger').addEventListener('click', () => {
+          const { rows, totals } = PDC.computeLedger(state.members, state.loans);
+          PDC_DOCS.printMonthlyLedgerReport(rows, totals, state.period, state.loans, state.members);
+        });
+        document.getElementById('btn-export-csv').addEventListener('click', () => {
+          const { rows, totals } = PDC.computeLedger(state.members, state.loans);
+          PDC.exportLedgerCSV(rows, totals, state.period);
+        });
+        document.getElementById('btn-submit-period').addEventListener('click', () => {
+          PDC.openConfirmDialog({
+            title: 'ส่งงวดบัญชีประจำเดือนให้ท่านประธานตรวจสอบ?',
+            desc: `${PDC.getPeriodLabel(state.period)} — ท่านประธานจะเห็นตารางสรุปและสามารถกดลงนามรับรองงวดบัญชีได้`,
+            confirmText: 'ยืนยันส่งเสนอประธาน',
+            onConfirm: async () => {
+              PDC.showGlobalLoader(true, 'กำลังส่งงวดบัญชีให้ท่านประธาน...');
+              try {
+                const res = await PDC.api.adminSubmitPeriod();
+                if (!res || !res.ok) { PDC.showToast(res?.error || 'ส่งงวดไม่สำเร็จ', 'error'); return; }
+                PDC.showToast('ส่งงวดบัญชีให้ท่านประธานรับรองเรียบร้อยแล้ว', 'success');
+                await refreshData(false);
+              } catch (err) {
+                PDC.showToast(err.message || 'ส่งงวดไม่สำเร็จ', 'error');
+              } finally {
+                PDC.showGlobalLoader(false);
+              }
+            }
+          });
+        });
+        document.getElementById('btn-rollover-period').addEventListener('click', () => {
+          const nextIdx = ((state.period?.creditorMonthIndex ?? 11) + 1) % 12;
+          const nextMonth = PDC.THAI_MONTHS[nextIdx];
+          PDC.openConfirmDialog({
+            title: `ยืนยันปิดงวดและยกยอดไปเดือน ${nextMonth}?`,
+            desc: 'ระบบจะบันทึกประวัติงวดนี้ บวกเงินสะสมให้สมาชิกทุกคน ตัดชำระเงินต้น รันงวดถัดไป และปิดสัญญาที่ชำระครบพร้อมปลดภาระผู้ค้ำประกันอัตโนมัติ',
+            confirmText: `ยืนยันปิดงวด -> ${nextMonth}`,
+            danger: true,
+            onConfirm: async () => {
+              PDC.showGlobalLoader(true, 'กำลังประมวลผลปิดงวดและยกยอดข้ามเดือน...');
+              try {
+                const { rows } = PDC.computeLedger(state.members, state.loans);
+                const snap = rows.map(r => ({
+                  no: r.no, name: PDC.memberFullName(r.member), type: r.loanType,
+                  pBF: r.pBF, inst: r.inst, pPaid: r.pPaid, interest: r.interest,
+                  pCF: r.pCF, sBF: r.sBF, sPaid: r.sPaid, sCF: r.sCF, netPayable: r.netPayable
+                }));
+                const res = await PDC.api.adminRolloverPeriod(snap);
+                if (!res || !res.ok) { PDC.showToast(res?.error || 'ปิดงวดไม่สำเร็จ', 'error'); return; }
+                PDC.showToast(`ปิดงวดและยกยอดไปเดือน ${res.nextMonth} ${res.nextYear} เรียบร้อยแล้ว!`, 'success');
+                await refreshData(false);
+              } catch (err) {
+                PDC.showToast(err.message || 'เกิดข้อผิดพลาดในการปิดงวด', 'error');
+              } finally {
+                PDC.showGlobalLoader(false);
+              }
+            }
+          });
+        });
+
+        // Members search & filter
+        document.getElementById('mem-search-input').addEventListener('input', (e) => {
+          state.memSearch = e.target.value;
+          renderMembersTab();
+          if (window.lucide) window.lucide.createIcons();
+        });
+        document.getElementById('mem-status-filter').addEventListener('change', (e) => {
+          state.memStatus = e.target.value;
+          renderMembersTab();
+          if (window.lucide) window.lucide.createIcons();
+        });
+
+        // Member Upsert Modal
+        document.getElementById('btn-close-member-modal').addEventListener('click', () => document.getElementById('member-modal').classList.add('hidden'));
+        document.getElementById('btn-cancel-member-modal').addEventListener('click', () => document.getElementById('member-modal').classList.add('hidden'));
+        document.getElementById('member-upsert-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const payload = {
+            id: document.getElementById('mm-id').value.trim(),
+            memberCode: document.getElementById('mm-code').value.trim(),
+            prefix: document.getElementById('mm-prefix').value,
+            fullNameOnly: document.getElementById('mm-name').value.trim(),
+            username: document.getElementById('mm-username').value.trim().toLowerCase(),
+            password: document.getElementById('mm-password').value.trim(),
+            role: document.getElementById('mm-role').value,
+            status: document.getElementById('mm-status').value,
+            position: document.getElementById('mm-position').value.trim(),
+            age: document.getElementById('mm-age').value.trim(),
+            phone: document.getElementById('mm-phone').value.trim(),
+            salary: Number(document.getElementById('mm-salary').value) || 0,
+            savings: Number(document.getElementById('mm-savings').value) || 0,
+            monthlySaving: Number(document.getElementById('mm-monthly').value) || 0,
+            houseNo: document.getElementById('mm-house').value.trim(),
+            moo: document.getElementById('mm-moo').value.trim(),
+            road: document.getElementById('mm-road').value.trim(),
+            subdistrict: document.getElementById('mm-subdistrict').value.trim(),
+            district: document.getElementById('mm-district').value.trim(),
+            province: document.getElementById('mm-province').value.trim()
+          };
+          const btn = document.getElementById('btn-save-member');
+          btn.disabled = true;
+          try {
+            const res = await PDC.api.adminUpsertMember(payload);
+            if (!res || !res.ok) { PDC.showToast(res?.error || 'บันทึกข้อมูลสมาชิกไม่สำเร็จ', 'error'); return; }
+            document.getElementById('member-modal').classList.add('hidden');
+            PDC.showToast(payload.id ? 'บันทึกการแก้ไขข้อมูลสมาชิกแล้ว' : 'เพิ่มสมาชิกใหม่และเข้ารหัสรหัสผ่าน Bcrypt แล้ว', 'success');
+            await refreshData(false);
+          } catch (err) {
+            PDC.showToast(err.message || 'บันทึกข้อมูลไม่สำเร็จ', 'error');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+
+        // Savings Adjust Modal
+        document.getElementById('btn-close-sav-modal').addEventListener('click', () => document.getElementById('savings-adjust-modal').classList.add('hidden'));
+        document.getElementById('btn-cancel-sav-modal').addEventListener('click', () => document.getElementById('savings-adjust-modal').classList.add('hidden'));
+        document.getElementById('sa-tx-type').addEventListener('change', (e) => {
+          if (e.target.value === 'resign_refund') {
+            const m = state.members.find(x => x.id === document.getElementById('sa-member-id').value);
+            if (m) document.getElementById('sa-amount').value = Number(m.savings || 0);
+          }
+          updateSavingsAdjustPreview();
+        });
+        document.getElementById('sa-amount').addEventListener('input', updateSavingsAdjustPreview);
+        document.getElementById('savings-adjust-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const mId = document.getElementById('sa-member-id').value;
+          const txType = document.getElementById('sa-tx-type').value;
+          const amount = Number(document.getElementById('sa-amount').value) || 0;
+          const note = document.getElementById('sa-note').value.trim();
+
+          const btn = document.getElementById('btn-save-sav-adjust');
+          btn.disabled = true;
+          try {
+            const res = await PDC.api.adminAdjustSavings(mId, txType, amount, note);
+            if (!res || !res.ok) { PDC.showToast(res?.error || 'ทำรายการเงินสะสมไม่สำเร็จ', 'error'); return; }
+            document.getElementById('savings-adjust-modal').classList.add('hidden');
+            PDC.showToast(`บันทึกการทำรายการเงินสะสมเรียบร้อย (คงเหลือ ฿${PDC.fmt(res.balanceAfter, 2)})`, 'success');
+            await refreshData(false);
+          } catch (err) {
+            PDC.showToast(err.message || 'เกิดข้อผิดพลาดในการทำรายการ', 'error');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+
+        // Reset Password Modal
+        document.getElementById('btn-close-rst-modal').addEventListener('click', () => document.getElementById('reset-pwd-modal').classList.add('hidden'));
+        document.getElementById('btn-cancel-rst-modal').addEventListener('click', () => document.getElementById('reset-pwd-modal').classList.add('hidden'));
+        document.getElementById('reset-pwd-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const mId = document.getElementById('rp-member-id').value;
+          const newPwd = document.getElementById('rp-new-pwd').value.trim();
+          const btn = document.getElementById('btn-submit-rst-pwd');
+          btn.disabled = true;
+          try {
+            const res = await PDC.api.adminResetMemberPassword(mId, newPwd);
+            if (!res || !res.ok) { PDC.showToast(res?.error || 'รีเซ็ตรหัสผ่านไม่สำเร็จ', 'error'); return; }
+            document.getElementById('reset-pwd-modal').classList.add('hidden');
+            PDC.showToast('รีเซ็ตรหัสผ่านและปลดล็อกบัญชีเรียบร้อยแล้ว', 'success');
+            await refreshData(false);
+          } catch (err) {
+            PDC.showToast(err.message || 'รีเซ็ตรหัสผ่านไม่สำเร็จ', 'error');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+
+        // Audit Search
+        document.getElementById('audit-search-input').addEventListener('input', (e) => {
+          state.auditSearch = e.target.value;
+          renderAuditTab();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
