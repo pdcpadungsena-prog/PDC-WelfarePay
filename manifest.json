@@ -1,0 +1,29 @@
+{
+"id": "./index.html",
+"name": "PDC WelfarePay — สวัสดิการออมทรัพย์และสินเชื่อครู",
+"short_name": "PDC Welfare",
+"description": "ระบบสวัสดิการออมทรัพย์และสินเชื่อครู วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ",
+"lang": "th",
+"dir": "ltr",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait-primary",
+"theme_color": "#0369a1",
+"background_color": "#f1f5f9",
+"categories": ["finance", "business", "productivity"],
+"icons": [
+{
+"src": "icon.svg",
+"sizes": "any",
+"type": "image/svg+xml",
+"purpose": "any"
+},
+{
+"src": "icon.svg",
+"sizes": "512x512",
+"type": "image/svg+xml",
+"purpose": "maskable"
+}
+]
+}
