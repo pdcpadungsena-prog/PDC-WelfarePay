@@ -1337,7 +1337,9 @@
     setToken,
     clearSession,
     getRolePage,
-    // RPC API Methods (ครบทั้ง 26 ฟังก์ชัน)
+    requireAuth,
+
+    // RPC API Methods (ครบทั้ง 28 ฟังก์ชัน)
     api: {
       healthCheck,
       getPublicConfig,
