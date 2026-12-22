@@ -3,7 +3,7 @@
    ตำแหน่งไฟล์: วางไว้ในโฟลเดอร์หลักชั้นเดียวกับ index.html และ manifest.json
    ============================================================================ */
 
-const CACHE_NAME = 'pdc-welfarepay-v1';
+const CACHE_NAME = 'pdc-welfarepay-v2';
 const APP_SHELL_FILES = [
   './',
   './index.html',
