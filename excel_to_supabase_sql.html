@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แปลงไฟล์ Excel สวัสดิการครู เป็น SQL สำหรับ Supabase — PDC WelfarePay</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Prompt', 'sans-serif'] },
+          colors: {
+            bankBlue: { 50: '#F0F9FF', 100: '#E0F2FE', 200: '#BAE6FD', 500: '#0EA5E9', 600: '#0284C7', 700: '#1D4ED8' },
+            bankPink: { 50: '#FDF2F8', 100: '#FCE7F3', 200: '#FBCFE8', 500: '#EC4899', 600: '#DB2777', 700: '#BE185D' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons & SheetJS (อ่านไฟล์ .xlsx ฝั่งเบราว์เซอร์ 100% ข้อมูลไม่ถูกส่งออกภายนอก) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <style>
+    body { font-family: 'Prompt', sans-serif; }
+    .hero-gradient { background: linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #db2777 100%); }
+    .drop-active { border-color: #0284c7 !important; background-color: #f0f9ff !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+  <!-- Toast Container -->
+  <div id="toast-box" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl hero-gradient text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">
+            PDC <span class="text-bankBlue-600">Excel</span> &rarr; <span class="text-bankPink-600">Supabase SQL</span>
+          </h1>
+          <p class="text-[11px] text-slate-500">เครื่องมือดึงข้อมูลสมาชิกจริงจากชีต ธ.ค.69 เพื่อนำเข้าฐานข้อมูล Supabase (ประมวลผลในเครื่อง 100%)</p>
+        </div>
+      </div>
+
+      <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        <span>Offline Private Parser</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- STEP 1: Upload Excel File -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full hero-gradient text-white text-xs font-bold flex items-center justify-center">1</span>
+            <span>เลือกไฟล์ Excel สวัสดิการของคุณ (<code>สวัสดิการ ปี66-67-68-69.xlsx</code>)</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">ระบบจะอ่านชีตล่าสุดให้อัตโนมัติ แยกบัญชีเงินสะสม สัญญาปกติ สัญญาฉุกเฉิน และตรวจสอบจุดที่เลขงวดคลาดเคลื่อน</p>
+        </div>
+        <button type="button" id="btn-load-sample" class="px-3.5 py-2 rounded-xl border border-bankBlue-200 bg-bankBlue-50 hover:bg-bankBlue-100 text-bankBlue-700 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>ลองโหลดตัวอย่างทดสอบ</span>
+        </button>
+      </div>
+
+      <div id="drop-zone" class="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-bankBlue-400 hover:bg-slate-50/70 transition cursor-pointer">
+        <input id="file-input" type="file" accept=".xlsx,.xls" class="hidden" />
+        <div class="w-12 h-12 rounded-2xl bg-bankBlue-50 text-bankBlue-600 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+        </div>
+        <div class="text-sm font-bold text-slate-800">คลิกเพื่อเลือกไฟล์ หรือ ลากไฟล์ <code>.xlsx</code> มาวางตรงนี้</div>
+        <div id="file-name-label" class="text-xs text-slate-500 mt-1">รองรับไฟล์สวัสดิการทุกชีต • ประมวลผลบนเบราว์เซอร์ของคุณโดยตรง ไม่มีการส่งไฟล์ขึ้นเซิร์ฟเวอร์</div>
+      </div>
+
+      <!-- Sheet & Opening Period Selector -->
+      <div id="sheet-controls" class="hidden grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t border-slate-100 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">เลือกชีตยอดยกมาตั้งต้น</label>
+          <select id="sheet-select" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold"></select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">งวดตั้งต้นใหม่ (รอบลูกหนี้)</label>
+          <select id="next-debtor-month" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"></select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">งวดตั้งต้นใหม่ (รอบเจ้าหนี้)</label>
+          <select id="next-creditor-month" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"></select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">ปี พ.ศ. ตั้งต้น</label>
+          <input id="next-year" type="number" value="2570" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold" />
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: Review & Cleanse Parsed Data -->
+    <section id="review-section" class="hidden space-y-5">
+      <!-- KPI Summary -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-[11px] text-slate-500">สมาชิกที่พบทั้งหมด</div>
+          <div id="stat-members" class="text-2xl font-bold text-bankBlue-700 tabular-nums mt-0.5">0 คน</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-[11px] text-slate-500">สัญญาเงินกู้คงค้าง</div>
+          <div id="stat-loans" class="text-2xl font-bold text-bankPink-600 tabular-nums mt-0.5">0 สัญญา</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-[11px] text-slate-500">รวมเงินสะสมยกไป (ช่อง 8)</div>
+          <div id="stat-savings" class="text-2xl font-bold text-emerald-700 tabular-nums mt-0.5">฿0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-[11px] text-slate-500">รวมเงินต้นคงเหลือยกไป (ช่อง 5)</div>
+          <div id="stat-debt" class="text-2xl font-bold text-slate-900 tabular-nums mt-0.5">฿0</div>
+        </div>
+      </div>
+
+      <!-- Warning Box for detected typos (like 31/42) -->
+      <div id="anomaly-box" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1.5">
+        <div class="font-bold flex items-center gap-1.5">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+          <span>ตรวจพบจุดที่ควรตรวจสอบก่อนนำเข้า (แก้ไขตัวเลขในตารางด้านล่างได้ทันที)</span>
+        </div>
+        <ul id="anomaly-list" class="list-disc pl-5 space-y-0.5 text-[11px]"></ul>
+      </div>
+
+      <!-- Editable Members Table -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full hero-gradient text-white text-xs font-bold flex items-center justify-center">2</span>
+            <span>ตรวจสอบและแก้ไขข้อมูลสมาชิก (กำหนดบทบาท <code>admin</code> / <code>chairman</code> และ Username ได้ที่นี่)</span>
+          </h2>
+          <span class="text-[11px] text-slate-500">รหัสผ่านเริ่มต้นทุกคนจะถูกเข้ารหัส Bcrypt เป็น <strong>1234</strong></span>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs text-left min-w-[860px]">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="p-2.5 text-center w-12">ที่</th>
+                <th class="p-2.5 w-24">คำนำหน้า</th>
+                <th class="p-2.5">ชื่อ - นามสกุล</th>
+                <th class="p-2.5 w-32">Username</th>
+                <th class="p-2.5 w-32">บทบาท (Role)</th>
+                <th class="p-2.5 text-right w-32">สะสมยกไป (ช่อง 8)</th>
+                <th class="p-2.5 text-right w-28">ส่งสะสม/ด. (ช่อง 7)</th>
+                <th class="p-2.5 text-center w-14">ลบ</th>
+              </tr>
+            </thead>
+            <tbody id="members-preview-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Editable Loans Table -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full hero-gradient text-white text-xs font-bold flex items-center justify-center">3</span>
+          <span>ตรวจสอบสัญญาเงินกู้คงเหลือ (ระบบปรับงวดถัดไปให้อัตโนมัติสำหรับเริ่มงวดใหม่)</span>
+        </h2>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs text-left min-w-[920px]">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="p-2.5">ผู้กู้</th>
+                <th class="p-2.5 w-28">ประเภท</th>
+                <th class="p-2.5 text-right w-32">ต้นคงเหลือยกไป (ช่อง 5)</th>
+                <th class="p-2.5 text-center w-24">งวดถัดไป</th>
+                <th class="p-2.5 text-center w-24">งวดทั้งหมด</th>
+                <th class="p-2.5 text-right w-28">ส่งต้น/ด. (ช่อง 2)</th>
+                <th class="p-2.5">ผู้ค้ำประกัน (ถ้ามี)</th>
+                <th class="p-2.5 text-center w-14">ลบ</th>
+              </tr>
+            </thead>
+            <tbody id="loans-preview-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STEP 4: Generate SQL Output -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full hero-gradient text-white text-xs font-bold flex items-center justify-center">4</span>
+              <span>คำสั่ง SQL สำหรับนำเข้า Supabase (นำไปวางรันใน SQL Editor ได้ทันที)</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">ใช้ร่วมกับโครงสร้าง <code>supabase_schema.sql</code> ที่ติดตั้งไว้แล้ว</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+              <input id="opt-clear-demo" type="checkbox" checked class="w-4 h-4 accent-pink-600" />
+              <span>ล้างข้อมูลตัวอย่างเก่าออกก่อนนำเข้า</span>
+            </label>
+            <button type="button" id="btn-copy-sql" class="px-4 py-2 rounded-xl bg-bankBlue-600 hover:bg-bankBlue-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>คัดลอก SQL ทั้งหมด</span>
+            </button>
+            <button type="button" id="btn-download-sql" class="px-4 py-2 rounded-xl hero-gradient text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>ดาวน์โหลดไฟล์ .sql</span>
+            </button>
+          </div>
+        </div>
+
+        <textarea id="sql-output" readonly rows="16" class="w-full p-4 rounded-2xl bg-slate-900 text-emerald-300 font-mono text-xs leading-relaxed border border-slate-700 outline-none"></textarea>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const THAI_MONTHS = [
+        'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+      ];
+
+      let workbook = null;
+      let parsedMembers = [];
+      let parsedLoans = [];
+      let anomalies = [];
+
+      function esc(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function sqlStr(s) {
+        return "'" + String(s ?? '').replace(/'/g, "''") + "'";
+      }
+
+      function fmt(n) {
+        return (Number(n) || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 });
+      }
+
+      function showToast(msg, type = 'info') {
+        const box = document.getElementById('toast-box');
+        const colors = {
+          success: 'bg-emerald-50 border-emerald-300 text-emerald-800',
+          error: 'bg-rose-50 border-rose-300 text-rose-800',
+          info: 'bg-sky-50 border-sky-300 text-sky-800'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs font-semibold ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+
+      function numVal(v) {
+        if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+        const cleaned = String(v ?? '').replace(/,/g, '').trim();
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function splitPrefixAndName(rawPrefix, rawName) {
+        let p = String(rawPrefix ?? '').trim();
+        let n = String(rawName ?? '').trim().replace(/\s+/g, ' ');
+        if (!n && p) { n = p; p = ''; }
+
+        const prefixes = ['นางสาว', 'น.ส.', 'ว่าที่ ร.ต.', 'ดร.', 'นาย', 'นาง'];
+        if (!p) {
+          for (const pref of prefixes) {
+            if (n.startsWith(pref)) {
+              p = pref;
+              n = n.slice(pref.length).trim();
+              break;
+            }
+          }
+        }
+        return { prefix: p || 'นาย', fullNameOnly: n };
+      }
+
+      function detectRoleFromName(fullNameOnly) {
+        if (fullNameOnly.includes('ธิภัทร')) return 'chairman';
+        if (fullNameOnly.includes('อัสมา')) return 'admin';
+        return 'member';
+      }
+
+      function makeDefaultUsername(idx, role) {
+        if (role === 'chairman') return 'chairman';
+        if (role === 'admin') return 'admin';
+        return 'teacher' + String(idx + 1).padStart(2, '0');
+      }
+
+      // -----------------------------------------------------------------------
+      // SMART 16-COLUMN PARSER (อ่านโครงสร้างไฟล์สวัสดิการครูโดยอัตโนมัติ)
+      // -----------------------------------------------------------------------
+      function parseSheet(sheetName) {
+        if (!workbook) return;
+        const ws = workbook.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+
+        parsedMembers = [];
+        parsedLoans = [];
+        anomalies = [];
+
+        // 1. ค้นหาแถวเลขคอลัมน์ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 เพื่อระบุตำแหน่งคอลัมน์แม่นยำ 100%
+        let headerNumRowIdx = -1;
+        let col = {
+          no: 0, prefix: 1, name: 2, loanType: 3,
+          pBF: 4, inst: 5, pPaid: 6, interest: 7, debtPay: 8, pCF: 9,
+          sBF: 10, sPaid: 11, sCF: 12
+        };
+
+        for (let r = 0; r < Math.min(20, rows.length); r++) {
+          const row = rows[r].map(c => String(c ?? '').trim());
+          const idx1 = row.findIndex(c => c === '1');
+          const idx2 = row.findIndex((c, i) => i > idx1 && c === '2');
+          const idx6 = row.findIndex((c, i) => i > idx2 && c === '6');
+          const idx7 = row.findIndex((c, i) => i > idx6 && c === '7');
+          if (idx1 >= 2 && idx2 > idx1 && idx6 > idx2 && idx7 > idx6) {
+            headerNumRowIdx = r;
+            col.pBF = idx1;
+            col.inst = idx2 - idx1 >= 2 ? idx1 + 1 : -1;
+            col.pPaid = idx2;
+            col.interest = idx2 + 1;
+            col.debtPay = idx2 + 2;
+            col.pCF = idx2 + 3;
+            col.sBF = idx6;
+            col.sPaid = idx7;
+            col.sCF = idx7 + 1;
+            col.loanType = idx1 - 1;
+            // เช็คว่าคอลัมน์คำนำหน้าแยกกับชื่อ-สกุลหรือไม่
+            if (idx1 >= 4) {
+              col.no = 0; col.prefix = 1; col.name = 2;
+            } else {
+              col.no = 0; col.prefix = -1; col.name = 1;
+            }
+            break;
+          }
+        }
+
+        const startRow = headerNumRowIdx >= 0 ? headerNumRowIdx + 1 : 6;
+        let lastMember = null;
+        let guarantorStartRow = -1;
+
+        for (let r = startRow; r < rows.length; r++) {
+          const row = rows[r];
+          const joined = row.map(c => String(c ?? '').trim()).join(' ');
+
+          if (joined.includes('รายการค้ำประกัน')) {
+            guarantorStartRow = r + 1;
+            break;
+          }
+          if (/รวมทั้งสิ้น|^รวม\s|\sรวม\s|ผู้ประสงค์กู้|ลงชื่อ/.test(joined) && !numVal(row[col.no])) {
+            continue;
+          }
+
+          const rawNo = String(row[col.no] ?? '').trim();
+          const rawPrefix = col.prefix >= 0 ? String(row[col.prefix] ?? '').trim() : '';
+          const rawName = String(row[col.name] ?? '').trim();
+          const rawLoanType = String(row[col.loanType] ?? '').trim();
+          const pBF = numVal(row[col.pBF]);
+          const pPaid = numVal(row[col.pPaid]);
+          let pCF = numVal(row[col.pCF]);
+          if (pCF === 0 && pBF > 0 && pPaid >= 0 && pBF > pPaid) {
+            pCF = Math.max(0, pBF - pPaid);
+          }
+
+          const sBF = numVal(row[col.sBF]);
+          const sPaid = numVal(row[col.sPaid]);
+          let sCF = numVal(row[col.sCF]);
+          if (sCF === 0 && (sBF > 0 || sPaid > 0)) {
+            sCF = sBF + sPaid;
+          }
+
+          const rawInst = col.inst >= 0 ? String(row[col.inst] ?? '').trim() : '';
+
+          // ข้ามแถวว่างหรือแถวที่ไม่ใช่ข้อมูลสมาชิก/สัญญา
+          if (!rawName && !rawLoanType && pBF === 0 && pCF === 0 && sCF === 0) continue;
+
+          // กรณีเป็นแถวหลักของสมาชิกใหม่ (มีลำดับที่ หรือมีชื่อและเงินสะสม)
+          const isNewMember = Boolean(rawNo && !isNaN(Number(rawNo))) || (Boolean(rawName) && (!lastMember || !rawName.includes(lastMember.fullNameOnly)));
+
+          let targetMember = lastMember;
+          if (isNewMember && (rawName || rawPrefix)) {
+            const { prefix, fullNameOnly } = splitPrefixAndName(rawPrefix, rawName);
+            if (!fullNameOnly || fullNameOnly.includes('รวม')) continue;
+
+            const idx = parsedMembers.length;
+            const role = detectRoleFromName(fullNameOnly);
+            targetMember = {
+              id: 'm' + String(idx + 1).padStart(2, '0'),
+              memberCode: 'PDC-' + String(idx + 1).padStart(3, '0'),
+              prefix,
+              fullNameOnly,
+              username: makeDefaultUsername(idx, role),
+              role,
+              position: role === 'chairman' ? 'ประธานสวัสดิการครู' : (role === 'admin' ? 'เหรัญญิก / ผู้ทำบัญชี' : 'ครูผู้สอน'),
+              savings: Math.round(sCF * 100) / 100,
+              monthlySaving: Math.round(sPaid * 100) / 100
+            };
+            parsedMembers.push(targetMember);
+            lastMember = targetMember;
+          }
+
+          // ตรวจจับสัญญาเงินกู้ที่ยังมียอดคงเหลือยกไป > 0
+          if (targetMember && pCF > 0) {
+            const isEmergency = /ฉุกเฉิน|ฉ\.ฉ/.test(rawLoanType);
+            let paidInst = 1;
+            let totalInst = isEmergency ? 4 : Math.max(1, Math.ceil(pCF / Math.max(100, pPaid || 1000)));
+            let nextInst = 1;
+
+            const mInst = rawInst.match(/(\d+)\s*\/\s*(\d+)/);
+            if (mInst) {
+              paidInst = parseInt(mInst[1], 10);
+              totalInst = parseInt(mInst[2], 10);
+              nextInst = Math.min(totalInst, paidInst + 1);
+
+              // ตรวจจับงวดผิดปกติ เช่น 31/42 แต่ยอดต้นคงเหลือยังมากกว่า 70% ของยอดรวมทั้งหมด
+              const estOrig = totalInst * (pPaid || 1000);
+              if (!isEmergency && paidInst > totalInst * 0.5 && pCF > estOrig * 0.75) {
+                anomalies.push(
+                  `พบเลขงวดที่อาจพิมพ์ผิดของ "${targetMember.prefix}${targetMember.fullNameOnly}" (${rawInst} แต่เงินต้นคงเหลือ ${fmt(pCF)} บาท ส่งต้น ${fmt(pPaid)}/ด.) — แนะนำตรวจสอบและปรับงวดถัดไปในตารางด้านล่าง`
+                );
+              }
+            }
+
+            parsedLoans.push({
+              id: 'l' + String(parsedLoans.length + 1).padStart(2, '0'),
+              contractNo: `CT-2569-${String(parsedLoans.length + 1).padStart(3, '0')}`,
+              memberId: targetMember.id,
+              type: isEmergency ? 'emergency' : 'normal',
+              principal: Math.round(pCF * 100) / 100,
+              remaining: Math.round(pCF * 100) / 100,
+              paidInstallments: nextInst,
+              totalInstallments: totalInst,
+              monthlyPrincipal: Math.round((pPaid || Math.ceil(pCF / totalInst)) * 100) / 100,
+              guarantorName: ''
+            });
+          }
+        }
+
+        // พยายามอ่านส่วนรายการค้ำประกันด้านล่างชีต (ถ้ามี)
+        if (guarantorStartRow > 0) {
+          for (let r = guarantorStartRow; r < rows.length; r++) {
+            const textRow = rows[r].map(c => String(c ?? '').trim()).filter(Boolean);
+            if (!textRow.length) continue;
+            if (textRow.some(t => t.includes('ลงชื่อ') || t.includes('ผู้ทำบัญชี'))) break;
+            const fullLine = textRow.join(' ');
+            // ลองจับคู่ชื่อผู้ค้ำประกันกับผู้กู้ในสัญญา
+            parsedMembers.forEach(gMem => {
+              if (fullLine.startsWith(gMem.prefix + gMem.fullNameOnly) || textRow.some(t => t.includes(gMem.fullNameOnly) && textRow.indexOf(t) <= 2)) {
+                parsedLoans.forEach(loan => {
+                  const borrower = parsedMembers.find(m => m.id === loan.memberId);
+                  if (borrower && borrower.id !== gMem.id && fullLine.includes(borrower.fullNameOnly) && !loan.guarantorName) {
+                    loan.guarantorName = gMem.prefix + gMem.fullNameOnly;
+                  }
+                });
+              }
+            });
+          }
+        }
+
+        document.getElementById('review-section').classList.remove('hidden');
+        renderAllTables();
+        generateSQL();
+        showToast(`อ่านชีต "${sheetName}" สำเร็จ พบสมาชิก ${parsedMembers.length} คน และสัญญาคงเหลือ ${parsedLoans.length} สัญญา`, 'success');
+      }
+
+      // -----------------------------------------------------------------------
+      // RENDER EDITABLE TABLES & SQL OUTPUT
+      // -----------------------------------------------------------------------
+      function renderAllTables() {
+        const totSavings = parsedMembers.reduce((s, m) => s + Number(m.savings || 0), 0);
+        const totDebt = parsedLoans.reduce((s, l) => s + Number(l.remaining || 0), 0);
+
+        document.getElementById('stat-members').textContent = `${parsedMembers.length} คน`;
+        document.getElementById('stat-loans').textContent = `${parsedLoans.length} สัญญา`;
+        document.getElementById('stat-savings').textContent = `฿${fmt(totSavings)}`;
+        document.getElementById('stat-debt').textContent = `฿${fmt(totDebt)}`;
+
+        // Anomalies banner
+        const ab = document.getElementById('anomaly-box');
+        ab.classList.toggle('hidden', anomalies.length === 0);
+        document.getElementById('anomaly-list').innerHTML = anomalies.map(a => `<li>${esc(a)}</li>`).join('');
+
+        // Members Table
+        const mtbody = document.getElementById('members-preview-tbody');
+        mtbody.innerHTML = parsedMembers.map((m, idx) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2 text-center font-semibold text-slate-500">${idx + 1}</td>
+            <td class="p-2"><input data-m-idx="${idx}" data-m-field="prefix" value="${esc(m.prefix)}" class="w-full px-2 py-1 rounded-lg border border-slate-200" /></td>
+            <td class="p-2"><input data-m-idx="${idx}" data-m-field="fullNameOnly" value="${esc(m.fullNameOnly)}" class="w-full px-2 py-1 rounded-lg border border-slate-200 font-semibold" /></td>
+            <td class="p-2"><input data-m-idx="${idx}" data-m-field="username" value="${esc(m.username)}" class="w-full px-2 py-1 rounded-lg border border-slate-200 font-mono text-bankBlue-700" /></td>
+            <td class="p-2">
+              <select data-m-idx="${idx}" data-m-field="role" class="w-full px-2 py-1 rounded-lg border border-slate-200 bg-white">
+                <option value="member" ${m.role === 'member' ? 'selected' : ''}>member</option>
+                <option value="admin" ${m.role === 'admin' ? 'selected' : ''}>admin</option>
+                <option value="chairman" ${m.role === 'chairman' ? 'selected' : ''}>chairman</option>
+              </select>
+            </td>
+            <td class="p-2"><input type="number" data-m-idx="${idx}" data-m-field="savings" value="${m.savings}" class="w-full px-2 py-1 rounded-lg border border-slate-200 text-right font-bold text-emerald-700" /></td>
+            <td class="p-2"><input type="number" data-m-idx="${idx}" data-m-field="monthlySaving" value="${m.monthlySaving}" class="w-full px-2 py-1 rounded-lg border border-slate-200 text-right font-semibold text-bankPink-700" /></td>
+            <td class="p-2 text-center">
+              <button type="button" data-del-member="${idx}" class="p-1 rounded-lg text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </td>
+          </tr>
+        `).join('');
+
+        mtbody.querySelectorAll('[data-m-idx]').forEach(el => {
+          el.addEventListener('change', (e) => {
+            const i = Number(e.target.dataset.mIdx);
+            const f = e.target.dataset.mField;
+            parsedMembers[i][f] = (f === 'savings' || f === 'monthlySaving') ? numVal(e.target.value) : e.target.value.trim();
+            if (f === 'role') {
+              parsedMembers[i].position = parsedMembers[i].role === 'chairman' ? 'ประธานสวัสดิการครู' : (parsedMembers[i].role === 'admin' ? 'เหรัญญิก / ผู้ทำบัญชี' : 'ครูผู้สอน');
+            }
+            renderAllTables();
+            generateSQL();
+          });
+        });
+
+        mtbody.querySelectorAll('[data-del-member]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.delMember);
+            const removed = parsedMembers.splice(idx, 1)[0];
+            if (removed) parsedLoans = parsedLoans.filter(l => l.memberId !== removed.id);
+            renderAllTables();
+            generateSQL();
+          });
+        });
+
+        // Loans Table
+        const ltbody = document.getElementById('loans-preview-tbody');
+        ltbody.innerHTML = parsedLoans.length
+          ? parsedLoans.map((l, idx) => {
+              const m = parsedMembers.find(x => x.id === l.memberId);
+              return `
+                <tr class="hover:bg-slate-50">
+                  <td class="p-2 font-semibold text-slate-800">${esc(m ? m.prefix + m.fullNameOnly : l.memberId)}</td>
+                  <td class="p-2">
+                    <select data-l-idx="${idx}" data-l-field="type" class="w-full px-2 py-1 rounded-lg border border-slate-200 bg-white">
+                      <option value="normal" ${l.type === 'normal' ? 'selected' : ''}>ปกติ</option>
+                      <option value="emergency" ${l.type === 'emergency' ? 'selected' : ''}>ฉุกเฉิน</option>
+                    </select>
+                  </td>
+                  <td class="p-2"><input type="number" data-l-idx="${idx}" data-l-field="remaining" value="${l.remaining}" class="w-full px-2 py-1 rounded-lg border border-slate-200 text-right font-bold text-bankBlue-700" /></td>
+                  <td class="p-2"><input type="number" min="1" data-l-idx="${idx}" data-l-field="paidInstallments" value="${l.paidInstallments}" class="w-full px-2 py-1 rounded-lg border border-slate-200 text-center font-mono" /></td>
+                  <td class="p-2"><input type="number" min="1" data-l-idx="${idx}" data-l-field="totalInstallments" value="${l.totalInstallments}" class="w-full px-2 py-1 rounded-lg border border-slate-200 text-center font-mono" /></td>
+                  <td class="p-2"><input type="number" data-l-idx="${idx}" data-l-field="monthlyPrincipal" value="${l.monthlyPrincipal}" class="w-full px-2 py-1 rounded-lg border border-slate-200 text-right font-semibold" /></td>
+                  <td class="p-2"><input data-l-idx="${idx}" data-l-field="guarantorName" value="${esc(l.guarantorName)}" placeholder="ระบุชื่อผู้ค้ำ (ถ้ามี)" class="w-full px-2 py-1 rounded-lg border border-slate-200" /></td>
+                  <td class="p-2 text-center">
+                    <button type="button" data-del-loan="${idx}" class="p-1 rounded-lg text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="8" class="p-6 text-center text-slate-400">ไม่พบสัญญาเงินกู้คงเหลือ</td></tr>`;
+
+        ltbody.querySelectorAll('[data-l-idx]').forEach(el => {
+          el.addEventListener('change', (e) => {
+            const i = Number(e.target.dataset.lIdx);
+            const f = e.target.dataset.lField;
+            if (['remaining', 'paidInstallments', 'totalInstallments', 'monthlyPrincipal'].includes(f)) {
+              parsedLoans[i][f] = numVal(e.target.value);
+              if (f === 'remaining') parsedLoans[i].principal = parsedLoans[i].remaining;
+            } else {
+              parsedLoans[i][f] = e.target.value.trim();
+            }
+            renderAllTables();
+            generateSQL();
+          });
+        });
+
+        ltbody.querySelectorAll('[data-del-loan]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            parsedLoans.splice(Number(btn.dataset.delLoan), 1);
+            renderAllTables();
+            generateSQL();
+          });
+        });
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function generateSQL() {
+        const clearDemo = document.getElementById('opt-clear-demo').checked;
+        const dIdx = Number(document.getElementById('next-debtor-month').value);
+        const cIdx = Number(document.getElementById('next-creditor-month').value);
+        const yr = Number(document.getElementById('next-year').value) || 2570;
+
+        const lines = [];
+        lines.push('-- ============================================================================');
+        lines.push('-- PDC WelfarePay — สคริปต์นำเข้าข้อมูลสมาชิกและยอดตั้งต้นจริงจาก Excel');
+        lines.push(`-- งวดตั้งต้นใหม่: ลูกหนี้ ${THAI_MONTHS[dIdx]} / เจ้าหนี้ ${THAI_MONTHS[cIdx]} พ.ศ. ${yr}`);
+        lines.push(`-- จำนวนสมาชิก: ${parsedMembers.length} ท่าน | สัญญาเงินกู้คงเหลือ: ${parsedLoans.length} สัญญา`);
+        lines.push('-- วิธีใช้งาน: คัดลอกทั้งหมดไปวางใน Supabase Dashboard > SQL Editor แล้วกด Run');
+        lines.push('-- ============================================================================');
+        lines.push('BEGIN;');
+        lines.push('');
+
+        if (clearDemo) {
+          lines.push('-- 1. ล้างข้อมูลตัวอย่างเก่าออกก่อนนำเข้าข้อมูลจริง');
+          lines.push('DELETE FROM public.app_sessions;');
+          lines.push('DELETE FROM public.loan_requests;');
+          lines.push('DELETE FROM public.savings_transactions;');
+          lines.push('DELETE FROM public.loans;');
+          lines.push('DELETE FROM public.members;');
+          lines.push('');
+        }
+
+        lines.push('-- 2. ตั้งค่างวดบัญชีตั้งต้นในตาราง system_periods');
+        lines.push(`INSERT INTO public.system_periods (id, debtor_month_index, creditor_month_index, year, status)`);
+        lines.push(`VALUES ('current', ${dIdx}, ${cIdx}, ${yr}, 'open')`);
+        lines.push(`ON CONFLICT (id) DO UPDATE SET debtor_month_index = EXCLUDED.debtor_month_index, creditor_month_index = EXCLUDED.creditor_month_index, year = EXCLUDED.year, status = 'open', prepared_by = '', approved_by = '', approved_at = '';`);
+        lines.push('');
+
+        if (parsedMembers.length) {
+          lines.push('-- 3. นำเข้าทะเบียนสมาชิกจริงทั้งหมด (รหัสผ่านเริ่มต้น 1234 เข้ารหัส Bcrypt + แจ้งให้เปลี่ยนรหัสเมื่อล็อกอิน)');
+          lines.push('INSERT INTO public.members (');
+          lines.push('  id, member_code, username, password_hash, role, status, prefix, full_name_only,');
+          lines.push('  position, college, salary, savings, monthly_saving, must_change_password');
+          lines.push(') VALUES');
+          lines.push(parsedMembers.map((m, i) => {
+            const comma = i < parsedMembers.length - 1 ? ',' : '';
+            return `  (${sqlStr(m.id)}, ${sqlStr(m.memberCode)}, ${sqlStr(m.username)}, extensions.crypt('1234', extensions.gen_salt('bf', 10)), ${sqlStr(m.role)}, 'active', ${sqlStr(m.prefix)}, ${sqlStr(m.fullNameOnly)}, ${sqlStr(m.position)}, 'วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ', 20000, ${m.savings}, ${m.monthlySaving}, TRUE)${comma}`;
+          }).join('\n'));
+          lines.push('ON CONFLICT (id) DO UPDATE SET prefix = EXCLUDED.prefix, full_name_only = EXCLUDED.full_name_only, savings = EXCLUDED.savings, monthly_saving = EXCLUDED.monthly_saving, role = EXCLUDED.role;');
+          lines.push('');
+
+          lines.push('-- 4. บันทึกยอดเงินสะสมยกมาตั้งต้นลงในสมุดประวัติเงินสะสม (savings_transactions)');
+          lines.push('INSERT INTO public.savings_transactions (member_id, tx_type, amount, balance_after, note, actor_name)');
+          lines.push(`SELECT id, 'deposit', savings, savings, 'ยอดเงินสะสมยกมาตั้งต้นจาก Excel', 'ระบบนำเข้าข้อมูล' FROM public.members WHERE savings > 0;`);
+          lines.push('');
+        }
+
+        if (parsedLoans.length) {
+          lines.push('-- 5. นำเข้าสัญญาเงินกู้คงเหลือทั้งหมด (ปกติ + ฉุกเฉิน)');
+          lines.push('INSERT INTO public.loans (');
+          lines.push('  id, contract_no, member_id, type, repayment_mode, principal, remaining,');
+          lines.push('  paid_installments, total_installments, monthly_principal, guarantor_name, guaranteed_amount, status');
+          lines.push(') VALUES');
+          lines.push(parsedLoans.map((l, i) => {
+            const comma = i < parsedLoans.length - 1 ? ',' : '';
+            const gAmt = l.guarantorName ? l.remaining : 0;
+            return `  (${sqlStr(l.id)}, ${sqlStr(l.contractNo)}, ${sqlStr(l.memberId)}, ${sqlStr(l.type)}, 'fixed_principal', ${l.principal}, ${l.remaining}, ${l.paidInstallments}, ${l.totalInstallments}, ${l.monthlyPrincipal}, ${sqlStr(l.guarantorName)}, ${gAmt}, 'active')${comma}`;
+          }).join('\n'));
+          lines.push('ON CONFLICT (id) DO UPDATE SET remaining = EXCLUDED.remaining, paid_installments = EXCLUDED.paid_installments, total_installments = EXCLUDED.total_installments, monthly_principal = EXCLUDED.monthly_principal;');
+          lines.push('');
+        }
+
+        lines.push('COMMIT;');
+        document.getElementById('sql-output').value = lines.join('\n');
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        document.getElementById('file-name-label').textContent = `กำลังอ่านไฟล์: ${file.name} ...`;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            workbook = XLSX.read(data, { type: 'array' });
+            const names = workbook.SheetNames.filter(n => !/^Sheet\d+$/i.test(n) && !n.includes('ใบเปล่า'));
+            const sel = document.getElementById('sheet-select');
+            sel.innerHTML = workbook.SheetNames.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+
+            // เลือกชีตล่าสุด (เช่น ธ.ค.69 (2)) ให้อัตโนมัติ
+            const defaultSheet = names.length ? names[names.length - 1] : workbook.SheetNames[0];
+            sel.value = defaultSheet;
+            document.getElementById('sheet-controls').classList.remove('hidden');
+            document.getElementById('file-name-label').textContent = `โหลดไฟล์ "${file.name}" เรียบร้อย (${workbook.SheetNames.length} ชีต) — เลือกชีต "${defaultSheet}" อัตโนมัติ`;
+            parseSheet(defaultSheet);
+          } catch (err) {
+            showToast('ไม่สามารถอ่านไฟล์ Excel ได้: ' + err.message, 'error');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      // ตัวอย่างจำลองสำหรับกดทดสอบในหน้า Preview ก่อนอัปโหลดไฟล์จริง
+      function loadSampleDemo() {
+        parsedMembers = [
+          { id: 'm01', memberCode: 'PDC-001', prefix: 'นาย', fullNameOnly: 'ธิภัทร สุวานิช', username: 'chairman', role: 'chairman', position: 'ประธานสวัสดิการครู', savings: 236300, monthlySaving: 2000 },
+          { id: 'm02', memberCode: 'PDC-002', prefix: 'นางสาว', fullNameOnly: 'อัสมา สุดศรี', username: 'admin', role: 'admin', position: 'เหรัญญิก / ผู้ทำบัญชี', savings: 92800, monthlySaving: 1000 },
+          { id: 'm03', memberCode: 'PDC-003', prefix: 'นาย', fullNameOnly: 'ตัวอย่าง สมาชิกคนที่ 3', username: 'teacher03', role: 'member', position: 'ครูผู้สอน', savings: 85000, monthlySaving: 1000 }
+        ];
+        parsedLoans = [
+          { id: 'l01', contractNo: 'CT-2569-001', memberId: 'm02', type: 'normal', principal: 84000, remaining: 84000, paidInstallments: 4, totalInstallments: 86, monthlyPrincipal: 1000, guarantorName: '' },
+          { id: 'l02', contractNo: 'CT-2569-002', memberId: 'm03', type: 'normal', principal: 82400, remaining: 82400, paidInstallments: 1, totalInstallments: 42, monthlyPrincipal: 2000, guarantorName: 'นายธิภัทร สุวานิช' }
+        ];
+        anomalies = ['โหมดตัวอย่าง — กรุณาลากไฟล์ "สวัสดิการ ปี66-67-68-69.xlsx" ของคุณมาวางด้านบนเพื่อดึงรายชื่อจริงครบทั้ง 17 ท่าน'];
+        document.getElementById('sheet-controls').classList.remove('hidden');
+        document.getElementById('review-section').classList.remove('hidden');
+        renderAllTables();
+        generateSQL();
+        showToast('โหลดตัวอย่างโครงสร้างข้อมูลแล้ว สามารถลากไฟล์ Excel จริงมาวางทับได้เลย', 'info');
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        if (window.lucide) window.lucide.createIcons();
+
+        // เติมรายชื่อเดือนตั้งต้น (ลูกหนี้ ธ.ค. / เจ้าหนี้ ม.ค. 2570)
+        const dSel = document.getElementById('next-debtor-month');
+        const cSel = document.getElementById('next-creditor-month');
+        const opts = THAI_MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+        dSel.innerHTML = opts;
+        cSel.innerHTML = opts;
+        dSel.value = '11'; // ธันวาคม
+        cSel.value = '0';  // มกราคม
+
+        // Drop zone & File input
+        const dz = document.getElementById('drop-zone');
+        const fi = document.getElementById('file-input');
+        dz.addEventListener('click', () => fi.click());
+        fi.addEventListener('change', (e) => handleFile(e.target.files[0]));
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drop-active'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('drop-active'));
+        dz.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dz.classList.remove('drop-active');
+          if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+
+        document.getElementById('sheet-select').addEventListener('change', (e) => parseSheet(e.target.value));
+        ['next-debtor-month', 'next-creditor-month', 'next-year', 'opt-clear-demo'].forEach(id => {
+          document.getElementById(id).addEventListener('change', generateSQL);
+        });
+
+        document.getElementById('btn-load-sample').addEventListener('click', loadSampleDemo);
+
+        // Copy SQL (ใช้ execCommand เพื่อรองรับทุกเบราว์เซอร์และ iFrame)
+        document.getElementById('btn-copy-sql').addEventListener('click', () => {
+          const ta = document.getElementById('sql-output');
+          ta.select();
+          ta.setSelectionRange(0, 999999);
+          document.execCommand('copy');
+          showToast('คัดลอกคำสั่ง SQL ทั้งหมดแล้ว! นำไปวางรันใน Supabase SQL Editor ได้เลย', 'success');
+        });
+
+        // Download .sql file
+        document.getElementById('btn-download-sql').addEventListener('click', () => {
+          const sql = document.getElementById('sql-output').value;
+          const blob = new Blob([sql], { type: 'text/sql;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'import_real_members_dec2569.sql';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('ดาวน์โหลดไฟล์ import_real_members_dec2569.sql เรียบร้อยแล้ว', 'success');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
