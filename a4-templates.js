@@ -122,17 +122,38 @@
         text-indent: 1cm;
       }
       .doc-field {
+        position: relative;
         display: inline-block !important;
-        border-bottom: 1px dotted #1f2937 !important;
-        padding: 0 5px 1px 5px;
+        border-bottom: none !important;
+        padding: 0 5px 2px 5px;
         margin: 0 1px;
-        line-height: 1.22;
+        line-height: 1.24;
         min-height: 19px;
         text-align: center !important;
         text-indent: 0 !important;
         vertical-align: baseline;
         color: #000000 !important;
         font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
+      }
+      .doc-field::after,
+      .doc-sig-dots::after,
+      .doc-dotted-line::after {
+        content: '................................................................................................................................................................................................................................................';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        font-family: Arial, 'Sarabun', sans-serif !important;
+        font-size: 11px !important;
+        font-weight: 400 !important;
+        line-height: 0.8 !important;
+        letter-spacing: 1.4px !important;
+        color: #1f2937 !important;
+        text-align: left !important;
+        text-indent: 0 !important;
+        pointer-events: none;
       }
       .doc-field.grow {
         flex: 1 1 0%;
@@ -191,11 +212,13 @@
         max-width: 165px;
         object-fit: contain;
         pointer-events: none;
+        z-index: 2;
       }
       .doc-sig-dots {
+        position: relative;
         display: inline-block !important;
         width: 100%;
-        border-bottom: 1px dotted #1f2937 !important;
+        border-bottom: none !important;
         height: 20px;
       }
       .doc-sig-block-right {
@@ -229,11 +252,12 @@
         line-height: 1.52;
       }
       .doc-dotted-line {
+        position: relative;
         display: block !important;
         width: 100%;
-        border-bottom: 1px dotted #1f2937 !important;
+        border-bottom: none !important;
         min-height: 21px;
-        padding: 0 6px 1px 6px;
+        padding: 0 6px 2px 6px;
         text-align: center !important;
         text-indent: 0 !important;
         font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
@@ -382,19 +406,6 @@
       bold ? 'doc-field-bold' : ''
     ].filter(Boolean).join(' ');
     return `<span class="${cls}" style="flex:${flexWeight} 1 0%;min-width:${minWidthPx}px;text-align:center;text-indent:0;">${content}</span>`;
-  }
-
-  /**
-   * สร้างช่องเส้นประแบบยืดเต็มพื้นที่ที่เหลือในบรรทัด Flex (ช่วยจัดขอบขวาเสมอกันและไม่ล้นกระดาษ A4)
-   */
-  function dfGrow(value, minWidthPx = 40, bold = false, flexWeight = 1) {
-    const raw = value === null || value === undefined ? '' : String(value).trim();
-    const content = raw !== '' ? esc(raw) : '&nbsp;';
-    const cls = [
-      'doc-field grow',
-      bold ? 'doc-field-bold' : ''
-    ].filter(Boolean).join(' ');
-    return `<span class="${cls}" style="flex:${flexWeight} 1 0%;min-width:${minWidthPx}px;text-align:center;">${content}</span>`;
   }
 
   /**
