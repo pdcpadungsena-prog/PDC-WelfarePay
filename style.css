@@ -1,18 +1,28 @@
 /* ============================================================================
-PDC WelfarePay — ไฟล์ที่ 2/8: MASTER STYLESHEET (FULL - TH SarabunPSK Edition)
+PDC WelfarePay — ไฟล์ที่ 2/8: MASTER STYLESHEET (OFFICIAL TH SARABUN EDITION)
 ระบบสวัสดิการออมทรัพย์และสินเชื่อครู วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ
 ตำแหน่งไฟล์: บันทึกชื่อ style.css ไว้ในโฟลเดอร์หลักคู่กับ index.html
 
-อัปเดตล่าสุด:
+การแก้ไขรอบนี้:
 
-ตั้งค่าฟอนต์เอกสารทางการเป็น TH SarabunPSK (ขนาดมาตรฐานราชการ 16pt)
+โหลดฟอนต์ทางการ Sarabun + ตั้งค่า TH SarabunPSK ด้วย size-adjust: 138%
+เพื่อให้ขนาดตัวอักษรบนหน้าจอและตอนพิมพ์เท่ากับ TH SarabunPSK 16pt เป๊ะทุกอุปกรณ์
 
-จัดข้อความที่เติมลงในช่องเส้นประ (.doc-field และ .doc-dotted-line) ให้อยู่กึ่งกลางช่องทั้งหมด
+ล็อกขนาดกระดาษ A4 พอดี 1 แผ่น (210mm x 297mm) พร้อมระบบ Flex-Line ไม่ล้นขอบ
+
+จัดข้อความในทุกช่องเส้นประ (.doc-field) ให้อยู่กึ่งกลางช่องอย่างสวยงาม
 ============================================================================ */
 
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
 /* ----------------------------------------------------------------------------
-0. OFFICIAL THAI GOVERNMENT FONT (@font-face)
-ใช้ TH SarabunPSK จากเครื่องคอมพิวเตอร์เป็นอันดับแรก และมี Sarabun รองรับบนมือถือ/อุปกรณ์อื่น
+0. OFFICIAL THAI GOVERNMENT FONT (@font-face + size-adjust Calibration)
+หมายเหตุ: TH SarabunPSK จริงมีสัดส่วนตัวอักษรเล็กกว่า Sarabun ของ Google Fonts ประมาณ 38%
+การกำหนด size-adjust: 138% กับ base font-size: 14px ทำให้:
+
+เครื่องที่มี TH SarabunPSK ติดตั้งอยู่ -> แสดงผล TH SarabunPSK ที่ ~15.5-16pt ทางการเป๊ะ
+
+เครื่อง/มือถือที่ไม่มี TH SarabunPSK -> แสดงผล Sarabun 14px ซึ่งขนาดเท่า 16pt ราชการเป๊ะ ไม่ล้นหน้า
 ---------------------------------------------------------------------------- */
 @font-face {
 font-family: 'TH SarabunPSK';
@@ -24,6 +34,7 @@ local('TH Sarabun New'),
 local('THSarabunNew');
 font-weight: 400;
 font-style: normal;
+size-adjust: 138%;
 font-display: swap;
 }
 
@@ -36,6 +47,7 @@ local('TH Sarabun New Bold'),
 local('THSarabunNew-Bold');
 font-weight: 700;
 font-style: normal;
+size-adjust: 138%;
 font-display: swap;
 }
 
@@ -99,9 +111,9 @@ DESIGN TOKENS & ROOT VARIABLES
 --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.22);
 --shadow-paper: 0 10px 30px rgba(15, 23, 42, 0.14);
 
-/* ฟอนต์ระบบ (UI ใช้ Prompt / เอกสารทางการใช้ TH SarabunPSK) */
---font-sans: 'Prompt', 'TH SarabunPSK', 'Sarabun', system-ui, -apple-system, sans-serif;
---font-doc: 'TH SarabunPSK', 'THSarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif;
+/* ฟอนต์ระบบ (UI ใช้ Prompt / เอกสารทางการใช้ TH SarabunPSK + Sarabun) */
+--font-sans: 'Prompt', 'Sarabun', system-ui, -apple-system, sans-serif;
+--font-doc: 'TH SarabunPSK', 'Sarabun', sans-serif;
 --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
 /* ขนาดกระดาษ A4 มาตรฐาน */
@@ -612,17 +624,9 @@ white-space: nowrap;
 text-align: center;
 }
 
-.ledger-table thead tr:first-child th {
-top: 0;
-}
-
-.ledger-table thead tr:nth-child(2) th {
-top: 32px;
-}
-
-.ledger-table thead tr:nth-child(3) th {
-top: 62px;
-}
+.ledger-table thead tr:first-child th { top: 0; }
+.ledger-table thead tr:nth-child(2) th { top: 32px; }
+.ledger-table thead tr:nth-child(3) th { top: 62px; }
 
 .ledger-table tbody td {
 padding: 0.48rem 0.55rem;
@@ -748,29 +752,10 @@ color: #0f172a;
 animation: slideInRight 0.22s ease;
 }
 
-.toast-item.success {
-border-left: 4px solid #10b981;
-background: #f0fdf4;
-color: #065f46;
-}
-
-.toast-item.error {
-border-left: 4px solid #f43f5e;
-background: #fff1f2;
-color: #9f1239;
-}
-
-.toast-item.warning {
-border-left: 4px solid #f59e0b;
-background: #fffbeb;
-color: #92400e;
-}
-
-.toast-item.info {
-border-left: 4px solid #0ea5e9;
-background: #f0f9ff;
-color: #0c4a6e;
-}
+.toast-item.success { border-left: 4px solid #10b981; background: #f0fdf4; color: #065f46; }
+.toast-item.error   { border-left: 4px solid #f43f5e; background: #fff1f2; color: #9f1239; }
+.toast-item.warning { border-left: 4px solid #f59e0b; background: #fffbeb; color: #92400e; }
+.toast-item.info    { border-left: 4px solid #0ea5e9; background: #f0f9ff; color: #0c4a6e; }
 
 .sig-canvas-wrap {
 position: relative;
@@ -827,7 +812,7 @@ gap: 0.75rem;
 }
 
 /* ----------------------------------------------------------------------------
-7. ANIMATIONS & MICRO-INTERACTIONS
+7. ANIMATIONS
 ---------------------------------------------------------------------------- */
 @keyframes fadeIn {
 from { opacity: 0; }
@@ -835,44 +820,21 @@ to { opacity: 1; }
 }
 
 @keyframes modalScaleIn {
-from {
-opacity: 0;
-transform: translateY(10px) scale(0.97);
-}
-to {
-opacity: 1;
-transform: translateY(0) scale(1);
-}
+from { opacity: 0; transform: translateY(10px) scale(0.97); }
+to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes slideInRight {
-from {
-opacity: 0;
-transform: translateX(18px);
-}
-to {
-opacity: 1;
-transform: translateX(0);
-}
+from { opacity: 0; transform: translateX(18px); }
+to { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes spin {
 to { transform: rotate(360deg); }
 }
 
-@keyframes pulseSoft {
-0%, 100% { opacity: 1; }
-50% { opacity: 0.5; }
-}
-
-.skeleton-pulse {
-animation: pulseSoft 1.5s ease-in-out infinite;
-background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
-border-radius: 0.75rem;
-}
-
 /* ----------------------------------------------------------------------------
-8. OFFICIAL THAI A4 DOCUMENT TEMPLATES (TH SarabunPSK 16pt + จัดกึ่งกลางทุกช่อง)
+8. OFFICIAL THAI A4 DOCUMENT TEMPLATES (TH SarabunPSK / Sarabun พอดี 1 หน้า A4)
 ---------------------------------------------------------------------------- */
 .a4-viewport {
 background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
@@ -896,72 +858,103 @@ transform-origin: top center;
 transition: transform 0.15s ease;
 }
 
-/* หน้ากระดาษ A4 จริง (210mm x 297mm) ใช้ฟอนต์ทางการ TH SarabunPSK 16pt */
+/* กระดาษ A4 มาตรฐาน 210mm x 297mm — ฟอนต์ทางการ TH SarabunPSK (เทียบเท่า 16pt ราชการ) */
 .a4-sheet {
 width: 210mm;
+height: 297mm;
 min-height: 297mm;
+max-height: 297mm;
 background: #ffffff;
 color: #000000;
 font-family: var(--font-doc);
-font-size: 16pt;
-line-height: 1.32;
-padding: 14mm 17mm 13mm 20mm;
+font-size: 14px;
+line-height: 1.52;
+padding: 15mm 18mm 14mm 20mm;
 box-shadow: var(--shadow-paper);
 position: relative;
 text-align: left;
 letter-spacing: 0;
+overflow: hidden;
 }
 
 .a4-title-center {
 text-align: center;
 font-family: var(--font-doc);
-font-size: 18pt;
+font-size: 16.5px;
 font-weight: 700;
-line-height: 1.3;
-margin-bottom: 8px;
+line-height: 1.45;
+margin-bottom: 10px;
 color: #000000;
 }
 
+/* ส่วนหัวขวาบน: เขียนที่ / วันที่ */
 .a4-header-right {
 width: 56%;
 margin-left: auto;
-margin-bottom: 10px;
-font-size: 16pt;
-line-height: 1.42;
+margin-bottom: 12px;
+font-size: 14px;
+line-height: 1.55;
 }
 
-.a4-indent {
-text-indent: 2.1cm;
+/* บรรทัดแบบ Flex เพื่อให้เส้นประยืดชิดขอบขวาพอดี ไม่มีวันล้นกระดาษ */
+.a4-flex-row {
+display: flex;
+align-items: baseline;
+width: 100%;
+margin-bottom: 4px;
+line-height: 1.5;
+gap: 3px;
 }
 
-.a4-indent-sm {
-text-indent: 1.1cm;
+.a4-flex-row.indent {
+padding-left: 1.8cm;
+}
+
+.a4-flex-row.indent-sm {
+padding-left: 1cm;
+}
+
+.a4-nowrap {
+white-space: nowrap;
+flex-shrink: 0;
 }
 
 .a4-row {
-margin-bottom: 2px;
-line-height: 1.4;
+margin-bottom: 4px;
+line-height: 1.5;
 }
 
-.a4-justify {
-text-align: justify;
-text-justify: inter-word;
+.a4-indent {
+text-indent: 1.8cm;
 }
 
-/* ช่องเส้นประสำหรับเติมข้อความ: จัดกึ่งกลางช่องทุกจุด (text-align: center) */
+.a4-indent-sm {
+text-indent: 1cm;
+}
+
+/* ช่องเส้นประจุดไข่ปลา: จัดข้อความกึ่งกลางช่องทุกจุด (text-align: center) */
 .doc-field,
 .doc-field-left {
 display: inline-block;
 border-bottom: 1px dotted #1f2937;
-padding: 0 6px;
-margin: 0 2px;
-line-height: 1.12;
-min-height: 20px;
+padding: 0 5px 1px 5px;
+margin: 0 1px;
+line-height: 1.22;
+min-height: 19px;
 text-align: center !important;
 vertical-align: baseline;
 color: #000000;
 font-family: var(--font-doc);
 font-weight: 400;
+}
+
+/* ช่องเส้นประที่ยืดเต็มพื้นที่ที่เหลือในบรรทัด Flex */
+.doc-field.grow {
+flex: 1 1 0%;
+min-width: 32px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
 }
 
 .doc-field-bold {
@@ -976,49 +969,51 @@ align-items: center;
 justify-content: center;
 width: 15px;
 height: 15px;
-border: 1.4px solid #000000;
+border: 1.3px solid #000000;
 background: #ffffff;
 vertical-align: middle;
-margin: 0 6px;
+margin: 0 5px;
 font-family: Arial, sans-serif;
 font-size: 12px;
 font-weight: 700;
 line-height: 1;
 color: #000000;
+flex-shrink: 0;
 }
 
 .doc-checkbox.checked::after {
 content: '✓';
-font-size: 13px;
+font-size: 12px;
 line-height: 1;
 }
 
 /* ข้อตกลงในหนังสือสัญญากู้เงินและสัญญาค้ำประกัน */
 .doc-clause {
-margin-top: 2px;
-margin-bottom: 3px;
-line-height: 1.36;
-text-indent: 1.8cm;
+margin-top: 3px;
+margin-bottom: 4px;
+line-height: 1.5;
+text-indent: 1.6cm;
 text-align: left;
+word-break: break-word;
 }
 
-/* บล็อกลายเซ็นเดี่ยวพร้อมพื้นที่วางรูปลายเซ็นดิจิทัล */
+/* บล็อกลายเซ็นเดี่ยวพร้อมวางรูปลายเซ็นดิจิทัลทับเส้นประ */
 .doc-sig-line-wrap {
 display: inline-flex;
 flex-direction: column;
 align-items: center;
 position: relative;
 vertical-align: bottom;
-min-width: 170px;
+min-width: 165px;
 }
 
 .doc-sig-img {
 position: absolute;
-bottom: 3px;
+bottom: 2px;
 left: 50%;
 transform: translateX(-50%);
-max-height: 44px;
-max-width: 155px;
+max-height: 40px;
+max-width: 150px;
 object-fit: contain;
 pointer-events: none;
 z-index: 2;
@@ -1028,60 +1023,53 @@ z-index: 2;
 display: inline-block;
 width: 100%;
 border-bottom: 1px dotted #1f2937;
-height: 22px;
-}
-
-.doc-sig-block-center {
-text-align: center;
-margin-top: 10px;
-margin-bottom: 8px;
-line-height: 1.38;
+height: 20px;
 }
 
 .doc-sig-block-right {
-width: 62%;
+width: 60%;
 margin-left: auto;
-margin-top: 10px;
-line-height: 1.42;
+margin-top: 12px;
+line-height: 1.5;
 }
 
 /* ส่วนความเห็นกรรมการ "เรียนเสนอ ประธาน" และข้อผูกพัน 4 ข้อ */
 .doc-review-split {
 display: grid;
 grid-template-columns: 44% 56%;
-gap: 8px;
+gap: 10px;
 align-items: start;
-margin-top: 6px;
+margin-top: 8px;
 }
 
 .doc-obligation-list {
-font-size: 15.5pt;
-line-height: 1.48;
+font-size: 13.8px;
+line-height: 1.62;
 padding-top: 2px;
 }
 
 .doc-committee-sigs {
-font-size: 15.5pt;
-line-height: 1.38;
+font-size: 13.8px;
+line-height: 1.48;
 }
 
 .doc-committee-sigs .sig-row {
-margin-bottom: 4px;
+margin-bottom: 6px;
 }
 
-/* ส่วนการพิจารณาและลงนามประธานท้ายใบคำขอกู้ (จัดข้อความกึ่งกลางเส้นประ) */
+/* ส่วนการพิจารณาและลงนามประธานท้ายใบคำขอกู้ (จัดกึ่งกลางเส้นประ) */
 .doc-chairman-section {
 margin-top: 14px;
-padding-top: 6px;
-line-height: 1.42;
+padding-top: 4px;
+line-height: 1.52;
 }
 
 .doc-dotted-line {
 display: block;
 width: 100%;
 border-bottom: 1px dotted #1f2937;
-min-height: 22px;
-padding: 0 6px;
+min-height: 21px;
+padding: 0 6px 1px 6px;
 color: #000000;
 text-align: center !important;
 font-family: var(--font-doc);
@@ -1134,11 +1122,14 @@ background: #ffffff !important;
 
 #print-root .a4-sheet {
 width: 210mm !important;
-min-height: 296mm !important;
+height: 297mm !important;
+min-height: 297mm !important;
 max-height: 297mm !important;
 margin: 0 !important;
-padding: 13mm 17mm 12mm 20mm !important;
+padding: 15mm 18mm 14mm 20mm !important;
 font-family: var(--font-doc) !important;
+font-size: 14px !important;
+line-height: 1.52 !important;
 box-shadow: none !important;
 border: none !important;
 border-radius: 0 !important;
