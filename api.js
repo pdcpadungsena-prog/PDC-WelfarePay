@@ -624,7 +624,7 @@
     return el;
   }
 
-  function showToast(message, type = 'info', duration = 3600) {
+  function showToast(message, type = 'info', duration = 3800) {
     const container = ensureToastContainer();
     const icons = {
       success: 'check-circle-2',
@@ -635,7 +635,7 @@
     const item = document.createElement('div');
     item.className = `toast-item ${type}`;
     item.innerHTML = `
-      <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 mt-0.5"></i>
+      <i data-lucide="${icons[type] || 'info'}" class="w-5 h-5 shrink-0 mt-0.5"></i>
       <span class="flex-1 leading-snug">${esc(message)}</span>
     `;
     container.appendChild(item);
@@ -657,9 +657,9 @@
         el.id = 'pdc-global-loader';
         el.className = 'global-loader-overlay no-print';
         el.innerHTML = `
-          <div class="bg-white px-6 py-5 rounded-3xl shadow-xl border border-slate-200 flex flex-col items-center gap-3">
-            <div class="loading-spinner" style="width:32px;height:32px;border-width:3px;"></div>
-            <div id="pdc-global-loader-msg" class="text-xs font-semibold text-slate-700"></div>
+          <div class="bg-white px-7 py-6 rounded-3xl shadow-2xl border border-slate-200 flex flex-col items-center gap-3.5">
+            <div class="loading-spinner" style="width:36px;height:36px;border-width:3.5px;"></div>
+            <div id="pdc-global-loader-msg" class="text-sm font-bold text-slate-800"></div>
           </div>
         `;
         document.body.appendChild(el);
@@ -679,17 +679,17 @@
       el.id = 'pdc-confirm-modal';
       el.className = 'modal-overlay hidden no-print';
       el.innerHTML = `
-        <div class="modal-panel max-w-md p-6 space-y-4">
-          <div class="flex items-start gap-3">
-            <div id="pdc-cd-icon-box" class="w-11 h-11 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center shrink-0">
+        <div class="modal-panel max-w-md p-6 space-y-5">
+          <div class="flex items-start gap-3.5">
+            <div id="pdc-cd-icon-box" class="w-12 h-12 rounded-2xl bg-pink-100 text-pink-700 flex items-center justify-center shrink-0">
               <i data-lucide="alert-circle" class="w-6 h-6"></i>
             </div>
             <div>
-              <h3 id="pdc-cd-title" class="font-bold text-base text-slate-900">ยืนยันการทำรายการ</h3>
-              <p id="pdc-cd-desc" class="text-xs text-slate-500 mt-1 leading-relaxed">-</p>
+              <h3 id="pdc-cd-title" class="font-bold text-lg text-slate-900 leading-snug">ยืนยันการทำรายการ</h3>
+              <p id="pdc-cd-desc" class="text-sm text-slate-700 mt-1.5 leading-relaxed">-</p>
             </div>
           </div>
-          <div class="flex justify-end gap-2 pt-2">
+          <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
             <button type="button" id="pdc-cd-cancel" class="btn-outline">ยกเลิก</button>
             <button type="button" id="pdc-cd-confirm" class="btn-primary">ยืนยันดำเนินการ</button>
           </div>
@@ -741,17 +741,17 @@
       el.className = 'modal-overlay hidden no-print';
       el.innerHTML = `
         <div class="modal-panel max-w-md">
-          <div class="px-5 py-4 hero-gradient text-white flex items-center justify-between">
-            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
-              <i data-lucide="key-round" class="w-4 h-4"></i>
-              <span>เปลี่ยนรหัสผ่าน (เข้ารหัส Bcrypt)</span>
+          <div class="px-6 py-4 hero-gradient text-white flex items-center justify-between">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <i data-lucide="key-round" class="w-5 h-5"></i>
+              <span>เปลี่ยนรหัสผ่านบัญชี</span>
             </h3>
-            <button type="button" id="pdc-pw-close" class="p-1 rounded-lg hover:bg-white/20">
-              <i data-lucide="x" class="w-4 h-4"></i>
+            <button type="button" id="pdc-pw-close" class="p-1.5 rounded-xl hover:bg-white/20">
+              <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
-          <form id="pdc-pw-form" class="p-5 space-y-3.5 text-xs">
-            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-sky-800">
+          <form id="pdc-pw-form" class="p-6 space-y-4">
+            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-medium text-sky-900">
               เมื่อเปลี่ยนรหัสผ่านสำเร็จ ระบบจะยกเลิกการเข้าสู่ระบบในอุปกรณ์อื่นทั้งหมดโดยอัตโนมัติ
             </div>
             <div>
@@ -766,7 +766,7 @@
               <label class="form-label">ยืนยันรหัสผ่านใหม่ *</label>
               <input id="pdc-pw-confirm" type="password" required minlength="6" autocomplete="new-password" class="form-input" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง" />
             </div>
-            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
               <button type="button" id="pdc-pw-cancel" class="btn-outline">ยกเลิก</button>
               <button type="submit" id="pdc-pw-submit" class="btn-primary">บันทึกรหัสผ่านใหม่</button>
             </div>
@@ -801,7 +801,7 @@
             return;
           }
           closeChangePasswordModal();
-          showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว (เข้ารหัส Bcrypt)', 'success');
+          showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว', 'success');
         } catch (err) {
           showToast(err.message || 'เกิดข้อผิดพลาดในการเปลี่ยนรหัสผ่าน', 'error');
         } finally {
