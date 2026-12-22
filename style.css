@@ -1,21 +1,57 @@
 /* ============================================================================
-PDC WelfarePay — ไฟล์ที่ 2/8: MODERN LOAN APP STYLESHEET (HIGH-CONTRAST EDITION)
+PDC WelfarePay — ไฟล์ที่ 2/8: COMPLETE PRODUCTION STYLESHEET (style.css)
 ระบบสวัสดิการออมทรัพย์และสินเชื่อครู วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ
 ตำแหน่งไฟล์: บันทึกชื่อ style.css ไว้ในโฟลเดอร์หลักคู่กับ index.html
 
-อัปเกรดดีไซน์สไตล์แอปสินเชื่อ (Digital Loan & Credit App):
+เนื้อหาครบสมบูรณ์ 100% ประกอบด้วย:
 
-ข้อความคมชัดอ่านง่าย (High-Contrast Ink + ขนาดตัวอักษรใหญ่ขึ้นทุกส่วน)
+Official TH SarabunPSK @font-face & High-Contrast Design Tokens
 
-การ์ดสินเชื่อ/บัญชีโทนฟ้า-ชมพูเข้มระดับธนาคาร ป้องกันตัวอักษรกลืนกับพื้นหลัง
+Base Typography, Legibility Enhancements & Custom Scrollbar
 
-แถบเมนู ปุ่มกด ช่องกรอก และตาราง 16 คอลัมน์ขนาดพอดีตา ใช้งานสะดวกทั้งมือถือและคอมฯ
+Modern Loan App Gradients, Credit Hero Cards & Stat Cards
 
-คงรูปแบบกระดาษ A4 ฟอนต์ทางการ TH SarabunPSK และระบบสั่งพิมพ์เดิมไว้ 100%
+Loan App Buttons, High-Contrast Inputs, Badges & Navigation Tabs
+
+16-Column Welfare Ledger Table (Sticky Header/Columns & Inline Inputs)
+
+Modals, Toasts, Digital Signature Pad & Loading States
+
+Official Thai A4 Document Layout (TH SarabunPSK + จุดไข่ปลาแท้จัดกึ่งกลางทุกช่อง)
+
+Print / PDF Media Rules & Keyframe Animations
 ============================================================================ */
 
-/* ... existing code ... /
-/ ----------------------------------------------------------------------------
+/* ----------------------------------------------------------------------------
+0. OFFICIAL THAI GOVERNMENT FONT (TH SarabunPSK)
+ปรับ size-adjust 138% เพื่อให้ TH SarabunPSK ที่ 14px มีขนาดเท่า 16pt ราชการจริง
+และใกล้เคียงกับ Google Font Sarabun 14px ในเครื่องที่ไม่ได้ติดตั้ง TH SarabunPSK
+---------------------------------------------------------------------------- */
+@font-face {
+font-family: 'TH SarabunPSK';
+src:
+local('TH SarabunPSK'),
+local('THSarabunPSK'),
+local('TH Sarabun New'),
+local('THSarabunNew');
+font-weight: 400;
+font-style: normal;
+size-adjust: 138%;
+}
+
+@font-face {
+font-family: 'TH SarabunPSK';
+src:
+local('TH SarabunPSK Bold'),
+local('THSarabunPSK-Bold'),
+local('TH Sarabun New Bold'),
+local('THSarabunNew-Bold');
+font-weight: 700;
+font-style: normal;
+size-adjust: 138%;
+}
+
+/* ----------------------------------------------------------------------------
 
 DESIGN TOKENS & ROOT VARIABLES (HIGH-CONTRAST LOAN APP PALETTE)
 ---------------------------------------------------------------------------- /
@@ -849,4 +885,340 @@ justify-content: center;
 gap: 0.75rem;
 }
 
-/* ... existing code ... */
+/* ----------------------------------------------------------------------------
+7. OFFICIAL THAI A4 DOCUMENT LAYOUT (TH SarabunPSK + จุดไข่ปลาแท้จัดกึ่งกลางช่อง)
+---------------------------------------------------------------------------- */
+.a4-viewport {
+background: #cbd5e1;
+border-radius: 1.25rem;
+padding: 1.25rem;
+overflow: auto;
+border: 1px solid #94a3b8;
+}
+
+.a4-scale-container {
+position: relative;
+margin: 0 auto;
+}
+
+.a4-scale-inner {
+transform-origin: top left;
+width: var(--a4-width);
+}
+
+.a4-sheet {
+width: var(--a4-width);
+height: var(--a4-height);
+min-height: var(--a4-height);
+max-height: var(--a4-height);
+background: #ffffff;
+color: #000000;
+font-family: var(--font-doc);
+font-size: 14px;
+line-height: 1.52;
+padding: 15mm 18mm 14mm 20mm;
+box-shadow: var(--shadow-paper);
+position: relative;
+text-align: left;
+overflow: hidden;
+margin: 0 auto;
+}
+
+.a4-title-center {
+text-align: center;
+font-family: var(--font-doc);
+font-size: 16.5px;
+font-weight: 700;
+line-height: 1.45;
+margin-bottom: 10px;
+}
+
+.a4-header-right {
+width: 56%;
+margin-left: auto;
+margin-bottom: 12px;
+font-size: 14px;
+line-height: 1.55;
+}
+
+.a4-flex-row {
+display: flex;
+align-items: baseline;
+width: 100%;
+margin-bottom: 4px;
+line-height: 1.5;
+gap: 3px;
+}
+
+.a4-flex-row.indent {
+padding-left: 1.8cm;
+}
+
+.a4-nowrap {
+white-space: nowrap;
+flex-shrink: 0;
+}
+
+.a4-row {
+margin-bottom: 4px;
+line-height: 1.5;
+}
+
+.a4-indent {
+text-indent: 1.8cm;
+}
+
+.a4-indent-sm {
+text-indent: 1cm;
+}
+
+/* ช่องเติมข้อมูลจุดไข่ปลาแท้ — จัดข้อความกึ่งกลางช่องเสมอและไม่รับค่า text-indent จากย่อหน้า */
+.doc-field {
+position: relative;
+display: inline-block;
+border-bottom: none !important;
+padding: 0 5px 2px 5px;
+margin: 0 1px;
+line-height: 1.24;
+min-height: 19px;
+text-align: center !important;
+text-indent: 0 !important;
+vertical-align: baseline;
+color: #000000;
+font-family: var(--font-doc);
+}
+
+/* เส้นจุดไข่ปลาแท้แบบตัวอักษรเวกเตอร์ พิมพ์คมชัดทุกเครื่องพิมพ์และ PDF */
+.doc-field::after,
+.doc-sig-dots::after,
+.doc-dotted-line::after {
+content: '................................................................................................................................................................................................................................................';
+position: absolute;
+left: 0;
+right: 0;
+bottom: 0;
+overflow: hidden;
+white-space: nowrap;
+font-family: Arial, 'Sarabun', sans-serif !important;
+font-size: 11px !important;
+font-weight: 400 !important;
+line-height: 0.8 !important;
+letter-spacing: 1.4px !important;
+color: #1f2937 !important;
+text-align: left !important;
+text-indent: 0 !important;
+pointer-events: none;
+}
+
+.doc-field.grow {
+flex: 1 1 0%;
+min-width: 32px;
+text-indent: 0 !important;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.doc-field-bold {
+font-weight: 700;
+}
+
+.doc-checkbox {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 15px;
+height: 15px;
+border: 1.3px solid #000000;
+background: #ffffff;
+vertical-align: middle;
+margin: 0 5px;
+text-indent: 0 !important;
+font-family: Arial, sans-serif;
+font-size: 12px;
+font-weight: 700;
+line-height: 1;
+color: #000000;
+flex-shrink: 0;
+}
+
+.doc-checkbox.checked::after {
+content: '✓';
+}
+
+.doc-clause {
+margin-top: 3px;
+margin-bottom: 4px;
+line-height: 1.5;
+text-indent: 1.6cm;
+word-break: break-word;
+}
+
+/* ส่วนเส้นลายเซ็นและรูปลายเซ็นดิจิทัล */
+.doc-sig-line-wrap {
+display: inline-flex;
+flex-direction: column;
+align-items: center;
+position: relative;
+vertical-align: bottom;
+min-width: 165px;
+text-indent: 0 !important;
+}
+
+.doc-sig-img {
+position: absolute;
+bottom: 2px;
+left: 50%;
+transform: translateX(-50%);
+max-height: 44px;
+max-width: 165px;
+object-fit: contain;
+pointer-events: none;
+z-index: 2;
+}
+
+.doc-sig-dots {
+position: relative;
+display: inline-block;
+width: 100%;
+border-bottom: none !important;
+height: 20px;
+}
+
+.doc-sig-block-right {
+width: 60%;
+margin-left: auto;
+margin-top: 12px;
+line-height: 1.5;
+}
+
+.doc-review-split {
+display: grid;
+grid-template-columns: 44% 56%;
+gap: 10px;
+align-items: start;
+margin-top: 8px;
+}
+
+.doc-obligation-list {
+font-size: 13.8px;
+line-height: 1.62;
+padding-top: 2px;
+}
+
+.doc-committee-sigs {
+font-size: 13.8px;
+line-height: 1.48;
+}
+
+.doc-committee-sigs .sig-row {
+margin-bottom: 6px;
+}
+
+.doc-chairman-section {
+margin-top: 14px;
+padding-top: 4px;
+line-height: 1.52;
+}
+
+/* เส้นจุดไข่ปลาช่อง "การพิจารณา" ของประธาน จัดข้อความกึ่งกลางช่อง */
+.doc-dotted-line {
+position: relative;
+display: block;
+width: 100%;
+border-bottom: none !important;
+min-height: 21px;
+padding: 0 6px 2px 6px;
+text-align: center !important;
+text-indent: 0 !important;
+font-family: var(--font-doc);
+color: #000000;
+}
+
+/* ----------------------------------------------------------------------------
+8. PRINT / PDF MEDIA RULES (สั่งพิมพ์พอดีกระดาษ A4 แยกหน้าอัตโนมัติ)
+---------------------------------------------------------------------------- */
+#print-root {
+display: none;
+}
+
+@page {
+size: A4 portrait;
+margin: 0;
+}
+
+@media print {
+.no-print {
+display: none !important;
+}
+
+html,
+body {
+margin: 0 !important;
+padding: 0 !important;
+background: #ffffff !important;
+width: 210mm !important;
+-webkit-print-color-adjust: exact !important;
+print-color-adjust: exact !important;
+}
+
+#print-root {
+display: block !important;
+}
+
+#print-root .a4-sheet {
+box-shadow: none !important;
+margin: 0 !important;
+page-break-after: always;
+break-after: page;
+}
+
+#print-root .a4-sheet:last-child {
+page-break-after: auto;
+break-after: auto;
+}
+}
+
+/* ----------------------------------------------------------------------------
+9. KEYFRAME ANIMATIONS & RESPONSIVE REFINEMENTS
+---------------------------------------------------------------------------- */
+@keyframes fadeIn {
+from { opacity: 0; }
+to   { opacity: 1; }
+}
+
+@keyframes modalScaleIn {
+from {
+opacity: 0;
+transform: scale(0.95) translateY(6px);
+}
+to {
+opacity: 1;
+transform: scale(1) translateY(0);
+}
+}
+
+@keyframes slideInRight {
+from {
+opacity: 0;
+transform: translateX(18px);
+}
+to {
+opacity: 1;
+transform: translateX(0);
+}
+}
+
+@keyframes spin {
+to { transform: rotate(360deg); }
+}
+
+@media (max-width: 640px) {
+.a4-viewport {
+padding: 0.75rem;
+}
+.modal-panel {
+max-height: 95vh;
+border-radius: 1.25rem;
+}
+}
