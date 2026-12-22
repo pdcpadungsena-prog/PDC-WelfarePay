@@ -129,6 +129,7 @@
         line-height: 1.22;
         min-height: 19px;
         text-align: center !important;
+        text-indent: 0 !important;
         vertical-align: baseline;
         color: #000000 !important;
         font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
@@ -136,6 +137,7 @@
       .doc-field.grow {
         flex: 1 1 0%;
         min-width: 32px;
+        text-indent: 0 !important;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -153,6 +155,7 @@
         background: #ffffff;
         vertical-align: middle;
         margin: 0 5px;
+        text-indent: 0 !important;
         font-family: Arial, sans-serif;
         font-size: 12px;
         font-weight: 700;
@@ -177,6 +180,7 @@
         position: relative;
         vertical-align: bottom;
         min-width: 165px;
+        text-indent: 0 !important;
       }
       .doc-sig-img {
         position: absolute;
@@ -231,6 +235,7 @@
         min-height: 21px;
         padding: 0 6px 1px 6px;
         text-align: center !important;
+        text-indent: 0 !important;
         font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
         color: #000000 !important;
       }
@@ -363,7 +368,20 @@
       'doc-field',
       bold ? 'doc-field-bold' : ''
     ].filter(Boolean).join(' ');
-    return `<span class="${cls}" style="min-width:${minWidthPx}px;text-align:center;">${content}</span>`;
+    return `<span class="${cls}" style="min-width:${minWidthPx}px;text-align:center;text-indent:0;">${content}</span>`;
+  }
+
+  /**
+   * สร้างช่องเส้นประแบบยืดเต็มพื้นที่ที่เหลือในบรรทัด Flex (ช่วยจัดขอบขวาเสมอกันและไม่ล้นกระดาษ A4)
+   */
+  function dfGrow(value, minWidthPx = 40, bold = false, flexWeight = 1) {
+    const raw = value === null || value === undefined ? '' : String(value).trim();
+    const content = raw !== '' ? esc(raw) : '&nbsp;';
+    const cls = [
+      'doc-field grow',
+      bold ? 'doc-field-bold' : ''
+    ].filter(Boolean).join(' ');
+    return `<span class="${cls}" style="flex:${flexWeight} 1 0%;min-width:${minWidthPx}px;text-align:center;text-indent:0;">${content}</span>`;
   }
 
   /**
@@ -904,7 +922,7 @@
         <div>(ลงชื่อ) ${sigLine(d.borrowerSigData, d.showDigitalSig, 175)} ผู้กู้</div>
         <div style="padding-left:38px;">(${df(d.fullName, 170)})</div>
         <div style="margin-top:8px;">(ลงชื่อ) ${sigLine(chairmanSig, true, 175)} ประธานกรรมการ</div>
-        <div style="padding-left:66px;">(${esc(chairmanDisplayName)})</div>
+        <div style="padding-left:38px;">(<span style="display:inline-block;min-width:170px;text-align:center;text-indent:0;">${esc(chairmanDisplayName)}</span>)</div>
       </div>
 
       <!-- ข้อความรับรองของพยาน -->
@@ -987,7 +1005,7 @@
         <div>(ลงชื่อ) ${sigLine(d.guarantorSigData, d.showDigitalSig, 175)} ผู้ค้ำประกัน</div>
         <div style="padding-left:38px;">(${df(d.guarantorName, 170)})</div>
         <div style="margin-top:8px;">(ลงชื่อ) ${sigLine(chairmanSig, true, 175)} ประธานกรรมการ</div>
-        <div style="padding-left:66px;">(${esc(chairmanDisplayName)})</div>
+        <div style="padding-left:38px;">(<span style="display:inline-block;min-width:170px;text-align:center;text-indent:0;">${esc(chairmanDisplayName)}</span>)</div>
       </div>
 
       <!-- ข้อความรับรองของพยาน (คงตามแบบฟอร์มต้นฉบับ) -->
