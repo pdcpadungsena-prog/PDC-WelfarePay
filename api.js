@@ -199,6 +199,18 @@
     }
   }
 
+  async function getPublicConfig() {
+    try {
+      return await callRpc('rpc_get_public_config', {}, { requireToken: false, silentAuthError: true });
+    } catch (err) {
+      return { ok: false, allowSelfRegistration: true, requireInviteCode: true, minPasswordLength: 6 };
+    }
+  }
+
+  async function registerMember(payload) {
+    return callRpc('rpc_register_member', { p_payload: payload }, { requireToken: false, silentAuthError: true });
+  }
+
   async function login(username, password) {
     const res = await callRpc(
       'rpc_login',
@@ -332,6 +344,14 @@
 
   async function adminUpdateSystemSettings(payload) {
     return callRpc('rpc_admin_update_system_settings', { p_payload: payload });
+  }
+
+  async function adminReviewRegistration(memberId, decision, payload = {}) {
+    return callRpc('rpc_admin_review_registration', {
+      p_member_id: memberId,
+      p_decision: decision,
+      p_payload: payload || {}
+    });
   }
 
   // --- 3.4 Chairman RPCs ---
@@ -496,7 +516,7 @@
    * - ช่อง 10 (netPayable): รวมชำระสุทธิ = 4 + 7
    */
   function computeLedger(members, loans) {
-    const activeMembers = (members || []).filter(m => m.status !== 'resigned');
+    const activeMembers = (members || []).filter(m => m.status === 'active');
     const activeLoans = (loans || []).filter(l => l.status === 'active' && Number(l.remaining) > 0);
     const rows = [];
     let runningNo = 1;
@@ -940,12 +960,11 @@
     clearSession,
     getRolePage,
     requireAuth,
-    startInactivityMonitor,
-    stopInactivityMonitor,
-
-    // RPC API Methods (ครบทั้ง 18 ฟังก์ชัน)
+    // RPC API Methods (ครบทั้ง 25 ฟังก์ชัน)
     api: {
       healthCheck,
+      getPublicConfig,
+      registerMember,
       login,
       logout,
       validateSession,
@@ -956,6 +975,7 @@
       cancelLoanRequest,
       adminVerifyRequest,
       adminUpsertMember,
+      adminReviewRegistration,
       adminResetMemberPassword,
       adminAdjustSavings,
       adminUpdateLedger,
