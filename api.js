@@ -48,6 +48,12 @@
   let _inactivityBound = false;
   let _confirmCallback = null;
   let _pwModalState = { forced: false, minLength: 6, onSuccess: null };
+  let _deferredInstallPrompt = null;
+  let _swRegistration = null;
+  let _notifPollTimer = null;
+  let _notifItems = [];
+  let _notifUnread = 0;
+  let _lastSeenNotifId = 0;
 
   function getSupabaseClient() {
     if (_sbClient) return _sbClient;
@@ -377,6 +383,19 @@
     });
   }
 
+  // --- 3.5 Notification RPCs ---
+  async function getNotifications() {
+    return callRpc('rpc_get_notifications', {}, { requireToken: true, silentAuthError: true });
+  }
+
+  async function markNotificationsRead(notifId = null) {
+    return callRpc(
+      'rpc_mark_notifications_read',
+      { p_notif_id: notifId },
+      { requireToken: true, silentAuthError: true }
+    );
+  }
+
   // ==========================================================================
   // 4. ROLE-BASED ROUTE GUARD (ตรวจสิทธิ์ก่อนโหลดข้อมูลเข้าหน้า member/admin/chairman)
   // ==========================================================================
@@ -403,6 +422,7 @@
       }
 
       startInactivityMonitor();
+      initNotificationCenter();
 
       // บังคับเปลี่ยนรหัสผ่านทันทีหากเป็นบัญชีที่ยังใช้รหัสผ่านเริ่มต้น (ใช้ได้ครบทุกหน้า member/admin/chairman)
       if (res.currentUser.mustChangePassword) {
@@ -957,6 +977,352 @@
   }
 
   // ==========================================================================
+  // 6.5 PWA INSTALLER, SERVICE WORKER & REAL-TIME NOTIFICATION CENTER
+  // ==========================================================================
+  function isStandaloneMode() {
+    return (
+      (global.matchMedia && global.matchMedia('(display-mode: standalone)').matches) ||
+      Boolean(global.navigator && global.navigator.standalone)
+    );
+  }
+
+  function isIOSDevice() {
+    return /iphone|ipad|ipod/i.test(global.navigator.userAgent || '');
+  }
+
+  async function registerServiceWorker() {
+    try {
+      const proto = String(global.location.protocol || '');
+      if (proto !== 'https:' && proto !== 'http:') return;
+      if (!('serviceWorker' in global.navigator)) return;
+      _swRegistration = await global.navigator.serviceWorker.register('./sw.js');
+    } catch (err) {
+      // ข้ามเงียบๆ หากเปิดผ่านไฟล์เครื่องตรงๆ (file://)
+    }
+  }
+
+  function injectInstallButton() {
+    if (isStandaloneMode()) return;
+    if (document.getElementById('pdc-pwa-install-btn')) return;
+
+    const refreshBtn = document.getElementById('btn-refresh-data');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'pdc-pwa-install-btn';
+    btn.title = 'ติดตั้งแอปลงหน้าจอโฮม (PWA)';
+
+    if (refreshBtn && refreshBtn.parentElement) {
+      btn.className = 'p-2.5 sm:px-3.5 sm:py-2 rounded-xl border border-bankBlue-300 bg-bankBlue-50 hover:bg-bankBlue-100 text-bankBlue-700 text-xs font-bold flex items-center gap-1.5 transition';
+      btn.innerHTML = '<i data-lucide="smartphone" class="w-4 h-4"></i><span class="hidden xl:inline">ติดตั้งแอป</span>';
+      refreshBtn.parentElement.insertBefore(btn, refreshBtn);
+    } else {
+      // หน้า index.html: แสดงปุ่มลอยมุมขวาล่าง
+      btn.className = 'no-print fixed bottom-4 right-4 z-40 btn-primary py-2.5 px-4 text-xs shadow-xl';
+      btn.innerHTML = '<i data-lucide="download" class="w-4 h-4"></i><span>ติดตั้งเป็นแอป (PWA)</span>';
+      document.body.appendChild(btn);
+    }
+
+    btn.addEventListener('click', triggerPwaInstall);
+    if (global.lucide) global.lucide.createIcons();
+  }
+
+  async function triggerPwaInstall() {
+    if (_deferredInstallPrompt) {
+      _deferredInstallPrompt.prompt();
+      const choice = await _deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        showToast('กำลังติดตั้งแอป PDC WelfarePay ลงบนอุปกรณ์ของคุณ!', 'success');
+        const btn = document.getElementById('pdc-pwa-install-btn');
+        if (btn) btn.remove();
+      }
+      _deferredInstallPrompt = null;
+      return;
+    }
+
+    // คำแนะนำติดตั้งสำหรับ iPhone/iPad (Safari) หรือเบราว์เซอร์ที่ต้องกดผ่านเมนู
+    const desc = isIOSDevice()
+      ? 'สำหรับ iPhone / iPad (Safari): แตะปุ่ม "แชร์" (สี่เหลี่ยมมีลูกศรชี้ขึ้นด้านล่าง) แล้วเลือก "เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)" เพื่อใช้งานแบบแอปเต็มหน้าจอ'
+      : 'คุณสามารถติดตั้งแอปได้จากไอคอนรูปหน้าจอ/เครื่องหมาย (+) ที่มุมขวาของแถบที่อยู่เว็บ หรือกดเมนูเบราว์เซอร์แล้วเลือก "ติดตั้งแอป / เพิ่มลงหน้าจอหลัก"';
+    openConfirmDialog({
+      title: 'วิธีติดตั้งแอป PDC WelfarePay (PWA)',
+      desc,
+      confirmText: 'รับทราบ',
+      onConfirm: () => {}
+    });
+  }
+
+  function playNotificationChime() {
+    try {
+      const AudioCtx = global.AudioContext || global.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      [880, 1174.66].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.11 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 0.24);
+      });
+    } catch (e) {
+      // ข้ามหากเบราว์เซอร์บล็อกเสียงก่อนมีการคลิก
+    }
+  }
+
+  async function requestDeviceNotificationPermission() {
+    if (!('Notification' in global)) {
+      showToast('เบราว์เซอร์นี้ยังไม่รองรับการแจ้งเตือนบนหน้าจออุปกรณ์ (แต่แจ้งเตือนกระดิ่งในแอปยังทำงานปกติ)', 'warning');
+      return 'unsupported';
+    }
+    try {
+      const perm = await global.Notification.requestPermission();
+      updateNotifPermUI();
+      if (perm === 'granted') {
+        showToast('เปิดการแจ้งเตือนบนอุปกรณ์เรียบร้อยแล้ว!', 'success');
+        await showDeviceNotification(
+          'เปิดใช้งานแจ้งเตือน PDC WelfarePay แล้ว',
+          'ระบบจะแจ้งเตือนทันทีเมื่อมีคำขอกู้ การอนุมัติ หรือการปิดงวดบัญชีใหม่'
+        );
+      } else if (perm === 'denied') {
+        showToast('คุณได้ปิดสิทธิ์แจ้งเตือนไว้ สามารถเปิดใหม่ได้ในการตั้งค่าเบราว์เซอร์', 'warning');
+      }
+      return perm;
+    } catch (err) {
+      return 'default';
+    }
+  }
+
+  async function showDeviceNotification(title, body, targetUrl = '') {
+    if (!('Notification' in global) || global.Notification.permission !== 'granted') return;
+    const opts = {
+      body: String(body || ''),
+      icon: './icon.svg',
+      badge: './icon.svg',
+      vibrate: [150, 80, 150],
+      data: { url: targetUrl || global.location.href }
+    };
+    try {
+      if (_swRegistration && typeof _swRegistration.showNotification === 'function') {
+        await _swRegistration.showNotification(title, opts);
+      } else {
+        new global.Notification(title, opts);
+      }
+    } catch (e) {
+      // ข้ามหากระบบปฏิบัติการจำกัดการแสดงผล
+    }
+  }
+
+  function ensureNotificationDrawer() {
+    let drawer = document.getElementById('pdc-notif-modal');
+    if (drawer) return drawer;
+
+    drawer = document.createElement('div');
+    drawer.id = 'pdc-notif-modal';
+    drawer.className = 'modal-overlay hidden no-print';
+    drawer.innerHTML = `
+      <div class="modal-panel max-w-md">
+        <div class="px-5 py-4 hero-gradient text-white flex items-center justify-between gap-2">
+          <h3 class="font-bold text-base flex items-center gap-2">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span>ศูนย์การแจ้งเตือน</span>
+          </h3>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="pdc-notif-mark-all" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-semibold transition">อ่านทั้งหมด</button>
+            <button type="button" id="pdc-notif-close" class="p-1.5 rounded-xl hover:bg-white/20"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+        </div>
+
+        <div id="pdc-notif-perm-bar" class="px-5 py-3 bg-sky-50 border-b border-sky-200 flex items-center justify-between gap-2 text-xs">
+          <div class="text-sky-950 font-medium leading-snug">
+            <div class="font-bold">แจ้งเตือนเด้งบนหน้าจออุปกรณ์</div>
+            <div id="pdc-notif-perm-text" class="text-[11px] text-sky-800">เปิดรับแจ้งเตือนเมื่อมีคำขอกู้หรือผลอนุมัติทันที</div>
+          </div>
+          <button type="button" id="pdc-notif-enable-btn" class="btn-blue py-1.5 px-3 text-xs shrink-0">เปิดแจ้งเตือน</button>
+        </div>
+
+        <div id="pdc-notif-list" class="p-4 overflow-y-auto max-h-[60vh] space-y-2.5 custom-scrollbar bg-slate-50"></div>
+      </div>
+    `;
+    document.body.appendChild(drawer);
+
+    document.getElementById('pdc-notif-close').addEventListener('click', () => drawer.classList.add('hidden'));
+    drawer.addEventListener('click', (e) => {
+      if (e.target === drawer) drawer.classList.add('hidden');
+    });
+    document.getElementById('pdc-notif-enable-btn').addEventListener('click', requestDeviceNotificationPermission);
+    document.getElementById('pdc-notif-mark-all').addEventListener('click', async () => {
+      await markNotificationsRead(null);
+      await fetchAndSyncNotifications(true);
+      showToast('ทำเครื่องหมายอ่านแจ้งเตือนทั้งหมดแล้ว', 'info');
+    });
+
+    updateNotifPermUI();
+    return drawer;
+  }
+
+  function updateNotifPermUI() {
+    const bar = document.getElementById('pdc-notif-perm-bar');
+    const txt = document.getElementById('pdc-notif-perm-text');
+    const btn = document.getElementById('pdc-notif-enable-btn');
+    if (!bar || !txt || !btn) return;
+
+    if (!('Notification' in global)) {
+      txt.textContent = 'อุปกรณ์นี้รับแจ้งเตือนผ่านกระดิ่งภายในแอป';
+      btn.classList.add('hidden');
+      return;
+    }
+
+    const perm = global.Notification.permission;
+    if (perm === 'granted') {
+      bar.className = 'px-5 py-2.5 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between gap-2 text-xs';
+      txt.textContent = 'เปิดการแจ้งเตือนบนอุปกรณ์เรียบร้อยแล้ว';
+      btn.classList.add('hidden');
+    } else if (perm === 'denied') {
+      bar.className = 'px-5 py-2.5 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-2 text-xs';
+      txt.textContent = 'แจ้งเตือนถูกปิดไว้ในเบราว์เซอร์ (กรุณาอนุญาตที่ไอคอนแม่กุญแจด้านบน)';
+      btn.classList.add('hidden');
+    } else {
+      btn.classList.remove('hidden');
+    }
+  }
+
+  function renderNotificationList() {
+    const badge = document.getElementById('pdc-notif-badge');
+    if (badge) {
+      badge.textContent = _notifUnread > 99 ? '99+' : String(_notifUnread);
+      badge.classList.toggle('hidden', _notifUnread <= 0);
+    }
+
+    // อัปเดตตัวเลขมุมไอคอนแอป PWA (รองรับ Android / Desktop Chrome / Edge)
+    if (global.navigator && typeof global.navigator.setAppBadge === 'function') {
+      if (_notifUnread > 0) global.navigator.setAppBadge(_notifUnread).catch(() => {});
+      else if (typeof global.navigator.clearAppBadge === 'function') global.navigator.clearAppBadge().catch(() => {});
+    }
+
+    const listEl = document.getElementById('pdc-notif-list');
+    if (!listEl) return;
+
+    if (!_notifItems.length) {
+      listEl.innerHTML = `
+        <div class="p-8 text-center text-xs text-slate-600">
+          ยังไม่มีรายการแจ้งเตือนในขณะนี้
+        </div>
+      `;
+      return;
+    }
+
+    const catStyle = {
+      success: 'border-l-emerald-500 bg-white',
+      warning: 'border-l-amber-500 bg-white',
+      danger: 'border-l-rose-500 bg-white',
+      info: 'border-l-sky-500 bg-white'
+    };
+
+    listEl.innerHTML = _notifItems.map(n => `
+      <button type="button" data-notif-id="${n.id}" data-notif-tab="${esc(n.linkTab || '')}" class="w-full text-left p-3.5 rounded-2xl border border-slate-200 border-l-4 ${catStyle[n.category] || catStyle.info} ${n.isRead ? 'opacity-75' : 'shadow-xs ring-1 ring-sky-200'} hover:bg-sky-50/50 transition space-y-1">
+        <div class="flex items-start justify-between gap-2">
+          <div class="font-bold text-xs text-slate-900">${esc(n.title)}</div>
+          ${!n.isRead ? '<span class="w-2.5 h-2.5 rounded-full bg-bankPink-600 shrink-0 mt-1"></span>' : ''}
+        </div>
+        <div class="text-xs text-slate-700 leading-relaxed">${esc(n.message)}</div>
+        <div class="text-[10px] font-mono text-slate-500">${esc(n.createdAt)}</div>
+      </button>
+    `).join('');
+
+    listEl.querySelectorAll('[data-notif-id]').forEach(itemBtn => {
+      itemBtn.addEventListener('click', async () => {
+        const nid = Number(itemBtn.dataset.notifId);
+        const tab = itemBtn.dataset.notifTab;
+        await markNotificationsRead(nid);
+        document.getElementById('pdc-notif-modal').classList.add('hidden');
+        if (tab) {
+          const tabBtn = document.querySelector(`[data-tab="${tab}"]`);
+          if (tabBtn) tabBtn.click();
+        }
+        await fetchAndSyncNotifications(true);
+      });
+    });
+  }
+
+  async function fetchAndSyncNotifications(silent = false) {
+    if (!getToken()) return;
+    try {
+      const res = await getNotifications();
+      if (!res || !res.ok) return;
+
+      const items = Array.isArray(res.items) ? res.items : [];
+      const newestId = items.length ? Number(items[0].id || 0) : 0;
+
+      // หากมีแจ้งเตือนใหม่เข้ามาหลังจากโหลดครั้งแรก ให้แสดง Toast + เสียงเตือน + แจ้งเตือนบนอุปกรณ์
+      if (!silent && _lastSeenNotifId > 0 && newestId > _lastSeenNotifId) {
+        const freshList = items.filter(n => Number(n.id) > _lastSeenNotifId && !n.isRead);
+        if (freshList.length) {
+          const top = freshList[0];
+          playNotificationChime();
+          showToast(`${top.title}: ${top.message}`, top.category === 'danger' ? 'error' : (top.category || 'info'), 5200);
+          showDeviceNotification(top.title, top.message);
+        }
+      }
+
+      if (newestId > _lastSeenNotifId) _lastSeenNotifId = newestId;
+      _notifItems = items;
+      _notifUnread = Number(res.unreadCount || 0);
+      renderNotificationList();
+    } catch (e) {
+      // ข้ามเงียบๆ หากเครือข่ายสะดุดชั่วคราว
+    }
+  }
+
+  function initNotificationCenter() {
+    const refreshBtn = document.getElementById('btn-refresh-data');
+    if (refreshBtn && refreshBtn.parentElement && !document.getElementById('pdc-notif-bell-btn')) {
+      const bell = document.createElement('button');
+      bell.type = 'button';
+      bell.id = 'pdc-notif-bell-btn';
+      bell.title = 'การแจ้งเตือน';
+      bell.className = 'relative p-2.5 sm:px-3 sm:py-2 rounded-xl border border-slate-300 bg-white hover:bg-bankPink-50 hover:border-bankPink-400 text-slate-700 hover:text-bankPink-700 text-xs font-bold flex items-center gap-1.5 transition';
+      bell.innerHTML = `
+        <i data-lucide="bell" class="w-4 h-4"></i>
+        <span id="pdc-notif-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">0</span>
+      `;
+      refreshBtn.parentElement.insertBefore(bell, refreshBtn);
+      bell.addEventListener('click', async () => {
+        const drawer = ensureNotificationDrawer();
+        drawer.classList.remove('hidden');
+        updateNotifPermUI();
+        await fetchAndSyncNotifications(true);
+        if (global.lucide) global.lucide.createIcons();
+      });
+      if (global.lucide) global.lucide.createIcons();
+    }
+
+    fetchAndSyncNotifications(true);
+    if (!_notifPollTimer) {
+      _notifPollTimer = setInterval(() => fetchAndSyncNotifications(false), 25000);
+    }
+  }
+
+  // เริ่มต้น PWA Service Worker และจับเหตุการณ์ปุ่มติดตั้งแอปอัตโนมัติในทุกหน้า
+  global.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    _deferredInstallPrompt = e;
+    injectInstallButton();
+  });
+
+  global.addEventListener('DOMContentLoaded', () => {
+    registerServiceWorker();
+    if (isIOSDevice() && !isStandaloneMode()) {
+      injectInstallButton();
+    }
+  });
+
+  // ==========================================================================
   // 7. EXPORT TO GLOBAL NAMESPACE (window.PDC)
   // ==========================================================================
   global.PDC = {
@@ -998,7 +1364,9 @@
       adminManageRequest,
       adminUpdateSystemSettings,
       chairmanDecideRequest,
-      chairmanLockPeriod
+      chairmanLockPeriod,
+      getNotifications,
+      markNotificationsRead
     },
 
     // Utilities & Ledger
@@ -1021,6 +1389,9 @@
     openConfirmDialog,
     closeConfirmDialog,
     openChangePasswordModal,
-    closeChangePasswordModal
+    closeChangePasswordModal,
+    triggerPwaInstall,
+    requestDeviceNotificationPermission,
+    refreshNotifications: () => fetchAndSyncNotifications(false)
   };
 })(window);
