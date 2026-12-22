@@ -49,6 +49,7 @@
   let _inactivityTimer = null;
   let _inactivityBound = false;
   let _confirmCallback = null;
+  let _pwModalState = { forced: false, minLength: 6, onSuccess: null };
 
   function getSupabaseClient() {
     if (_sbClient) return _sbClient;
@@ -155,6 +156,11 @@
 
     if (error) {
       const msg = String(error.message || '');
+      if (msg.includes('PASSWORD_CHANGE_REQUIRED')) {
+        showToast('กรุณาเปลี่ยนรหัสผ่านเริ่มต้นก่อนดำเนินการต่อ', 'warning');
+        openChangePasswordModal({ forced: true });
+        throw new Error('กรุณาเปลี่ยนรหัสผ่านเริ่มต้นก่อนเข้าใช้งานระบบ');
+      }
       if (
         error.code === '42501' ||
         msg.includes('SESSION_INVALID') ||
@@ -308,6 +314,26 @@
     });
   }
 
+  async function adminUpsertLoan(payload) {
+    return callRpc('rpc_admin_upsert_loan', { p_payload: payload });
+  }
+
+  async function adminDeleteLoan(loanId) {
+    return callRpc('rpc_admin_delete_loan', { p_loan_id: loanId });
+  }
+
+  async function adminManageRequest(reqId, action, note) {
+    return callRpc('rpc_admin_manage_request', {
+      p_req_id: reqId,
+      p_action: action,
+      p_note: note || ''
+    });
+  }
+
+  async function adminUpdateSystemSettings(payload) {
+    return callRpc('rpc_admin_update_system_settings', { p_payload: payload });
+  }
+
   // --- 3.4 Chairman RPCs ---
   async function chairmanDecideRequest(reqId, decision, note, sigData, decidedAt) {
     return callRpc('rpc_chairman_decide_request', {
@@ -351,6 +377,15 @@
       }
 
       startInactivityMonitor();
+
+      // บังคับเปลี่ยนรหัสผ่านทันทีหากเป็นบัญชีที่ยังใช้รหัสผ่านเริ่มต้น (ใช้ได้ครบทุกหน้า member/admin/chairman)
+      if (res.currentUser.mustChangePassword) {
+        const minLen = Number(res.systemSettings?.minPasswordLength) || 6;
+        setTimeout(() => {
+          openChangePasswordModal({ forced: true, minLength: minLen });
+        }, 120);
+      }
+
       return res;
     } catch (err) {
       clearSession();
@@ -610,6 +645,28 @@
     showToast('ส่งออกไฟล์ Excel/CSV ตาราง 16 คอลัมน์เรียบร้อยแล้ว', 'success');
   }
 
+  function exportAuditLogsCSV(auditLogs) {
+    const header = ['วัน-เวลา', 'ผู้ดำเนินการ', 'บทบาท', 'กิจกรรม (Action)', 'รายการอ้างอิง', 'รายละเอียด'];
+    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const lines = [header.map(escapeCsv).join(',')];
+    (auditLogs || []).forEach(a => {
+      lines.push([
+        a.createdAt, a.actorName, a.actorRole, a.action, a.targetId || '-', a.detail || '-'
+      ].map(escapeCsv).join(','));
+    });
+    const stamp = new Date().toISOString().slice(0, 10);
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `PDC_AuditLogs_${stamp}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('ส่งออกไฟล์ประวัติการใช้งาน (Audit Logs CSV) เรียบร้อยแล้ว', 'success');
+  }
+
   // ==========================================================================
   // 6. REUSABLE BANKING UI HELPERS (Toast, Loader, Confirm Modal, Password Modal)
   // ==========================================================================
@@ -742,7 +799,7 @@
       el.innerHTML = `
         <div class="modal-panel max-w-md">
           <div class="px-6 py-4 hero-gradient text-white flex items-center justify-between">
-            <h3 class="font-bold text-base flex items-center gap-2">
+            <h3 id="pdc-pw-title" class="font-bold text-base flex items-center gap-2">
               <i data-lucide="key-round" class="w-5 h-5"></i>
               <span>เปลี่ยนรหัสผ่านบัญชี</span>
             </h3>
@@ -751,43 +808,63 @@
             </button>
           </div>
           <form id="pdc-pw-form" class="p-6 space-y-4">
-            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-medium text-sky-900">
+            <div id="pdc-pw-forced-alert" class="hidden p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 text-xs font-semibold text-amber-950 leading-relaxed">
+              <strong>บังคับตั้งรหัสผ่านใหม่ (เข้าสู่ระบบครั้งแรก / หลังรีเซ็ตรหัส):</strong><br/>
+              เพื่อความปลอดภัยของบัญชี กรุณาเปลี่ยนจากรหัสผ่านเริ่มต้นเป็นรหัสผ่านส่วนตัวของคุณก่อนเข้าใช้งานระบบ
+            </div>
+            <div id="pdc-pw-normal-info" class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-medium text-sky-900">
               เมื่อเปลี่ยนรหัสผ่านสำเร็จ ระบบจะยกเลิกการเข้าสู่ระบบในอุปกรณ์อื่นทั้งหมดโดยอัตโนมัติ
             </div>
             <div>
-              <label class="form-label">รหัสผ่านเดิม *</label>
+              <label class="form-label">รหัสผ่านเดิม (หรือรหัสผ่านเริ่มต้น) *</label>
               <input id="pdc-pw-old" type="password" required autocomplete="current-password" class="form-input" placeholder="กรอกรหัสผ่านเดิม" />
             </div>
             <div>
-              <label class="form-label">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร) *</label>
-              <input id="pdc-pw-new" type="password" required minlength="6" autocomplete="new-password" class="form-input" placeholder="ตั้งรหัสผ่านใหม่" />
+              <label id="pdc-pw-new-label" class="form-label">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร) *</label>
+              <input id="pdc-pw-new" type="password" required minlength="6" autocomplete="new-password" class="form-input" placeholder="ตั้งรหัสผ่านใหม่ที่ไม่ซ้ำรหัสเดิม" />
             </div>
             <div>
               <label class="form-label">ยืนยันรหัสผ่านใหม่ *</label>
               <input id="pdc-pw-confirm" type="password" required minlength="6" autocomplete="new-password" class="form-input" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง" />
             </div>
-            <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
-              <button type="button" id="pdc-pw-cancel" class="btn-outline">ยกเลิก</button>
-              <button type="submit" id="pdc-pw-submit" class="btn-primary">บันทึกรหัสผ่านใหม่</button>
+            <div class="flex items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
+              <button type="button" id="pdc-pw-logout" class="hidden btn-danger text-xs">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>ออกจากระบบ</span>
+              </button>
+              <div class="flex items-center gap-2 ml-auto">
+                <button type="button" id="pdc-pw-cancel" class="btn-outline">ยกเลิก</button>
+                <button type="submit" id="pdc-pw-submit" class="btn-primary">บันทึกรหัสผ่านใหม่</button>
+              </div>
             </div>
           </form>
         </div>
       `;
       document.body.appendChild(el);
-      document.getElementById('pdc-pw-close').addEventListener('click', closeChangePasswordModal);
-      document.getElementById('pdc-pw-cancel').addEventListener('click', closeChangePasswordModal);
+      document.getElementById('pdc-pw-close').addEventListener('click', () => {
+        if (!_pwModalState.forced) closeChangePasswordModal();
+      });
+      document.getElementById('pdc-pw-cancel').addEventListener('click', () => {
+        if (!_pwModalState.forced) closeChangePasswordModal();
+      });
+      document.getElementById('pdc-pw-logout').addEventListener('click', () => logout(true));
       document.getElementById('pdc-pw-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const oldP = document.getElementById('pdc-pw-old').value;
         const newP = document.getElementById('pdc-pw-new').value;
         const cfmP = document.getElementById('pdc-pw-confirm').value;
+        const minLen = _pwModalState.minLength || 6;
 
         if (newP !== cfmP) {
           showToast('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน', 'error');
           return;
         }
-        if (newP.length < 6) {
-          showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร', 'error');
+        if (newP.length < minLen) {
+          showToast(`รหัสผ่านใหม่ต้องมีอย่างน้อย ${minLen} ตัวอักษร`, 'error');
+          return;
+        }
+        if (newP === oldP) {
+          showToast('รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม', 'error');
           return;
         }
 
@@ -800,8 +877,13 @@
             showToast(res?.error || 'เปลี่ยนรหัสผ่านไม่สำเร็จ', 'error');
             return;
           }
+          const cb = _pwModalState.onSuccess;
+          _pwModalState.forced = false;
           closeChangePasswordModal();
-          showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว', 'success');
+          const banner = document.getElementById('must-change-pwd-banner');
+          if (banner) banner.classList.add('hidden');
+          showToast('เปลี่ยนรหัสผ่านใหม่เรียบร้อยแล้ว พร้อมเข้าใช้งานระบบ!', 'success');
+          if (typeof cb === 'function') await cb();
         } catch (err) {
           showToast(err.message || 'เกิดข้อผิดพลาดในการเปลี่ยนรหัสผ่าน', 'error');
         } finally {
@@ -813,16 +895,31 @@
     return el;
   }
 
-  function openChangePasswordModal() {
+  function openChangePasswordModal(options = {}) {
     const el = ensureChangePasswordModal();
+    const forced = Boolean(options && options.forced);
+    const minLength = Math.max(4, Number(options?.minLength) || 6);
+    _pwModalState = { forced, minLength, onSuccess: options?.onSuccess || null };
+
     document.getElementById('pdc-pw-old').value = '';
     document.getElementById('pdc-pw-new').value = '';
     document.getElementById('pdc-pw-confirm').value = '';
+    document.getElementById('pdc-pw-new').minLength = minLength;
+    document.getElementById('pdc-pw-confirm').minLength = minLength;
+    document.getElementById('pdc-pw-new-label').textContent = `รหัสผ่านใหม่ (อย่างน้อย ${minLength} ตัวอักษร) *`;
+
+    document.getElementById('pdc-pw-close').classList.toggle('hidden', forced);
+    document.getElementById('pdc-pw-cancel').classList.toggle('hidden', forced);
+    document.getElementById('pdc-pw-logout').classList.toggle('hidden', !forced);
+    document.getElementById('pdc-pw-forced-alert').classList.toggle('hidden', !forced);
+    document.getElementById('pdc-pw-normal-info').classList.toggle('hidden', forced);
+
     el.classList.remove('hidden');
     if (global.lucide) global.lucide.createIcons();
   }
 
   function closeChangePasswordModal() {
+    if (_pwModalState.forced) return;
     const el = document.getElementById('pdc-password-modal');
     if (el) el.classList.add('hidden');
   }
@@ -864,6 +961,10 @@
       adminUpdateLedger,
       adminSubmitPeriod,
       adminRolloverPeriod,
+      adminUpsertLoan,
+      adminDeleteLoan,
+      adminManageRequest,
+      adminUpdateSystemSettings,
       chairmanDecideRequest,
       chairmanLockPeriod
     },
@@ -880,6 +981,7 @@
     getTxTypeMeta,
     computeLedger,
     exportLedgerCSV,
+    exportAuditLogsCSV,
 
     // UI Helpers
     showToast,
