@@ -6,7 +6,7 @@
    ส่วนประกอบภายในไฟล์:
    1. Supabase Configuration & Client Initialization (Publishable Key Only)
    2. Secure Session Token Management (sessionStorage + Auto-Logout 30 นาที)
-   3. Secure RPC Caller & Error Interceptor (รองรับครบทั้ง 25 RPCs ใน supabase_schema.sql)
+   3. Secure RPC Caller & Error Interceptor (รองรับครบทั้ง 26 RPCs ใน supabase_schema.sql)
    4. Role-Based Route Guard (ป้องกันการเปิดหน้าข้ามบทบาท member / admin / chairman)
    5. Shared Domain Formatters & 16-Column Ledger Engine + CSV Exporter
    6. Reusable Banking UI Helpers (Toast, Global Loader, Confirm Dialog, Change Password Modal)
@@ -15,6 +15,114 @@
 (function (global) {
   'use strict';
 
+  // ==========================================================================
+  // 1. SUPABASE CONFIGURATION & CONSTANTS
+  // ==========================================================================
+  const SUPABASE_CONFIG = {
+    url: 'https://lemfvgrkkrlrkkjapude.supabase.co',
+    publishableKey: 'sb_publishable_YF5TeH9zIQTuESLDMHe6rA_iJkA2vrP'
+  };
+
+  const THAI_MONTHS = [
+    'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+    'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+  ];
+
+  const THAI_MONTHS_SHORT = [
+    'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+    'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+  ];
+
+  const ROLE_PAGES = {
+    member: 'member.html',
+    admin: 'admin.html',
+    chairman: 'chairman.html'
+  };
+
+  const SESSION_TOKEN_KEY = 'PDC_SECURE_SESSION_TOKEN';
+  const SESSION_ROLE_KEY = 'PDC_SECURE_SESSION_ROLE';
+  const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
+
+  let _sbClient = null;
+  let _inactivityTimer = null;
+  let _inactivityBound = false;
+  let _confirmCallback = null;
+  let _pwModalState = { forced: false, minLength: 6, onSuccess: null };
+
+  function getSupabaseClient() {
+    if (_sbClient) return _sbClient;
+    if (!global.supabase || typeof global.supabase.createClient !== 'function') {
+      throw new Error('ไม่พบไลบรารี Supabase SDK กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+    }
+    _sbClient = global.supabase.createClient(
+      SUPABASE_CONFIG.url,
+      SUPABASE_CONFIG.publishableKey,
+      { auth: { persistSession: false, autoRefreshToken: false } }
+    );
+    return _sbClient;
+  }
+
+  // ==========================================================================
+  // 2. SECURE SESSION MANAGEMENT & AUTO-LOGOUT (30 MINUTES)
+  // ==========================================================================
+  function getToken() {
+    try {
+      return global.sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function setToken(token, role) {
+    try {
+      if (token) {
+        global.sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+        if (role) global.sessionStorage.setItem(SESSION_ROLE_KEY, role);
+      } else {
+        global.sessionStorage.removeItem(SESSION_TOKEN_KEY);
+        global.sessionStorage.removeItem(SESSION_ROLE_KEY);
+      }
+    } catch (e) {
+      // ข้ามหากเบราว์เซอร์บล็อก sessionStorage
+    }
+  }
+
+  function clearSession() {
+    setToken('', '');
+    stopInactivityMonitor();
+  }
+
+  function getRolePage(role) {
+    return ROLE_PAGES[role] || 'index.html';
+  }
+
+  function resetInactivityTimer() {
+    if (_inactivityTimer) clearTimeout(_inactivityTimer);
+    if (!getToken()) return;
+    _inactivityTimer = setTimeout(() => {
+      showToast('ไม่มีการใช้งานเกิน 30 นาที ระบบออกจากระบบอัตโนมัติเพื่อความปลอดภัย', 'warning');
+      logout(true);
+    }, INACTIVITY_TIMEOUT_MS);
+  }
+
+  function startInactivityMonitor() {
+    resetInactivityTimer();
+    if (_inactivityBound) return;
+    _inactivityBound = true;
+    ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => {
+      global.addEventListener(ev, resetInactivityTimer, { passive: true });
+    });
+  }
+
+  function stopInactivityMonitor() {
+    if (_inactivityTimer) {
+      clearTimeout(_inactivityTimer);
+      _inactivityTimer = null;
+    }
+  }
+
+  // ==========================================================================
+  // 3. SECURE RPC CALLER (เชื่อมตรงกับฟังก์ชันทั้ง 26 ตัวใน supabase_schema.sql)
   // ==========================================================================
   // 3. SECURE RPC CALLER (เชื่อมตรงกับฟังก์ชันทั้ง 25 ตัวใน supabase_schema.sql)
   // ==========================================================================
@@ -94,6 +202,14 @@
     } catch (err) {
       return { ok: false, allowSelfRegistration: true, requireInviteCode: true, minPasswordLength: 6 };
     }
+  }
+
+  async function verifyInviteCode(code) {
+    return callRpc(
+      'rpc_verify_invite_code',
+      { p_code: String(code || '').trim() },
+      { requireToken: false, silentAuthError: true }
+    );
   }
 
   async function registerMember(payload) {
@@ -855,11 +971,11 @@
     setToken,
     clearSession,
     getRolePage,
-    requireAuth,
-    // RPC API Methods (ครบทั้ง 25 ฟังก์ชัน)
+    // RPC API Methods (ครบทั้ง 26 ฟังก์ชัน)
     api: {
       healthCheck,
       getPublicConfig,
+      verifyInviteCode,
       registerMember,
       login,
       logout,
