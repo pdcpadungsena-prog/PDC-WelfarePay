@@ -22,6 +22,257 @@
   const DEFAULT_COLLEGE_NAME = 'วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ';
 
   // ==========================================================================
+  // 0. AUTO-INJECT OFFICIAL A4 STYLESHEET (ป้องกันสไตล์กระดาษ A4 หายหรือแคชค้าง)
+  // ==========================================================================
+  function injectA4Styles() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById('pdc-a4-official-styles')) return;
+
+    const style = document.createElement('style');
+    style.id = 'pdc-a4-official-styles';
+    style.textContent = `
+      @font-face {
+        font-family: 'TH SarabunPSK';
+        src: local('TH SarabunPSK'), local('THSarabunPSK'), local('TH Sarabun New'), local('THSarabunNew');
+        font-weight: 400;
+        font-style: normal;
+        size-adjust: 138%;
+      }
+      @font-face {
+        font-family: 'TH SarabunPSK';
+        src: local('TH SarabunPSK Bold'), local('THSarabunPSK-Bold'), local('TH Sarabun New Bold'), local('THSarabunNew-Bold');
+        font-weight: 700;
+        font-style: normal;
+        size-adjust: 138%;
+      }
+      .a4-viewport {
+        background: #cbd5e1 !important;
+        border-radius: 1.25rem;
+        padding: 1.25rem;
+        overflow: auto;
+        border: 1px solid #94a3b8;
+      }
+      .a4-scale-container {
+        position: relative;
+        margin: 0 auto;
+      }
+      .a4-scale-inner {
+        transform-origin: top left !important;
+        width: 210mm !important;
+      }
+      .a4-sheet {
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        max-height: 297mm !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
+        font-size: 14px !important;
+        line-height: 1.52 !important;
+        padding: 15mm 18mm 14mm 20mm !important;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+        position: relative;
+        text-align: left;
+        overflow: hidden;
+        margin: 0 auto;
+        box-sizing: border-box;
+      }
+      .a4-sheet * {
+        box-sizing: border-box;
+      }
+      .a4-title-center {
+        text-align: center !important;
+        font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
+        font-size: 16.5px !important;
+        font-weight: 700 !important;
+        line-height: 1.45 !important;
+        margin-bottom: 10px;
+      }
+      .a4-header-right {
+        width: 56%;
+        margin-left: auto;
+        margin-bottom: 12px;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+      .a4-flex-row {
+        display: flex !important;
+        align-items: baseline;
+        width: 100%;
+        margin-bottom: 4px;
+        line-height: 1.5;
+        gap: 3px;
+      }
+      .a4-flex-row.indent {
+        padding-left: 1.8cm;
+      }
+      .a4-nowrap {
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .a4-row {
+        margin-bottom: 4px;
+        line-height: 1.5;
+      }
+      .a4-indent {
+        text-indent: 1.8cm;
+      }
+      .a4-indent-sm {
+        text-indent: 1cm;
+      }
+      .doc-field {
+        display: inline-block !important;
+        border-bottom: 1px dotted #1f2937 !important;
+        padding: 0 5px 1px 5px;
+        margin: 0 1px;
+        line-height: 1.22;
+        min-height: 19px;
+        text-align: center !important;
+        vertical-align: baseline;
+        color: #000000 !important;
+        font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
+      }
+      .doc-field.grow {
+        flex: 1 1 0%;
+        min-width: 32px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .doc-field-bold {
+        font-weight: 700 !important;
+      }
+      .doc-checkbox {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 15px;
+        height: 15px;
+        border: 1.3px solid #000000 !important;
+        background: #ffffff;
+        vertical-align: middle;
+        margin: 0 5px;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1;
+        color: #000000;
+        flex-shrink: 0;
+      }
+      .doc-checkbox.checked::after {
+        content: '✓';
+      }
+      .doc-clause {
+        margin-top: 3px;
+        margin-bottom: 4px;
+        line-height: 1.5;
+        text-indent: 1.6cm;
+        word-break: break-word;
+      }
+      .doc-sig-line-wrap {
+        display: inline-flex !important;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        vertical-align: bottom;
+        min-width: 165px;
+      }
+      .doc-sig-img {
+        position: absolute;
+        bottom: 2px;
+        left: 50%;
+        transform: translateX(-50%);
+        max-height: 44px;
+        max-width: 165px;
+        object-fit: contain;
+        pointer-events: none;
+      }
+      .doc-sig-dots {
+        display: inline-block !important;
+        width: 100%;
+        border-bottom: 1px dotted #1f2937 !important;
+        height: 20px;
+      }
+      .doc-sig-block-right {
+        width: 60%;
+        margin-left: auto;
+        margin-top: 12px;
+        line-height: 1.5;
+      }
+      .doc-review-split {
+        display: grid !important;
+        grid-template-columns: 44% 56%;
+        gap: 10px;
+        align-items: start;
+        margin-top: 8px;
+      }
+      .doc-obligation-list {
+        font-size: 13.8px;
+        line-height: 1.62;
+        padding-top: 2px;
+      }
+      .doc-committee-sigs {
+        font-size: 13.8px;
+        line-height: 1.48;
+      }
+      .doc-committee-sigs .sig-row {
+        margin-bottom: 6px;
+      }
+      .doc-chairman-section {
+        margin-top: 14px;
+        padding-top: 4px;
+        line-height: 1.52;
+      }
+      .doc-dotted-line {
+        display: block !important;
+        width: 100%;
+        border-bottom: 1px dotted #1f2937 !important;
+        min-height: 21px;
+        padding: 0 6px 1px 6px;
+        text-align: center !important;
+        font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
+        color: #000000 !important;
+      }
+      #print-root {
+        display: none;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      @media print {
+        .no-print { display: none !important; }
+        html, body {
+          margin: 0 !important;
+          padding: 0 !important;
+          background: #ffffff !important;
+          width: 210mm !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        #print-root { display: block !important; }
+        #print-root .a4-sheet {
+          box-shadow: none !important;
+          margin: 0 !important;
+          page-break-after: always;
+          break-after: page;
+        }
+        #print-root .a4-sheet:last-child {
+          page-break-after: auto;
+          break-after: auto;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.head) injectA4Styles();
+    else document.addEventListener('DOMContentLoaded', injectA4Styles);
+  }
+
+  // ==========================================================================
   // 1. SAFE FORMATTERS & THAI BAHT TEXT CONVERTER
   // ==========================================================================
   function esc(str) {
@@ -783,6 +1034,79 @@
       <div style="text-align:center;font-size:12px;margin-bottom:8px;">ประจำเดือน ${esc(creditorMonth)} พ.ศ. ${esc(year)} (กรณีเจ้าหนี้)</div>
 
       <table style="width:100%;border-collapse:collapse;font-size:10px;text-align:right;" border="1">
+        <thead>
+          <tr style="background:#f1f5f9;text-align:center;font-weight:700;">
+            <th rowspan="2" style="padding:3px;">ที่</th>
+            <th rowspan="2" style="padding:3px;min-width:110px;">ชื่อ - สกุล</th>
+            <th colspan="7" style="padding:3px;">ลูกหนี้</th>
+            <th colspan="3" style="padding:3px;">เจ้าหนี้</th>
+            <th rowspan="2" style="padding:3px;">สถานะ<br/>9=(8-5)</th>
+            <th rowspan="2" style="padding:3px;">รวมชำระสุทธิ<br/>10=(4+7)</th>
+          </tr>
+          <tr style="background:#f8fafc;text-align:center;font-weight:700;">
+            <th style="padding:2px;">ประเภท</th>
+            <th style="padding:2px;">ต้นยกมา<br/>(1)</th>
+            <th style="padding:2px;">งวดที่</th>
+            <th style="padding:2px;">ชำระต้น<br/>(2)</th>
+            <th style="padding:2px;">ดอกเบี้ย<br/>(3)</th>
+            <th style="padding:2px;">รวมชำระ<br/>4=(2+3)</th>
+            <th style="padding:2px;">ต้นยกไป<br/>5=(1-2)</th>
+            <th style="padding:2px;">สะสมยกมา<br/>(6)</th>
+            <th style="padding:2px;">ส่งเดือนนี้<br/>(7)</th>
+            <th style="padding:2px;">สะสมยกไป<br/>8=(6+7)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${(rows || []).map(r => `
+            <tr>
+              <td style="padding:2px 3px;text-align:center;">${esc(r.no)}</td>
+              <td style="padding:2px 4px;text-align:left;white-space:nowrap;">${esc((r.member?.prefix || '') + (r.member?.fullNameOnly || ''))}</td>
+              <td style="padding:2px 3px;text-align:center;">${esc(r.loanType)}</td>
+              <td style="padding:2px 3px;">${r.pBF ? fmt(r.pBF) : '—'}</td>
+              <td style="padding:2px 3px;text-align:center;">${esc(r.inst)}</td>
+              <td style="padding:2px 3px;">${r.pPaid ? fmt(r.pPaid) : '—'}</td>
+              <td style="padding:2px 3px;">${r.interest ? fmt(r.interest, 2) : '—'}</td>
+              <td style="padding:2px 3px;">${r.debtPay ? fmt(r.debtPay, 2) : '—'}</td>
+              <td style="padding:2px 3px;">${r.pCF ? fmt(r.pCF) : '—'}</td>
+              <td style="padding:2px 3px;">${r.isPrimary ? fmt(r.sBF) : ''}</td>
+              <td style="padding:2px 3px;">${r.isPrimary ? fmt(r.sPaid) : ''}</td>
+              <td style="padding:2px 3px;">${r.isPrimary ? fmt(r.sCF) : ''}</td>
+              <td style="padding:2px 3px;">${fmt(r.statusNet)}</td>
+              <td style="padding:2px 3px;font-weight:700;">${fmt(r.netPayable, 2)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+        <tfoot>
+          <tr style="background:#f1f5f9;font-weight:700;">
+            <td colspan="3" style="padding:3px;text-align:center;">รวมทั้งสิ้น</td>
+            <td style="padding:3px;">${fmt(totals?.pBF)}</td>
+            <td style="padding:3px;"></td>
+            <td style="padding:3px;">${fmt(totals?.pPaid)}</td>
+            <td style="padding:3px;">${fmt(totals?.interest, 2)}</td>
+            <td style="padding:3px;">${fmt(totals?.debtPay, 2)}</td>
+            <td style="padding:3px;">${fmt(totals?.pCF)}</td>
+            <td style="padding:3px;">${fmt(totals?.sBF)}</td>
+            <td style="padding:3px;">${fmt(totals?.sPaid)}</td>
+            <td style="padding:3px;">${fmt(totals?.sCF)}</td>
+            <td style="padding:3px;">${fmt(totals?.statusNet)}</td>
+            <td style="padding:3px;">${fmt(totals?.netPayable, 2)}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      ${guarantorLoans.length ? `
+      <div style="margin-top:10px;font-size:11px;">
+        <div style="font-weight:700;margin-bottom:3px;">รายการค้ำประกันที่ยังมีผลจนถึงเดือน ${esc(creditorMonth)} พ.ศ. ${esc(year)}</div>
+        ${guarantorLoans.map((l, i) => `
+          <div>${i + 1}. ${esc(l.guarantorName)} ค้ำประกัน ${esc(getBorrowerName(l.memberId))} จำนวน ${fmt(l.guaranteedAmount || l.remaining)} บาท (${l.type === 'emergency' ? 'ฉุกเฉิน' : 'ปกติ'})</div>
+        `).join('')}
+      </div>
+      ` : ''}
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px;text-align:center;font-size:12px;">
+        <div>
+          <div>ลงชื่อ..............................................................ผู้ทำบัญชี</div>
+          <div style="margin-top:2px;">(${esc(period?.preparedBy || 'นางสาวอัสมา สุดศรี')})</div>
           <div>เหรัญญิก</div>
         </div>
         <div>
@@ -791,7 +1115,7 @@
           <div>คณะกรรมการ</div>
         </div>
       </div>
-      <div style="text-align:center;margin-top:18px;font-size:14pt;">
+      <div style="text-align:center;margin-top:18px;font-size:12px;">
         <div>ลงชื่อ..............................................................</div>
         <div style="margin-top:2px;">(${esc(period?.approvedBy || DEFAULT_CHAIRMAN_NAME)})</div>
         <div>ประธานสวัสดิการครู</div>
@@ -808,12 +1132,13 @@
    * หุ้มกระดาษ A4 สำหรับการแสดงตัวอย่างแบบย่อ-ขยายบนหน้าจอ (ไม่กระทบตอนสั่งพิมพ์)
    */
   function wrapScaledA4(sheetHtml, zoom = 0.72) {
+    injectA4Styles();
     const z = Math.min(1.15, Math.max(0.35, Number(zoom) || 0.72));
     const widthPx = Math.round(794 * z);
     const heightPx = Math.round(1123 * z);
     return `
       <div class="a4-scale-container" style="width:${widthPx}px;min-height:${heightPx}px;margin:0 auto;">
-        <div class="a4-scale-inner" style="transform:scale(${z});width:210mm;">
+        <div class="a4-scale-inner" style="transform:scale(${z});transform-origin:top left;width:210mm;">
           ${sheetHtml}
         </div>
       </div>
@@ -834,6 +1159,7 @@
    * สั่งพิมพ์หรือบันทึกเป็น PDF ชุดเอกสารคำขอกู้ทั้งชุด (แผ่นที่ 1 + สัญญากู้ + สัญญาค้ำถ้ามี)
    */
   function printDocumentSet(formData, reviewMeta = {}, options = {}) {
+    injectA4Styles();
     const { onlyDoc = 'all' } = options;
     const d = normalizeFormData(formData);
     const pages = [];
@@ -859,6 +1185,7 @@
    * สั่งพิมพ์รายงานบัญชีคุมประจำเดือน 16 คอลัมน์
    */
   function printMonthlyLedgerReport(rows, totals, period, activeLoans = [], members = []) {
+    injectA4Styles();
     const root = ensurePrintRoot();
     root.innerHTML = buildMonthlyLedgerReportHTML(rows, totals, period, activeLoans, members);
     setTimeout(() => {
