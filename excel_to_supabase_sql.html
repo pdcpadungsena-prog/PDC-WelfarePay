@@ -51,7 +51,7 @@
           <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">
             PDC <span class="text-bankBlue-600">Excel</span> &rarr; <span class="text-bankPink-600">Supabase SQL</span>
           </h1>
-          <p class="text-[11px] text-slate-500">เครื่องมือดึงข้อมูลสมาชิกจริงจากชีต ธ.ค.69 เพื่อนำเข้าฐานข้อมูล Supabase (ประมวลผลในเครื่อง 100%)</p>
+          <p class="text-[11px] text-slate-500">เครื่องมือดึงข้อมูลสมาชิกจริงจากชีต Excel เพื่อนำเข้าฐานข้อมูล Supabase (ประมวลผลในเครื่อง 100%)</p>
         </div>
       </div>
 
@@ -72,7 +72,7 @@
             <span class="w-6 h-6 rounded-full hero-gradient text-white text-xs font-bold flex items-center justify-center">1</span>
             <span>เลือกไฟล์ Excel สวัสดิการของคุณ (<code>สวัสดิการ ปี66-67-68-69.xlsx</code>)</span>
           </h2>
-          <p class="text-xs text-slate-500 mt-0.5">ระบบจะอ่านชีตล่าสุดให้อัตโนมัติ แยกบัญชีเงินสะสม สัญญาปกติ สัญญาฉุกเฉิน และตรวจสอบจุดที่เลขงวดคลาดเคลื่อน</p>
+          <p class="text-xs text-slate-500 mt-0.5">ระบบจะอ่านเฉพาะตารางบัญชีคุม 16 คอลัมน์หลัก (หยุดที่แถว "รวม" ไม่ดึงตารางผู้ประสงค์กู้ด้านล่างมาซ้ำ)</p>
         </div>
         <button type="button" id="btn-load-sample" class="px-3.5 py-2 rounded-xl border border-bankBlue-200 bg-bankBlue-50 hover:bg-bankBlue-100 text-bankBlue-700 text-xs font-semibold flex items-center gap-1.5 transition">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
@@ -91,7 +91,6 @@
 
       <!-- Sheet & Opening Period Selector -->
       <div id="sheet-controls" class="hidden space-y-3 pt-3 border-t border-slate-100 text-xs">
-        <!-- โหมดการนำเข้าข้อมูล (เลือกได้ 3 รูปแบบ) -->
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="font-bold text-slate-800">เลือกรูปแบบการนำเข้า (Import Mode)</div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -162,11 +161,11 @@
         </div>
       </div>
 
-      <!-- Warning Box for detected typos (like 31/42) -->
+      <!-- Warning Box for detected typos / duplicate loans -->
       <div id="anomaly-box" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1.5">
         <div class="font-bold flex items-center gap-1.5">
           <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
-          <span>ตรวจพบจุดที่ควรตรวจสอบก่อนนำเข้า (แก้ไขตัวเลขในตารางด้านล่างได้ทันที)</span>
+          <span>ตรวจพบจุดที่ควรตรวจสอบก่อนนำเข้า (แก้ไขหรือลบแถวในตารางด้านล่างได้ทันที)</span>
         </div>
         <ul id="anomaly-list" class="list-disc pl-5 space-y-0.5 text-[11px]"></ul>
       </div>
@@ -356,7 +355,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // SMART 16-COLUMN PARSER (อ่านโครงสร้างไฟล์สวัสดิการครูโดยอัตโนมัติ)
+      // SMART 16-COLUMN PARSER (หยุดที่แถวรวม ไม่ดึงตารางผู้ประสงค์กู้ด้านล่างมาซ้ำ)
       // -----------------------------------------------------------------------
       function detectSheetMonthYear(sheetName, rows) {
         let creditorIdx = 11;
@@ -372,7 +371,6 @@
         if (mYr2) {
           year = 2500 + parseInt(mYr2[1], 10);
         }
-        // ตรวจสอบซ้ำจากหัวชีตแถวที่ 3-4 (ถ้ามี)
         for (let r = 0; r < Math.min(6, rows.length); r++) {
           const line = rows[r].map(c => String(c ?? '')).join(' ');
           const mYr4 = line.match(/25(\d{2})/);
@@ -400,7 +398,6 @@
         anomalies = [];
         parsedSheetMeta = detectSheetMonthYear(sheetName, rows);
 
-        // ตั้งค่าเดือนงวดถัดไปให้อัตโนมัติ (เช่น ชีต ธ.ค.69 -> งวดถัดไป ลูกหนี้ ธ.ค. / เจ้าหนี้ ม.ค. 2570)
         const nextCreditorIdx = (parsedSheetMeta.creditorMonthIdx + 1) % 12;
         const nextYear = nextCreditorIdx === 0 ? parsedSheetMeta.year + 1 : parsedSheetMeta.year;
         const mode = getImportMode();
@@ -414,7 +411,7 @@
           document.getElementById('next-year').value = String(nextYear);
         }
 
-        // 1. ค้นหาแถวเลขคอลัมน์ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 เพื่อระบุตำแหน่งคอลัมน์แม่นยำ 100%
+        // 1. ค้นหาแถวเลขคอลัมน์ 1, 2, 6, 7 เพื่อระบุตำแหน่งคอลัมน์แม่นยำ 100%
         let headerNumRowIdx = -1;
         let col = {
           no: 0, prefix: 1, firstName: 2, lastName: 3, loanType: 4,
@@ -442,7 +439,6 @@
             col.statusNet = idx7 + 2;
             col.netPayable = idx7 + 3;
             col.loanType = idx1 - 1;
-            // รองรับทั้งรูปแบบ 3 คอลัมน์ (B=คำนำหน้า, C=ชื่อ, D=นามสกุล) และรูปแบบรวมคอลัมน์
             if (idx1 >= 5) {
               col.no = 0; col.prefix = 1; col.firstName = 2; col.lastName = 3;
             } else if (idx1 === 4) {
@@ -455,8 +451,8 @@
         }
 
         const startRow = headerNumRowIdx >= 0 ? headerNumRowIdx + 1 : 8;
-        let lastMember = null;
         let guarantorStartRow = -1;
+        let inMainTable = true;
 
         for (let r = startRow; r < rows.length; r++) {
           const row = rows[r];
@@ -466,16 +462,32 @@
             guarantorStartRow = r + 1;
             break;
           }
-          if (/รวมทั้งสิ้น|^รวม\s|\sรวม\s|ผู้ประสงค์กู้|ลงชื่อ/.test(joined) && !numVal(row[col.no])) {
-            continue;
-          }
 
           const rawNo = String(row[col.no] ?? '').trim();
           const rawPrefix = col.prefix >= 0 ? String(row[col.prefix] ?? '').trim() : '';
           const rawFirst = col.firstName >= 0 ? String(row[col.firstName] ?? '').trim() : '';
           const rawLast = col.lastName >= 0 ? String(row[col.lastName] ?? '').trim() : '';
-          const rawName = [rawFirst, rawLast].filter(Boolean).join(' ').trim();
           const rawLoanType = String(row[col.loanType] ?? '').trim();
+
+          // หยุดอ่านตารางหลักทันทีเมื่อเจอแถว "รวม / รวมทั้งสิ้น / ผู้ประสงค์กู้ / ลงชื่อ"
+          // ป้องกันไม่ให้ดึงตารางย่อย "ผู้ประสงค์กู้" ใต้แถวรวมมาสร้างเป็นสัญญาปกติซ้ำซ้อน
+          const isEndOfMainTable =
+            parsedMembers.length > 0 &&
+            !numVal(rawNo) &&
+            (
+              /รวมทั้งสิ้น|ผู้ประสงค์กู้|ผู้ขอกู้|ผู้ทำบัญชี|ลงชื่อ/.test(joined) ||
+              /^รวม(\s|$)/.test(rawPrefix) ||
+              /^รวม(\s|$)/.test(rawFirst) ||
+              /^รวม(\s|$)/.test(rawLoanType)
+            );
+
+          if (isEndOfMainTable) {
+            inMainTable = false;
+            continue;
+          }
+          if (!inMainTable) continue;
+
+          const rawName = [rawFirst, rawLast].filter(Boolean).join(' ').trim();
           const pBF = numVal(row[col.pBF]);
           const pPaid = numVal(row[col.pPaid]);
           let interest = numVal(row[col.interest]);
@@ -492,15 +504,12 @@
             sCF = sBF + sPaid;
           }
           const netPayable = Math.round((pPaid + interest + sPaid) * 100) / 100;
-
           const rawInst = col.inst >= 0 ? String(row[col.inst] ?? '').trim() : '';
 
-          // ข้ามแถวว่างหรือแถวที่ไม่ใช่ข้อมูลสมาชิก/สัญญา
           if (!rawName && !rawLoanType && pBF === 0 && pCF === 0 && sCF === 0) continue;
 
-          // จับคู่กับสมาชิกเดิมที่อ่านไปแล้วก่อน (กรณี 1 คนมีหลายสัญญา เช่น ปกติ + ฉุกเฉิน)
           const parsedNameObj = splitPrefixAndName(rawPrefix, rawName);
-          if (!parsedNameObj.fullNameOnly || parsedNameObj.fullNameOnly === 'รวม') continue;
+          if (!parsedNameObj.fullNameOnly || /^รวม/.test(parsedNameObj.fullNameOnly)) continue;
 
           let targetMember = parsedMembers.find(m => m.fullNameOnly === parsedNameObj.fullNameOnly) || null;
           if (!targetMember) {
@@ -522,9 +531,7 @@
             targetMember.savings = Math.round(sCF * 100) / 100;
             targetMember.monthlySaving = Math.round(sPaid * 100) / 100;
           }
-          lastMember = targetMember;
 
-          // เก็บข้อมูล Snapshot 16 คอลัมน์ของงวดนี้เพื่อบันทึกลง monthly_ledger_history
           parsedSnapshotRows.push({
             no: rawNo,
             name: `${targetMember.prefix}${targetMember.fullNameOnly}`,
@@ -537,7 +544,6 @@
           parsedTotals.sPaid = Math.round((parsedTotals.sPaid + sPaid) * 100) / 100;
           parsedTotals.netPayable = Math.round((parsedTotals.netPayable + netPayable) * 100) / 100;
 
-          // ตรวจจับสัญญาเงินกู้ที่ยังมียอดคงเหลือยกไป > 0
           if (targetMember && pCF > 0) {
             const isEmergency = /ฉุกเฉิน|ฉ\.ฉ/.test(rawLoanType);
             let paidInst = 1;
@@ -550,18 +556,21 @@
               totalInst = parseInt(mInst[2], 10);
               nextInst = Math.min(totalInst, paidInst + 1);
 
-              // ตรวจจับงวดผิดปกติ เช่น 31/42 แต่ยอดต้นคงเหลือยังมากกว่า 70% ของยอดรวมทั้งหมด
               const estOrig = totalInst * (pPaid || 1000);
               if (!isEmergency && paidInst > totalInst * 0.5 && pCF > estOrig * 0.75) {
                 anomalies.push(
                   `พบเลขงวดที่อาจพิมพ์ผิดของ "${targetMember.prefix}${targetMember.fullNameOnly}" (${rawInst} แต่เงินต้นคงเหลือ ${fmt(pCF)} บาท ส่งต้น ${fmt(pPaid)}/ด.) — แนะนำตรวจสอบและปรับงวดถัดไปในตารางด้านล่าง`
                 );
               }
+            } else {
+              anomalies.push(
+                `แถวสัญญาของ "${targetMember.prefix}${targetMember.fullNameOnly}" (ยอด ${fmt(pCF)} บาท) ไม่มีรูปแบบงวด X/Y ใน Excel — กรุณาตรวจสอบว่าเป็นสัญญาจริงหรือไม่ (ลบออกได้ในตารางข้อ 3)`
+              );
             }
 
             parsedLoans.push({
               id: 'l' + String(parsedLoans.length + 1).padStart(2, '0'),
-              contractNo: `CT-2569-${String(parsedLoans.length + 1).padStart(3, '0')}`,
+              contractNo: `CT-${parsedSheetMeta.year}-${String(parsedLoans.length + 1).padStart(3, '0')}`,
               memberId: targetMember.id,
               type: isEmergency ? 'emergency' : 'normal',
               principal: Math.round(pCF * 100) / 100,
@@ -574,14 +583,23 @@
           }
         }
 
-        // พยายามอ่านส่วนรายการค้ำประกันด้านล่างชีต (ถ้ามี)
+        // ตรวจสอบว่ามีสมาชิกคนใดมีสัญญา "ปกติ" มากกว่า 1 สัญญาหรือไม่ เพื่อแจ้งเตือนก่อนนำเข้า
+        parsedMembers.forEach(m => {
+          const normalLoans = parsedLoans.filter(l => l.memberId === m.id && l.type === 'normal');
+          if (normalLoans.length > 1) {
+            anomalies.push(
+              `พบสมาชิก "${m.prefix}${m.fullNameOnly}" มีสัญญาประเภท "ปกติ" มากกว่า 1 สัญญา (${normalLoans.length} สัญญา) — ตรวจสอบและลบสัญญาซ้ำในตารางข้อ 3 ได้ทันที`
+            );
+          }
+        });
+
+        // อ่านส่วนรายการค้ำประกันด้านล่างชีต (ถ้ามี)
         if (guarantorStartRow > 0) {
           for (let r = guarantorStartRow; r < rows.length; r++) {
             const textRow = rows[r].map(c => String(c ?? '').trim()).filter(Boolean);
             if (!textRow.length) continue;
             if (textRow.some(t => t.includes('ลงชื่อ') || t.includes('ผู้ทำบัญชี'))) break;
             const fullLine = textRow.join(' ');
-            // ลองจับคู่ชื่อผู้ค้ำประกันกับผู้กู้ในสัญญา
             parsedMembers.forEach(gMem => {
               if (fullLine.startsWith(gMem.prefix + gMem.fullNameOnly) || textRow.some(t => t.includes(gMem.fullNameOnly) && textRow.indexOf(t) <= 2)) {
                 parsedLoans.forEach(loan => {
@@ -613,12 +631,10 @@
         document.getElementById('stat-savings').textContent = `฿${fmt(totSavings)}`;
         document.getElementById('stat-debt').textContent = `฿${fmt(totDebt)}`;
 
-        // Anomalies banner
         const ab = document.getElementById('anomaly-box');
         ab.classList.toggle('hidden', anomalies.length === 0);
         document.getElementById('anomaly-list').innerHTML = anomalies.map(a => `<li>${esc(a)}</li>`).join('');
 
-        // Members Table
         const mtbody = document.getElementById('members-preview-tbody');
         mtbody.innerHTML = parsedMembers.map((m, idx) => `
           <tr class="hover:bg-slate-50">
@@ -664,7 +680,6 @@
           });
         });
 
-        // Loans Table
         const ltbody = document.getElementById('loans-preview-tbody');
         ltbody.innerHTML = parsedLoans.length
           ? parsedLoans.map((l, idx) => {
@@ -732,9 +747,6 @@
         const lines = [];
         lines.push('-- ============================================================================');
 
-        // ====================================================================
-        // MODE 3: ARCHIVE ONLY (เก็บเฉพาะประวัติงวดย้อนหลัง ไม่กระทบยอดปัจจุบัน)
-        // ====================================================================
         if (mode === 'archive_only') {
           const arcDebtor = THAI_MONTHS[dIdx];
           const arcCreditor = THAI_MONTHS[cIdx];
@@ -761,9 +773,6 @@
           return;
         }
 
-        // ====================================================================
-        // MODE 2: MONTHLY SYNC (อัปเดตรายเดือนจาก Excel — ไม่ลบรหัสผ่านและประวัติเดิม)
-        // ====================================================================
         if (mode === 'monthly_sync') {
           lines.push('-- PDC WelfarePay — โหมดที่ 2: อัปเดตยอดประจำเดือนจาก Excel (Monthly Sync)');
           lines.push(`-- ชีตที่นำเข้า: ${sheetPeriodLabel} -> เลื่อนงวดระบบไปที่: ลูกหนี้ ${THAI_MONTHS[dIdx]} / เจ้าหนี้ ${THAI_MONTHS[cIdx]} พ.ศ. ${yr}`);
@@ -836,9 +845,6 @@
           return;
         }
 
-        // ====================================================================
-        // MODE 1: INITIAL OPENING BALANCE (ตั้งต้นครั้งแรก)
-        // ====================================================================
         lines.push('-- PDC WelfarePay — โหมดที่ 1: นำเข้าข้อมูลสมาชิกและยอดตั้งต้นครั้งแรก (Opening Balance)');
         lines.push(`-- งวดตั้งต้นใหม่: ลูกหนี้ ${THAI_MONTHS[dIdx]} / เจ้าหนี้ ${THAI_MONTHS[cIdx]} พ.ศ. ${yr}`);
         lines.push(`-- จำนวนสมาชิก: ${parsedMembers.length} ท่าน | สัญญาเงินกู้คงเหลือ: ${parsedLoans.length} สัญญา`);
@@ -913,7 +919,6 @@
             const sel = document.getElementById('sheet-select');
             sel.innerHTML = workbook.SheetNames.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
 
-            // เลือกชีตที่มีปีล่าสุดอัตโนมัติ (รองรับทั้งไฟล์ที่เรียงใหม่ไปเก่า เช่น ธ.ค.69 อยู่หน้าแรก และเรียงเก่าไปใหม่)
             let defaultSheet = workbook.SheetNames[0];
             if (names.length) {
               const extractYr = (s) => { const m = String(s).match(/(\d{2})(?!\d)/); return m ? parseInt(m[1], 10) : 0; };
@@ -965,7 +970,6 @@
         if (window.lucide) window.lucide.createIcons();
       }
 
-      // ตัวอย่างจำลองสำหรับกดทดสอบในหน้า Preview ก่อนอัปโหลดไฟล์จริง
       function loadSampleDemo() {
         parsedMembers = [
           { id: 'm01', memberCode: 'PDC-001', prefix: 'นาย', fullNameOnly: 'ธิภัทร สุวานิช', username: 'chairman', role: 'chairman', position: 'ประธานสวัสดิการครู', savings: 236300, monthlySaving: 2000 },
@@ -976,7 +980,7 @@
           { id: 'l01', contractNo: 'CT-2569-001', memberId: 'm02', type: 'normal', principal: 84000, remaining: 84000, paidInstallments: 4, totalInstallments: 86, monthlyPrincipal: 1000, guarantorName: '' },
           { id: 'l02', contractNo: 'CT-2569-002', memberId: 'm03', type: 'normal', principal: 82400, remaining: 82400, paidInstallments: 1, totalInstallments: 42, monthlyPrincipal: 2000, guarantorName: 'นายธิภัทร สุวานิช' }
         ];
-        anomalies = ['โหมดตัวอย่าง — กรุณาลากไฟล์ "สวัสดิการ ปี66-67-68-69.xlsx" ของคุณมาวางด้านบนเพื่อดึงรายชื่อจริงครบทั้ง 17 ท่าน'];
+        anomalies = ['โหมดตัวอย่าง — กรุณาลากไฟล์ "สวัสดิการ ปี66-67-68-69.xlsx" ของคุณมาวางด้านบนเพื่อดึงรายชื่อจริงครบทั้งหมด'];
         document.getElementById('sheet-controls').classList.remove('hidden');
         document.getElementById('review-section').classList.remove('hidden');
         renderAllTables();
@@ -987,16 +991,14 @@
       window.addEventListener('DOMContentLoaded', () => {
         if (window.lucide) window.lucide.createIcons();
 
-        // เติมรายชื่อเดือนตั้งต้น (ลูกหนี้ ธ.ค. / เจ้าหนี้ ม.ค. 2570)
         const dSel = document.getElementById('next-debtor-month');
         const cSel = document.getElementById('next-creditor-month');
         const opts = THAI_MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
         dSel.innerHTML = opts;
         cSel.innerHTML = opts;
-        dSel.value = '11'; // ธันวาคม
-        cSel.value = '0';  // มกราคม
+        dSel.value = '11';
+        cSel.value = '0';
 
-        // Drop zone & File input
         const dz = document.getElementById('drop-zone');
         const fi = document.getElementById('file-input');
         dz.addEventListener('click', () => fi.click());
@@ -1019,7 +1021,6 @@
 
         document.getElementById('btn-load-sample').addEventListener('click', loadSampleDemo);
 
-        // Copy SQL (ใช้ execCommand เพื่อรองรับทุกเบราว์เซอร์และ iFrame)
         document.getElementById('btn-copy-sql').addEventListener('click', () => {
           const ta = document.getElementById('sql-output');
           ta.select();
@@ -1028,7 +1029,6 @@
           showToast('คัดลอกคำสั่ง SQL ทั้งหมดแล้ว! นำไปวางรันใน Supabase SQL Editor ได้เลย', 'success');
         });
 
-        // Download .sql file
         document.getElementById('btn-download-sql').addEventListener('click', () => {
           const sql = document.getElementById('sql-output').value;
           const mode = getImportMode();
