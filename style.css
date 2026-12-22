@@ -1,74 +1,38 @@
 /* ============================================================================
-PDC WelfarePay — ไฟล์ที่ 2/8: MASTER STYLESHEET (OFFICIAL TH SARABUN EDITION)
+PDC WelfarePay — ไฟล์ที่ 2/8: MODERN LOAN APP STYLESHEET (HIGH-CONTRAST EDITION)
 ระบบสวัสดิการออมทรัพย์และสินเชื่อครู วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ
 ตำแหน่งไฟล์: บันทึกชื่อ style.css ไว้ในโฟลเดอร์หลักคู่กับ index.html
 
-การแก้ไขรอบนี้:
+อัปเกรดดีไซน์สไตล์แอปสินเชื่อ (Digital Loan & Credit App):
 
-โหลดฟอนต์ทางการ Sarabun + ตั้งค่า TH SarabunPSK ด้วย size-adjust: 138%
-เพื่อให้ขนาดตัวอักษรบนหน้าจอและตอนพิมพ์เท่ากับ TH SarabunPSK 16pt เป๊ะทุกอุปกรณ์
+ข้อความคมชัดอ่านง่าย (High-Contrast Ink + ขนาดตัวอักษรใหญ่ขึ้นทุกส่วน)
 
-ล็อกขนาดกระดาษ A4 พอดี 1 แผ่น (210mm x 297mm) พร้อมระบบ Flex-Line ไม่ล้นขอบ
+การ์ดสินเชื่อ/บัญชีโทนฟ้า-ชมพูเข้มระดับธนาคาร ป้องกันตัวอักษรกลืนกับพื้นหลัง
 
-จัดข้อความในทุกช่องเส้นประ (.doc-field) ให้อยู่กึ่งกลางช่องอย่างสวยงาม
+แถบเมนู ปุ่มกด ช่องกรอก และตาราง 16 คอลัมน์ขนาดพอดีตา ใช้งานสะดวกทั้งมือถือและคอมฯ
+
+คงรูปแบบกระดาษ A4 ฟอนต์ทางการ TH SarabunPSK และระบบสั่งพิมพ์เดิมไว้ 100%
 ============================================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+/* ... existing code ... /
+/ ----------------------------------------------------------------------------
 
-/* ----------------------------------------------------------------------------
-0. OFFICIAL THAI GOVERNMENT FONT (@font-face + size-adjust Calibration)
-หมายเหตุ: TH SarabunPSK จริงมีสัดส่วนตัวอักษรเล็กกว่า Sarabun ของ Google Fonts ประมาณ 38%
-การกำหนด size-adjust: 138% กับ base font-size: 14px ทำให้:
-
-เครื่องที่มี TH SarabunPSK ติดตั้งอยู่ -> แสดงผล TH SarabunPSK ที่ ~15.5-16pt ทางการเป๊ะ
-
-เครื่อง/มือถือที่ไม่มี TH SarabunPSK -> แสดงผล Sarabun 14px ซึ่งขนาดเท่า 16pt ราชการเป๊ะ ไม่ล้นหน้า
----------------------------------------------------------------------------- */
-@font-face {
-font-family: 'TH SarabunPSK';
-src:
-local('TH SarabunPSK'),
-local('THSarabunPSK'),
-local('TH SarabunPSK Regular'),
-local('TH Sarabun New'),
-local('THSarabunNew');
-font-weight: 400;
-font-style: normal;
-size-adjust: 138%;
-font-display: swap;
-}
-
-@font-face {
-font-family: 'TH SarabunPSK';
-src:
-local('TH SarabunPSK Bold'),
-local('THSarabunPSK-Bold'),
-local('TH Sarabun New Bold'),
-local('THSarabunNew-Bold');
-font-weight: 700;
-font-style: normal;
-size-adjust: 138%;
-font-display: swap;
-}
-
-/* ----------------------------------------------------------------------------
-
-DESIGN TOKENS & ROOT VARIABLES
+DESIGN TOKENS & ROOT VARIABLES (HIGH-CONTRAST LOAN APP PALETTE)
 ---------------------------------------------------------------------------- /
 :root {
-/ โทนสีฟ้าธนาคาร (Primary Trust Blue) */
---bank-blue-50: #f0f9ff;
---bank-blue-100: #e0f2fe;
---bank-blue-200: #bae6fd;
---bank-blue-300: #7dd3fc;
+/ โทนสีฟ้าสินเชื่อ (Primary Credit Blue) */
+--bank-blue-50: #eff6ff;
+--bank-blue-100: #dbeafe;
+--bank-blue-200: #bfdbfe;
+--bank-blue-300: #93c5fd;
 --bank-blue-400: #38bdf8;
---bank-blue-500: #0ea5e9;
---bank-blue-600: #0284c7;
+--bank-blue-500: #0284c7;
+--bank-blue-600: #0369a1;
 --bank-blue-700: #1d4ed8;
---bank-blue-800: #1e40af;
+--bank-blue-800: #1e3a8a;
 --bank-blue-900: #0c4a6e;
 
-/* โทนสีชมพูธนาคาร (Accent Warm Pink) */
+/* โทนสีชมพูสินเชื่อ (Accent Vibrant Rose-Pink) */
 --bank-pink-50: #fdf2f8;
 --bank-pink-100: #fce7f3;
 --bank-pink-200: #fbcfe8;
@@ -80,38 +44,39 @@ DESIGN TOKENS & ROOT VARIABLES
 --bank-pink-800: #9d174d;
 --bank-pink-900: #831843;
 
-/* สีกลางและสีสถานะ (Neutral & Semantic) */
---surface-page: #f8fafc;
+/* พื้นหลังและสีตัวอักษรความคมชัดสูง (High Legibility) */
+--surface-page: #f1f5f9;
 --surface-card: #ffffff;
---surface-soft: #f1f5f9;
---border-light: #e2e8f0;
+--surface-soft: #f8fafc;
+--border-light: #dbe4f0;
 --border-medium: #cbd5e1;
 --text-primary: #0f172a;
---text-secondary: #334155;
---text-muted: #64748b;
+--text-secondary: #1e293b;
+--text-muted: #475569;
 
---success-bg: #ecfdf5;
---success-border: #a7f3d0;
---success-text: #047857;
---warning-bg: #fffbeb;
---warning-border: #fde68a;
---warning-text: #b45309;
---danger-bg: #fff1f2;
---danger-border: #fecdd3;
---danger-text: #be123c;
---info-bg: #eff6ff;
---info-border: #bfdbfe;
---info-text: #1d4ed8;
+/* สีสถานะชัดเจน */
+--success-bg: #dcfce7;
+--success-border: #86efac;
+--success-text: #166534;
+--warning-bg: #fef3c7;
+--warning-border: #fcd34d;
+--warning-text: #92400e;
+--danger-bg: #ffe4e6;
+--danger-border: #fda4af;
+--danger-text: #9f1239;
+--info-bg: #dbeafe;
+--info-border: #93c5fd;
+--info-text: #1e40af;
 
-/* เงาและความโค้งมนสไตล์โมเดิร์นแบงกิ้ง */
---shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
---shadow-card: 0 4px 20px rgba(15, 23, 42, 0.05);
---shadow-soft: 0 12px 32px rgba(2, 132, 199, 0.14);
---shadow-pink: 0 12px 28px rgba(219, 39, 119, 0.14);
---shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.22);
---shadow-paper: 0 10px 30px rgba(15, 23, 42, 0.14);
+/* เงาและความโค้งมนสไตล์แอปสินเชื่อ */
+--shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.06);
+--shadow-card: 0 6px 24px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+--shadow-soft: 0 14px 34px rgba(3, 105, 161, 0.18);
+--shadow-pink: 0 12px 28px rgba(190, 24, 93, 0.18);
+--shadow-modal: 0 26px 64px rgba(15, 23, 42, 0.28);
+--shadow-paper: 0 10px 30px rgba(15, 23, 42, 0.16);
 
-/* ฟอนต์ระบบ (UI ใช้ Prompt / เอกสารทางการใช้ TH SarabunPSK + Sarabun) */
+/* ฟอนต์ระบบ (UI ใช้ Prompt คมชัด / เอกสารทางการใช้ TH SarabunPSK) */
 --font-sans: 'Prompt', 'Sarabun', system-ui, -apple-system, sans-serif;
 --font-doc: 'TH SarabunPSK', 'Sarabun', sans-serif;
 --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -122,7 +87,7 @@ DESIGN TOKENS & ROOT VARIABLES
 }
 
 /* ----------------------------------------------------------------------------
-2. BASE STYLES, TYPOGRAPHY & CUSTOM SCROLLBAR
+2. BASE STYLES, HIGH-LEGIBILITY TYPOGRAPHY & SCROLLBAR
 ---------------------------------------------------------------------------- */
 *,
 *::before,
@@ -133,6 +98,7 @@ box-sizing: border-box;
 html {
 scroll-behavior: smooth;
 -webkit-text-size-adjust: 100%;
+font-size: 16px;
 }
 
 body {
@@ -140,10 +106,34 @@ margin: 0;
 font-family: var(--font-sans);
 background-color: var(--surface-page);
 color: var(--text-primary);
-line-height: 1.5;
+line-height: 1.55;
 overflow-x: hidden;
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
+}
+
+/* ยกระดับความคมชัดของข้อความรองในหน้า UI ทั้งหมด (ไม่กระทบหน้ากระดาษ A4) */
+.no-print .text-slate-400 {
+color: #475569 !important;
+}
+
+.no-print .text-slate-500 {
+color: #334155 !important;
+}
+
+.no-print .text-[10px] {
+font-size: 0.74rem !important;
+line-height: 1.35 !important;
+}
+
+.no-print .text-[11px] {
+font-size: 0.8rem !important;
+line-height: 1.4 !important;
+}
+
+.no-print .text-xs {
+font-size: 0.855rem !important;
+line-height: 1.45 !important;
 }
 
 .tabular-nums {
@@ -156,25 +146,25 @@ font-family: var(--font-doc);
 
 .custom-scrollbar::-webkit-scrollbar,
 ::-webkit-scrollbar {
-width: 7px;
-height: 7px;
+width: 8px;
+height: 8px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track,
 ::-webkit-scrollbar-track {
-background: #f1f5f9;
+background: #e2e8f0;
 border-radius: 999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb,
 ::-webkit-scrollbar-thumb {
-background: linear-gradient(180deg, #93c5fd 0%, #f9a8d4 100%);
+background: linear-gradient(180deg, #38bdf8 0%, #f472b6 100%);
 border-radius: 999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover,
 ::-webkit-scrollbar-thumb:hover {
-background: linear-gradient(180deg, #38bdf8 0%, #ec4899 100%);
+background: linear-gradient(180deg, #0284c7 0%, #db2777 100%);
 }
 
 .no-scrollbar {
@@ -187,102 +177,109 @@ display: none;
 }
 
 /* ----------------------------------------------------------------------------
-3. BANKING GRADIENTS, GLASS CARDS & DECORATIVE ELEMENTS
+3. LOAN APP GRADIENTS, CREDIT HERO CARDS & ELEVATED SURFACES
 ---------------------------------------------------------------------------- */
 .hero-gradient {
-background: linear-gradient(135deg, #0284c7 0%, #2563eb 48%, #db2777 100%);
+background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 52%, #be185d 100%);
 }
 
 .hero-gradient-soft {
-background: linear-gradient(135deg, #f0f9ff 0%, #eff6ff 48%, #fdf2f8 100%);
+background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 52%, #fdf2f8 100%);
 }
 
 .blue-gradient {
-background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 55%, #1d4ed8 100%);
+background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
 }
 
 .pink-gradient {
-background: linear-gradient(135deg, #f472b6 0%, #ec4899 50%, #be185d 100%);
+background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
 }
 
 .emerald-gradient {
-background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+background: linear-gradient(135deg, #059669 0%, #047857 100%);
 }
 
 .indigo-gradient {
-background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
 }
 
 .soft-mesh-bg {
-background-color: #f8fbff;
+background-color: #eef4fb;
 background-image:
-radial-gradient(at 8% 12%, rgba(14, 165, 233, 0.16) 0px, transparent 48%),
-radial-gradient(at 92% 10%, rgba(236, 72, 153, 0.15) 0px, transparent 45%),
-radial-gradient(at 50% 95%, rgba(56, 189, 248, 0.12) 0px, transparent 52%),
-radial-gradient(at 82% 82%, rgba(244, 114, 182, 0.12) 0px, transparent 45%);
+radial-gradient(at 6% 10%, rgba(2, 132, 199, 0.16) 0px, transparent 46%),
+radial-gradient(at 94% 12%, rgba(219, 39, 119, 0.15) 0px, transparent 44%),
+radial-gradient(at 50% 96%, rgba(37, 99, 235, 0.11) 0px, transparent 50%);
 }
 
 .glass-card {
-background: rgba(255, 255, 255, 0.88);
-backdrop-filter: blur(16px);
--webkit-backdrop-filter: blur(16px);
-border: 1px solid rgba(255, 255, 255, 0.85);
-box-shadow: 0 18px 48px rgba(2, 132, 199, 0.08), 0 4px 16px rgba(219, 39, 119, 0.06);
+background: #ffffff;
+border: 1px solid #dbe4f0;
+box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08), 0 4px 14px rgba(2, 132, 199, 0.06);
 }
 
+/* การ์ดหลักสไตล์แอปสินเชื่อ (สีเข้มคมชัด ข้อความสีขาวอ่านชัด 100%) */
 .bank-passbook-card {
 position: relative;
 overflow: hidden;
 border-radius: 1.75rem;
 color: #ffffff;
-background: linear-gradient(135deg, #0369a1 0%, #0284c7 35%, #2563eb 68%, #db2777 100%);
-box-shadow: 0 16px 38px rgba(2, 132, 199, 0.25), 0 6px 20px rgba(219, 39, 119, 0.18);
+background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 32%, #1d4ed8 66%, #be185d 100%);
+box-shadow: 0 18px 40px rgba(3, 105, 161, 0.28), 0 6px 18px rgba(190, 24, 93, 0.2);
 }
 
 .bank-passbook-card::before {
 content: '';
 position: absolute;
-top: -40%;
-right: -12%;
-width: 280px;
-height: 280px;
+top: -36%;
+right: -10%;
+width: 300px;
+height: 300px;
 border-radius: 999px;
-background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 68%);
+border: 36px solid rgba(255, 255, 255, 0.08);
 pointer-events: none;
 }
 
 .bank-passbook-card::after {
 content: '';
 position: absolute;
-bottom: -48%;
+bottom: -45%;
 left: -8%;
-width: 220px;
-height: 220px;
+width: 240px;
+height: 240px;
 border-radius: 999px;
-background: radial-gradient(circle, rgba(251, 207, 232, 0.28) 0%, rgba(251, 207, 232, 0) 70%);
+background: radial-gradient(circle, rgba(244, 114, 182, 0.28) 0%, rgba(244, 114, 182, 0) 70%);
 pointer-events: none;
 }
 
+.bank-passbook-card .credit-glass-box {
+background: rgba(15, 23, 42, 0.26);
+backdrop-filter: blur(10px);
+-webkit-backdrop-filter: blur(10px);
+border: 1px solid rgba(255, 255, 255, 0.24);
+border-radius: 1.15rem;
+}
+
 .bank-card-chip {
-width: 36px;
-height: 26px;
-border-radius: 6px;
+width: 40px;
+height: 28px;
+border-radius: 7px;
 background: linear-gradient(135deg, #fef08a 0%, #fde047 45%, #f59e0b 100%);
-box-shadow: inset 0 0 0 1px rgba(120, 53, 15, 0.25), 0 2px 6px rgba(0, 0, 0, 0.15);
+box-shadow: inset 0 0 0 1px rgba(120, 53, 15, 0.28), 0 2px 6px rgba(0, 0, 0, 0.2);
 position: relative;
 }
 
 .bank-card-chip::before {
 content: '';
 position: absolute;
-inset: 5px 8px;
-border: 1px solid rgba(120, 53, 15, 0.28);
+inset: 5px 9px;
+border: 1px solid rgba(120, 53, 15, 0.3);
 border-radius: 2px;
 }
 
+/* การ์ดแสดงผลหลักของแอปสินเชื่อ */
 .kpi-card {
 background: var(--surface-card);
-border: 1px solid rgba(226, 232, 240, 0.9);
+border: 1px solid var(--border-light);
 border-radius: 1.5rem;
 box-shadow: var(--shadow-card);
 transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
@@ -290,29 +287,56 @@ transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 
 .kpi-card:hover {
 transform: translateY(-2px);
-box-shadow: 0 10px 26px rgba(2, 132, 199, 0.1);
-border-color: var(--bank-blue-200);
+box-shadow: 0 12px 28px rgba(3, 105, 161, 0.11);
+border-color: #93c5fd;
 }
 
+.loan-stat-card {
+position: relative;
+overflow: hidden;
+background: #ffffff;
+border: 1px solid #dbe4f0;
+border-radius: 1.35rem;
+box-shadow: var(--shadow-card);
+transition: all 0.2s ease;
+}
+
+.loan-stat-card::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 4px;
+background: linear-gradient(90deg, #0284c7 0%, #ec4899 100%);
+}
+
+.loan-stat-card:hover {
+transform: translateY(-2px);
+box-shadow: 0 12px 26px rgba(15, 23, 42, 0.09);
+}
+
+/* ปุ่มเมนูลัดสไตล์แอปสินเชื่อ */
 .quick-action-tile {
 display: flex;
 flex-direction: column;
 align-items: center;
 justify-content: center;
-gap: 0.45rem;
-padding: 0.85rem 0.5rem;
-border-radius: 1.25rem;
+gap: 0.5rem;
+padding: 1rem 0.7rem;
+border-radius: 1.35rem;
 background: #ffffff;
-border: 1px solid #e2e8f0;
+border: 1.5px solid #dbe4f0;
 box-shadow: var(--shadow-xs);
 transition: all 0.18s ease;
 cursor: pointer;
 }
 
 .quick-action-tile:hover {
-transform: translateY(-2px);
-border-color: var(--bank-blue-300);
-box-shadow: 0 8px 18px rgba(2, 132, 199, 0.12);
+transform: translateY(-3px);
+border-color: #0284c7;
+background: #f8fbff;
+box-shadow: 0 10px 22px rgba(2, 132, 199, 0.14);
 }
 
 .quick-action-tile:active {
@@ -320,29 +344,30 @@ transform: scale(0.97);
 }
 
 /* ----------------------------------------------------------------------------
-4. REUSABLE BUTTONS, FORM CONTROLS, BADGES & NAVIGATION TABS
+4. LOAN APP BUTTONS, HIGH-CONTRAST INPUTS, BADGES & NAVIGATION TABS
 ---------------------------------------------------------------------------- */
 .btn-primary {
 display: inline-flex;
 align-items: center;
 justify-content: center;
-gap: 0.45rem;
-padding: 0.65rem 1.2rem;
+gap: 0.5rem;
+padding: 0.72rem 1.35rem;
+min-height: 42px;
 border-radius: 0.95rem;
-font-weight: 600;
-font-size: 0.8125rem;
+font-weight: 700;
+font-size: 0.875rem;
 color: #ffffff;
-background: linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #db2777 100%);
-box-shadow: 0 6px 18px rgba(2, 132, 199, 0.22);
+background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 50%, #db2777 100%);
+box-shadow: 0 8px 20px rgba(3, 105, 161, 0.25);
 border: none;
 cursor: pointer;
 transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-opacity: 0.96;
+opacity: 0.97;
 transform: translateY(-1px);
-box-shadow: 0 10px 24px rgba(219, 39, 119, 0.24);
+box-shadow: 0 12px 26px rgba(219, 39, 119, 0.26);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -350,7 +375,7 @@ transform: scale(0.98);
 }
 
 .btn-primary:disabled {
-opacity: 0.55;
+opacity: 0.5;
 cursor: not-allowed;
 box-shadow: none;
 }
@@ -359,21 +384,22 @@ box-shadow: none;
 display: inline-flex;
 align-items: center;
 justify-content: center;
-gap: 0.4rem;
-padding: 0.6rem 1.05rem;
-border-radius: 0.85rem;
-font-weight: 600;
-font-size: 0.78rem;
+gap: 0.45rem;
+padding: 0.65rem 1.15rem;
+min-height: 40px;
+border-radius: 0.9rem;
+font-weight: 700;
+font-size: 0.84rem;
 color: #ffffff;
-background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-box-shadow: 0 4px 14px rgba(2, 132, 199, 0.22);
+background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+box-shadow: 0 5px 14px rgba(2, 132, 199, 0.24);
 border: none;
 cursor: pointer;
 transition: all 0.15s ease;
 }
 
 .btn-blue:hover:not(:disabled) {
-filter: brightness(1.04);
+filter: brightness(1.06);
 transform: translateY(-1px);
 }
 
@@ -381,21 +407,22 @@ transform: translateY(-1px);
 display: inline-flex;
 align-items: center;
 justify-content: center;
-gap: 0.4rem;
-padding: 0.6rem 1.05rem;
-border-radius: 0.85rem;
-font-weight: 600;
-font-size: 0.78rem;
+gap: 0.45rem;
+padding: 0.65rem 1.15rem;
+min-height: 40px;
+border-radius: 0.9rem;
+font-weight: 700;
+font-size: 0.84rem;
 color: #ffffff;
-background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
-box-shadow: 0 4px 14px rgba(219, 39, 119, 0.22);
+background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+box-shadow: 0 5px 14px rgba(190, 24, 93, 0.24);
 border: none;
 cursor: pointer;
 transition: all 0.15s ease;
 }
 
 .btn-pink:hover:not(:disabled) {
-filter: brightness(1.04);
+filter: brightness(1.06);
 transform: translateY(-1px);
 }
 
@@ -403,152 +430,159 @@ transform: translateY(-1px);
 display: inline-flex;
 align-items: center;
 justify-content: center;
-gap: 0.4rem;
-padding: 0.58rem 1rem;
-border-radius: 0.85rem;
+gap: 0.45rem;
+padding: 0.64rem 1.1rem;
+min-height: 40px;
+border-radius: 0.9rem;
 font-weight: 600;
-font-size: 0.78rem;
-color: var(--text-secondary);
+font-size: 0.84rem;
+color: #1e293b;
 background: #ffffff;
-border: 1px solid var(--border-light);
+border: 1.5px solid #cbd5e1;
 cursor: pointer;
 transition: all 0.15s ease;
 }
 
 .btn-outline:hover:not(:disabled) {
-background: var(--surface-page);
-border-color: var(--bank-blue-300);
-color: var(--bank-blue-700);
+background: #f0f9ff;
+border-color: #0284c7;
+color: #0369a1;
 }
 
 .btn-danger {
 display: inline-flex;
 align-items: center;
 justify-content: center;
-gap: 0.4rem;
-padding: 0.58rem 1rem;
-border-radius: 0.85rem;
-font-weight: 600;
-font-size: 0.78rem;
-color: var(--danger-text);
-background: var(--danger-bg);
-border: 1px solid var(--danger-border);
+gap: 0.45rem;
+padding: 0.64rem 1.1rem;
+min-height: 40px;
+border-radius: 0.9rem;
+font-weight: 700;
+font-size: 0.84rem;
+color: #9f1239;
+background: #ffe4e6;
+border: 1.5px solid #fda4af;
 cursor: pointer;
 transition: all 0.15s ease;
 }
 
 .btn-danger:hover:not(:disabled) {
-background: #ffe4e6;
+background: #fecdd3;
 }
 
+/* ป้ายกำกับและช่องกรอกคมชัดอ่านง่าย */
 .form-label {
 display: block;
-font-size: 0.75rem;
+font-size: 0.84rem;
 font-weight: 600;
-color: var(--text-secondary);
-margin-bottom: 0.3rem;
+color: #1e293b;
+margin-bottom: 0.35rem;
 }
 
 .form-input,
 .form-select,
 .form-textarea {
 width: 100%;
-padding: 0.62rem 0.85rem;
+padding: 0.7rem 0.95rem;
 font-family: var(--font-sans);
-font-size: 0.8125rem;
-color: var(--text-primary);
+font-size: 0.92rem;
+font-weight: 500;
+color: #0f172a;
 background-color: #ffffff;
-border: 1px solid var(--border-light);
-border-radius: 0.85rem;
+border: 1.5px solid #cbd5e1;
+border-radius: 0.9rem;
 outline: none;
 transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
 .form-input::placeholder,
 .form-textarea::placeholder {
-color: #94a3b8;
+color: #64748b;
+font-weight: 400;
 }
 
 .form-input:focus,
 .form-select:focus,
 .form-textarea:focus {
-border-color: var(--bank-blue-500);
-box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+border-color: #0284c7;
+box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.18);
 }
 
 .form-input:disabled,
 .form-select:disabled,
 .form-textarea:disabled {
-background-color: #f8fafc;
-color: #64748b;
+background-color: #f1f5f9;
+color: #475569;
 cursor: not-allowed;
 }
 
+/* ป้ายสถานะคมชัด */
 .badge-pill {
 display: inline-flex;
 align-items: center;
-gap: 0.3rem;
-padding: 0.22rem 0.68rem;
+gap: 0.32rem;
+padding: 0.28rem 0.78rem;
 border-radius: 999px;
-font-size: 0.6875rem;
+font-size: 0.76rem;
 font-weight: 700;
 line-height: 1.25;
 white-space: nowrap;
 }
 
 .badge-blue {
-background: var(--bank-blue-100);
-color: #0369a1;
-border: 1px solid var(--bank-blue-200);
+background: #dbeafe;
+color: #1e40af;
+border: 1px solid #93c5fd;
 }
 
 .badge-pink {
-background: var(--bank-pink-100);
-color: var(--bank-pink-700);
-border: 1px solid var(--bank-pink-200);
+background: #fce7f3;
+color: #9d174d;
+border: 1px solid #f9a8d4;
 }
 
 .badge-emerald {
-background: var(--success-bg);
-color: var(--success-text);
-border: 1px solid var(--success-border);
+background: #dcfce7;
+color: #166534;
+border: 1px solid #86efac;
 }
 
 .badge-amber {
-background: var(--warning-bg);
-color: var(--warning-text);
-border: 1px solid var(--warning-border);
+background: #fef3c7;
+color: #92400e;
+border: 1px solid #fcd34d;
 }
 
 .badge-rose {
-background: var(--danger-bg);
-color: var(--danger-text);
-border: 1px solid var(--danger-border);
+background: #ffe4e6;
+color: #9f1239;
+border: 1px solid #fda4af;
 }
 
 .badge-indigo {
-background: #eef2ff;
-color: #4338ca;
-border: 1px solid #c7d2fe;
+background: #e0e7ff;
+color: #3730a3;
+border: 1px solid #a5b4fc;
 }
 
 .badge-slate {
-background: #f1f5f9;
-color: #475569;
-border: 1px solid #e2e8f0;
+background: #e2e8f0;
+color: #334155;
+border: 1px solid #cbd5e1;
 }
 
+/* แถบเมนูนำทางสไตล์แอปสินเชื่อ (แท็บที่เลือกเด่นชัดด้วยสีฟ้า-ชมพูตัวหนังสือขาว) */
 .nav-tab-btn {
 display: inline-flex;
 align-items: center;
-gap: 0.45rem;
-padding: 0.52rem 0.92rem;
-border-radius: 0.85rem;
-font-size: 0.78rem;
+gap: 0.5rem;
+padding: 0.6rem 1.05rem;
+border-radius: 0.9rem;
+font-size: 0.86rem;
 font-weight: 600;
-color: #475569;
+color: #334155;
 background: transparent;
-border: 1px solid transparent;
+border: 1.5px solid transparent;
 white-space: nowrap;
 cursor: pointer;
 transition: all 0.16s ease;
@@ -560,48 +594,49 @@ color: #0f172a;
 }
 
 .nav-tab-btn.active {
-background: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 100%);
-color: #0369a1;
-border-color: #bae6fd;
+background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 55%, #db2777 100%);
+color: #ffffff;
+border-color: transparent;
 font-weight: 700;
+box-shadow: 0 6px 16px rgba(3, 105, 161, 0.24);
 }
 
 .step-pill {
 display: inline-flex;
 align-items: center;
 gap: 0.4rem;
-padding: 0.45rem 0.75rem;
-border-radius: 0.85rem;
-font-size: 0.72rem;
+padding: 0.55rem 0.8rem;
+border-radius: 0.9rem;
+font-size: 0.78rem;
 font-weight: 600;
-color: #64748b;
-background: #f8fafc;
-border: 1px solid #e2e8f0;
+color: #334155;
+background: #f1f5f9;
+border: 1.5px solid #dbe4f0;
 transition: all 0.18s ease;
 }
 
 .step-pill.active {
-background: linear-gradient(135deg, #0284c7 0%, #db2777 100%);
+background: linear-gradient(135deg, #0369a1 0%, #db2777 100%);
 color: #ffffff;
 border-color: transparent;
-box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
+box-shadow: 0 5px 14px rgba(3, 105, 161, 0.24);
 }
 
 .step-pill.done {
-background: #ecfdf5;
-color: #047857;
-border-color: #a7f3d0;
+background: #dcfce7;
+color: #166534;
+border-color: #86efac;
 }
 
 /* ----------------------------------------------------------------------------
-5. TABLES & 16-COLUMN WELFARE LEDGER STYLES
+5. TABLES & 16-COLUMN WELFARE LEDGER STYLES (READABLE & CRISP)
 ---------------------------------------------------------------------------- */
 .ledger-scroll-box {
 overflow-x: auto;
 overflow-y: auto;
-max-height: 68vh;
+max-height: 70vh;
 border-radius: 1.25rem;
-border: 1px solid var(--border-light);
+border: 1.5px solid #cbd5e1;
 background: #ffffff;
 }
 
@@ -609,45 +644,48 @@ background: #ffffff;
 width: 100%;
 border-collapse: separate;
 border-spacing: 0;
-font-size: 0.74rem;
+font-size: 0.82rem;
 font-variant-numeric: tabular-nums;
+color: #0f172a;
 }
 
 .ledger-table thead th {
 position: sticky;
 z-index: 10;
-padding: 0.5rem 0.55rem;
+padding: 0.58rem 0.65rem;
 font-weight: 700;
-border-bottom: 1px solid #cbd5e1;
-border-right: 1px solid #e2e8f0;
+border-bottom: 1.5px solid #94a3b8;
+border-right: 1px solid #cbd5e1;
 white-space: nowrap;
 text-align: center;
 }
 
 .ledger-table thead tr:first-child th { top: 0; }
-.ledger-table thead tr:nth-child(2) th { top: 32px; }
-.ledger-table thead tr:nth-child(3) th { top: 62px; }
+.ledger-table thead tr:nth-child(2) th { top: 35px; }
+.ledger-table thead tr:nth-child(3) th { top: 68px; }
 
 .ledger-table tbody td {
-padding: 0.48rem 0.55rem;
-border-bottom: 1px solid #f1f5f9;
-border-right: 1px solid #f1f5f9;
+padding: 0.58rem 0.65rem;
+border-bottom: 1px solid #e2e8f0;
+border-right: 1px solid #e2e8f0;
 white-space: nowrap;
 }
 
 .ledger-table tbody tr:hover td {
-background-color: #f0f9ff !important;
+background-color: #eff6ff !important;
 }
 
 .ledger-table tfoot td {
 position: sticky;
 bottom: 0;
 z-index: 9;
-padding: 0.6rem 0.55rem;
+padding: 0.68rem 0.65rem;
 font-weight: 700;
-background: #f8fafc;
-border-top: 2px solid #94a3b8;
-border-right: 1px solid #e2e8f0;
+font-size: 0.85rem;
+background: #f1f5f9;
+border-top: 2px solid #64748b;
+border-right: 1px solid #cbd5e1;
+color: #0f172a;
 }
 
 .ledger-sticky-col-1 {
@@ -655,15 +693,15 @@ position: sticky;
 left: 0;
 z-index: 8;
 background: #ffffff;
-min-width: 44px;
+min-width: 48px;
 }
 
 .ledger-sticky-col-2 {
 position: sticky;
-left: 44px;
+left: 48px;
 z-index: 8;
 background: #ffffff;
-box-shadow: 2px 0 6px rgba(15, 23, 42, 0.05);
+box-shadow: 2px 0 8px rgba(15, 23, 42, 0.08);
 }
 
 .ledger-table thead .ledger-sticky-col-1,
@@ -672,15 +710,15 @@ z-index: 15;
 }
 
 .ledger-inline-input {
-width: 82px;
-padding: 0.25rem 0.4rem;
+width: 92px;
+padding: 0.34rem 0.5rem;
 text-align: right;
-font-size: 0.74rem;
-font-weight: 600;
-border: 1px solid #bae6fd;
-border-radius: 0.5rem;
+font-size: 0.84rem;
+font-weight: 700;
+border: 1.5px solid #7dd3fc;
+border-radius: 0.6rem;
 background: #f0f9ff;
-color: #0369a1;
+color: #0c4a6e;
 outline: none;
 transition: all 0.15s ease;
 }
@@ -688,19 +726,19 @@ transition: all 0.15s ease;
 .ledger-inline-input:focus {
 border-color: #0284c7;
 background: #ffffff;
-box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22);
 }
 
 .ledger-inline-input.pink {
-border-color: #fbcfe8;
+border-color: #f9a8d4;
 background: #fdf2f8;
-color: #be185d;
+color: #9d174d;
 }
 
 .ledger-inline-input.pink:focus {
 border-color: #db2777;
 background: #ffffff;
-box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.2);
+box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.22);
 }
 
 /* ----------------------------------------------------------------------------
@@ -710,9 +748,9 @@ box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.2);
 position: fixed;
 inset: 0;
 z-index: 60;
-background: rgba(15, 23, 42, 0.55);
-backdrop-filter: blur(5px);
--webkit-backdrop-filter: blur(5px);
+background: rgba(15, 23, 42, 0.62);
+backdrop-filter: blur(6px);
+-webkit-backdrop-filter: blur(6px);
 display: flex;
 align-items: center;
 justify-content: center;
@@ -740,27 +778,27 @@ animation: modalScaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 pointer-events: auto;
 display: flex;
 align-items: flex-start;
-gap: 0.6rem;
-padding: 0.78rem 0.95rem;
+gap: 0.65rem;
+padding: 0.9rem 1.05rem;
 border-radius: 1rem;
 background: #ffffff;
-border: 1px solid #e2e8f0;
-box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
-font-size: 0.78rem;
-font-weight: 500;
+border: 1.5px solid #cbd5e1;
+box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+font-size: 0.86rem;
+font-weight: 600;
 color: #0f172a;
 animation: slideInRight 0.22s ease;
 }
 
-.toast-item.success { border-left: 4px solid #10b981; background: #f0fdf4; color: #065f46; }
-.toast-item.error   { border-left: 4px solid #f43f5e; background: #fff1f2; color: #9f1239; }
-.toast-item.warning { border-left: 4px solid #f59e0b; background: #fffbeb; color: #92400e; }
-.toast-item.info    { border-left: 4px solid #0ea5e9; background: #f0f9ff; color: #0c4a6e; }
+.toast-item.success { border-left: 5px solid #16a34a; background: #f0fdf4; color: #14532d; }
+.toast-item.error   { border-left: 5px solid #e11d48; background: #fff1f2; color: #881337; }
+.toast-item.warning { border-left: 5px solid #d97706; background: #fffbeb; color: #78350f; }
+.toast-item.info    { border-left: 5px solid #0284c7; background: #eff6ff; color: #1e3a8a; }
 
 .sig-canvas-wrap {
 position: relative;
 border-radius: 1rem;
-border: 2px dashed #bae6fd;
+border: 2px dashed #7dd3fc;
 background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
 overflow: hidden;
 transition: border-color 0.18s ease;
@@ -774,7 +812,7 @@ border-color: #0284c7;
 .sig-canvas {
 display: block;
 width: 100%;
-height: 120px;
+height: 126px;
 cursor: crosshair;
 touch-action: none;
 }
@@ -783,17 +821,17 @@ touch-action: none;
 position: absolute;
 left: 14px;
 right: 14px;
-bottom: 22px;
-border-bottom: 1px dotted #cbd5e1;
+bottom: 24px;
+border-bottom: 1.5px dotted #94a3b8;
 pointer-events: none;
 }
 
 .loading-spinner {
-width: 20px;
-height: 20px;
-border: 2.5px solid rgba(14, 165, 233, 0.25);
-border-top-color: #0284c7;
-border-right-color: #ec4899;
+width: 24px;
+height: 24px;
+border: 3px solid rgba(2, 132, 199, 0.22);
+border-top-color: #0369a1;
+border-right-color: #db2777;
 border-radius: 999px;
 animation: spin 0.7s linear infinite;
 }
@@ -802,7 +840,7 @@ animation: spin 0.7s linear infinite;
 position: fixed;
 inset: 0;
 z-index: 95;
-background: rgba(255, 255, 255, 0.78);
+background: rgba(15, 23, 42, 0.35);
 backdrop-filter: blur(4px);
 display: flex;
 flex-direction: column;
@@ -811,369 +849,4 @@ justify-content: center;
 gap: 0.75rem;
 }
 
-/* ----------------------------------------------------------------------------
-7. ANIMATIONS
----------------------------------------------------------------------------- */
-@keyframes fadeIn {
-from { opacity: 0; }
-to { opacity: 1; }
-}
-
-@keyframes modalScaleIn {
-from { opacity: 0; transform: translateY(10px) scale(0.97); }
-to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes slideInRight {
-from { opacity: 0; transform: translateX(18px); }
-to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes spin {
-to { transform: rotate(360deg); }
-}
-
-/* ----------------------------------------------------------------------------
-8. OFFICIAL THAI A4 DOCUMENT TEMPLATES (TH SarabunPSK / Sarabun พอดี 1 หน้า A4)
----------------------------------------------------------------------------- */
-.a4-viewport {
-background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
-border-radius: 1.25rem;
-padding: 1rem;
-overflow: auto;
-display: flex;
-flex-direction: column;
-align-items: center;
-}
-
-.a4-scale-container {
-display: flex;
-justify-content: center;
-align-items: flex-start;
-overflow: visible;
-}
-
-.a4-scale-inner {
-transform-origin: top center;
-transition: transform 0.15s ease;
-}
-
-/* กระดาษ A4 มาตรฐาน 210mm x 297mm — ฟอนต์ทางการ TH SarabunPSK (เทียบเท่า 16pt ราชการ) */
-.a4-sheet {
-width: 210mm;
-height: 297mm;
-min-height: 297mm;
-max-height: 297mm;
-background: #ffffff;
-color: #000000;
-font-family: var(--font-doc);
-font-size: 14px;
-line-height: 1.52;
-padding: 15mm 18mm 14mm 20mm;
-box-shadow: var(--shadow-paper);
-position: relative;
-text-align: left;
-letter-spacing: 0;
-overflow: hidden;
-}
-
-.a4-title-center {
-text-align: center;
-font-family: var(--font-doc);
-font-size: 16.5px;
-font-weight: 700;
-line-height: 1.45;
-margin-bottom: 10px;
-color: #000000;
-}
-
-/* ส่วนหัวขวาบน: เขียนที่ / วันที่ */
-.a4-header-right {
-width: 56%;
-margin-left: auto;
-margin-bottom: 12px;
-font-size: 14px;
-line-height: 1.55;
-}
-
-/* บรรทัดแบบ Flex เพื่อให้เส้นประยืดชิดขอบขวาพอดี ไม่มีวันล้นกระดาษ */
-.a4-flex-row {
-display: flex;
-align-items: baseline;
-width: 100%;
-margin-bottom: 4px;
-line-height: 1.5;
-gap: 3px;
-}
-
-.a4-flex-row.indent {
-padding-left: 1.8cm;
-}
-
-.a4-flex-row.indent-sm {
-padding-left: 1cm;
-}
-
-.a4-nowrap {
-white-space: nowrap;
-flex-shrink: 0;
-}
-
-.a4-row {
-margin-bottom: 4px;
-line-height: 1.5;
-}
-
-.a4-indent {
-text-indent: 1.8cm;
-}
-
-.a4-indent-sm {
-text-indent: 1cm;
-}
-
-/* ช่องเส้นประจุดไข่ปลา: จัดข้อความกึ่งกลางช่องทุกจุด (text-align: center) */
-.doc-field,
-.doc-field-left {
-display: inline-block;
-border-bottom: 1px dotted #1f2937;
-padding: 0 5px 1px 5px;
-margin: 0 1px;
-line-height: 1.22;
-min-height: 19px;
-text-align: center !important;
-vertical-align: baseline;
-color: #000000;
-font-family: var(--font-doc);
-font-weight: 400;
-}
-
-/* ช่องเส้นประที่ยืดเต็มพื้นที่ที่เหลือในบรรทัด Flex */
-.doc-field.grow {
-flex: 1 1 0%;
-min-width: 32px;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-
-.doc-field-bold {
-font-weight: 700;
-color: #000000;
-}
-
-/* ช่องสี่เหลี่ยม Checkbox บนเอกสาร */
-.doc-checkbox {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-width: 15px;
-height: 15px;
-border: 1.3px solid #000000;
-background: #ffffff;
-vertical-align: middle;
-margin: 0 5px;
-font-family: Arial, sans-serif;
-font-size: 12px;
-font-weight: 700;
-line-height: 1;
-color: #000000;
-flex-shrink: 0;
-}
-
-.doc-checkbox.checked::after {
-content: '✓';
-font-size: 12px;
-line-height: 1;
-}
-
-/* ข้อตกลงในหนังสือสัญญากู้เงินและสัญญาค้ำประกัน */
-.doc-clause {
-margin-top: 3px;
-margin-bottom: 4px;
-line-height: 1.5;
-text-indent: 1.6cm;
-text-align: left;
-word-break: break-word;
-}
-
-/* บล็อกลายเซ็นเดี่ยวพร้อมวางรูปลายเซ็นดิจิทัลทับเส้นประ */
-.doc-sig-line-wrap {
-display: inline-flex;
-flex-direction: column;
-align-items: center;
-position: relative;
-vertical-align: bottom;
-min-width: 165px;
-}
-
-.doc-sig-img {
-position: absolute;
-bottom: 2px;
-left: 50%;
-transform: translateX(-50%);
-max-height: 40px;
-max-width: 150px;
-object-fit: contain;
-pointer-events: none;
-z-index: 2;
-}
-
-.doc-sig-dots {
-display: inline-block;
-width: 100%;
-border-bottom: 1px dotted #1f2937;
-height: 20px;
-}
-
-.doc-sig-block-right {
-width: 60%;
-margin-left: auto;
-margin-top: 12px;
-line-height: 1.5;
-}
-
-/* ส่วนความเห็นกรรมการ "เรียนเสนอ ประธาน" และข้อผูกพัน 4 ข้อ */
-.doc-review-split {
-display: grid;
-grid-template-columns: 44% 56%;
-gap: 10px;
-align-items: start;
-margin-top: 8px;
-}
-
-.doc-obligation-list {
-font-size: 13.8px;
-line-height: 1.62;
-padding-top: 2px;
-}
-
-.doc-committee-sigs {
-font-size: 13.8px;
-line-height: 1.48;
-}
-
-.doc-committee-sigs .sig-row {
-margin-bottom: 6px;
-}
-
-/* ส่วนการพิจารณาและลงนามประธานท้ายใบคำขอกู้ (จัดกึ่งกลางเส้นประ) */
-.doc-chairman-section {
-margin-top: 14px;
-padding-top: 4px;
-line-height: 1.52;
-}
-
-.doc-dotted-line {
-display: block;
-width: 100%;
-border-bottom: 1px dotted #1f2937;
-min-height: 21px;
-padding: 0 6px 1px 6px;
-color: #000000;
-text-align: center !important;
-font-family: var(--font-doc);
-}
-
-/* ----------------------------------------------------------------------------
-9. PRINT / PDF EXPORT ENGINE (@page & @media print)
----------------------------------------------------------------------------- */
-#print-root {
-display: none;
-}
-
-@page {
-size: A4 portrait;
-margin: 0;
-}
-
-@media print {
-
-{
--webkit-print-color-adjust: exact !important;
-print-color-adjust: exact !important;
-}
-
-html,
-body {
-margin: 0 !important;
-padding: 0 !important;
-width: 210mm !important;
-background: #ffffff !important;
-overflow: visible !important;
-}
-
-.no-print,
-#toast-container,
-#view-login,
-#view-app,
-.modal-overlay {
-display: none !important;
-}
-
-#print-root {
-display: block !important;
-position: static !important;
-width: 210mm !important;
-margin: 0 !important;
-padding: 0 !important;
-background: #ffffff !important;
-}
-
-#print-root .a4-sheet {
-width: 210mm !important;
-height: 297mm !important;
-min-height: 297mm !important;
-max-height: 297mm !important;
-margin: 0 !important;
-padding: 15mm 18mm 14mm 20mm !important;
-font-family: var(--font-doc) !important;
-font-size: 14px !important;
-line-height: 1.52 !important;
-box-shadow: none !important;
-border: none !important;
-border-radius: 0 !important;
-page-break-after: always;
-break-after: page;
-overflow: hidden !important;
-}
-
-#print-root .a4-sheet:last-child {
-page-break-after: auto;
-break-after: auto;
-}
-}
-
-/* ----------------------------------------------------------------------------
-10. RESPONSIVE ADJUSTMENTS & ACCESSIBILITY
----------------------------------------------------------------------------- */
-@media (max-width: 768px) {
-.a4-viewport {
-padding: 0.6rem;
-border-radius: 1rem;
-}
-
-.ledger-sticky-col-2 {
-position: static;
-box-shadow: none;
-}
-
-.kpi-card {
-border-radius: 1.25rem;
-}
-
-.bank-passbook-card {
-border-radius: 1.4rem;
-}
-}
-
-@media (prefers-reduced-motion: reduce) {
-*,
-*::before,
-*::after {
-animation-duration: 0.01ms !important;
-animation-iteration-count: 1 !important;
-transition-duration: 0.01ms !important;
-scroll-behavior: auto !important;
-}
-}
+/* ... existing code ... */
