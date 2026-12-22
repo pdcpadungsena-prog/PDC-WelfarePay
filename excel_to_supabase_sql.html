@@ -291,6 +291,15 @@
         return "'" + String(s ?? '').replace(/'/g, "''") + "'";
       }
 
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
       function fmt(n) {
         return (Number(n) || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 });
       }
@@ -954,9 +963,6 @@
         }
         generateSQL();
         if (window.lucide) window.lucide.createIcons();
-      }
-        };
-        reader.readAsArrayBuffer(file);
       }
 
       // ตัวอย่างจำลองสำหรับกดทดสอบในหน้า Preview ก่อนอัปโหลดไฟล์จริง
