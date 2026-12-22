@@ -220,10 +220,20 @@
             </div>
 
             <form id="register-form" class="space-y-3 text-xs max-h-[64vh] overflow-y-auto pr-1 custom-scrollbar">
-              <!-- รหัสเชิญของวิทยาลัย -->
-              <div id="reg-invite-wrap" class="p-3.5 rounded-2xl bg-bankPink-50/80 border border-bankPink-200">
-                <label for="reg-invite" class="form-label text-bankPink-800">รหัสเชิญของวิทยาลัย (รับจากเหรัญญิก) *</label>
-                <input id="reg-invite" type="text" required placeholder="กรอกรหัสเชิญ เช่น PDC2569" class="form-input font-mono font-bold uppercase tracking-wider" />
+              <!-- รหัสเชิญของวิทยาลัย (ตรวจตรงกับฐานข้อมูลก่อน จึงจะปลดล็อกปุ่มสมัครได้) -->
+              <div id="reg-invite-wrap" class="p-3.5 rounded-2xl bg-bankPink-50/80 border border-bankPink-200 space-y-2">
+                <label for="reg-invite" class="form-label text-bankPink-800 mb-0">รหัสเชิญของวิทยาลัย (รับจากเหรัญญิก) *</label>
+                <div class="flex items-center gap-2">
+                  <input id="reg-invite" type="text" required placeholder="กรอกรหัสเชิญ เช่น PDC2569" class="form-input font-mono font-bold uppercase tracking-wider flex-1" />
+                  <button type="button" id="btn-verify-invite" class="btn-pink py-2.5 px-3.5 text-xs shrink-0">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span>ตรวจสอบรหัส</span>
+                  </button>
+                </div>
+                <div id="reg-invite-status" class="text-xs font-semibold text-amber-800 flex items-center gap-1.5">
+                  <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>กรุณากรอกและตรวจสอบรหัสเชิญให้ถูกต้องก่อน จึงจะสามารถกดสมัครสมาชิกได้</span>
+                </div>
               </div>
 
               <!-- ข้อมูลส่วนตัวพื้นฐาน -->
@@ -291,7 +301,7 @@
                 </div>
               </div>
 
-              <button type="submit" id="btn-reg-submit" class="btn-primary w-full py-3.5 text-sm">
+              <button type="submit" id="btn-reg-submit" disabled class="btn-primary w-full py-3.5 text-sm">
                 <i data-lucide="send" class="w-4 h-4"></i>
                 <span id="btn-reg-text">ส่งคำขอสมัครสมาชิก</span>
               </button>
@@ -341,6 +351,86 @@
         requireInviteCode: true,
         minPasswordLength: 6
       };
+      let inviteVerified = false;
+      let inviteDebounceTimer = null;
+
+      function updateRegisterSubmitState() {
+        const submitBtn = document.getElementById('btn-reg-submit');
+        if (!submitBtn) return;
+        const canSubmit = !publicConfig.requireInviteCode || inviteVerified;
+        submitBtn.disabled = !canSubmit;
+      }
+
+      function setInviteStatusUI(state, message) {
+        const statusEl = document.getElementById('reg-invite-status');
+        const inputEl = document.getElementById('reg-invite');
+        if (!statusEl || !inputEl) return;
+
+        inputEl.classList.remove('border-emerald-500', 'bg-emerald-50/40', 'border-rose-400', 'bg-rose-50/40');
+
+        if (state === 'valid') {
+          inputEl.classList.add('border-emerald-500', 'bg-emerald-50/40');
+          statusEl.className = 'text-xs font-bold text-emerald-700 flex items-center gap-1.5';
+          statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>${PDC.esc(message)}</span>`;
+        } else if (state === 'invalid') {
+          inputEl.classList.add('border-rose-400', 'bg-rose-50/40');
+          statusEl.className = 'text-xs font-bold text-rose-700 flex items-center gap-1.5';
+          statusEl.innerHTML = `<i data-lucide="x-circle" class="w-4 h-4 shrink-0"></i><span>${PDC.esc(message)}</span>`;
+        } else if (state === 'checking') {
+          statusEl.className = 'text-xs font-semibold text-bankBlue-700 flex items-center gap-1.5';
+          statusEl.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 shrink-0 animate-spin"></i><span>${PDC.esc(message)}</span>`;
+        } else {
+          statusEl.className = 'text-xs font-semibold text-amber-800 flex items-center gap-1.5';
+          statusEl.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i><span>${PDC.esc(message)}</span>`;
+        }
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      async function verifyInviteCodeNow(showToastOnFail = false) {
+        if (!publicConfig.requireInviteCode) {
+          inviteVerified = true;
+          updateRegisterSubmitState();
+          return true;
+        }
+        const inputEl = document.getElementById('reg-invite');
+        const code = (inputEl?.value || '').trim();
+        if (!code) {
+          inviteVerified = false;
+          updateRegisterSubmitState();
+          setInviteStatusUI('idle', 'กรุณากรอกและตรวจสอบรหัสเชิญให้ถูกต้องก่อน จึงจะสามารถกดสมัครสมาชิกได้');
+          return false;
+        }
+        if (!window.PDC || !PDC.api.verifyInviteCode) return false;
+
+        inviteVerified = false;
+        updateRegisterSubmitState();
+        setInviteStatusUI('checking', 'กำลังตรวจสอบรหัสเชิญกับระบบ...');
+
+        try {
+          const res = await PDC.api.verifyInviteCode(code);
+          // ป้องกันกรณีผู้ใช้พิมพ์เปลี่ยนข้อความระหว่างรอผลจากเซิร์ฟเวอร์
+          if ((inputEl.value || '').trim() !== code) return false;
+
+          if (res && res.ok && res.valid) {
+            inviteVerified = true;
+            setInviteStatusUI('valid', res.message || 'รหัสเชิญถูกต้อง — สามารถกดส่งคำขอสมัครสมาชิกได้');
+            updateRegisterSubmitState();
+            return true;
+          } else {
+            inviteVerified = false;
+            const errMsg = res?.error || 'รหัสเชิญไม่ถูกต้อง — ไม่สามารถกดสมัครสมาชิกได้';
+            setInviteStatusUI('invalid', errMsg);
+            updateRegisterSubmitState();
+            if (showToastOnFail) PDC.showToast(errMsg, 'error');
+            return false;
+          }
+        } catch (err) {
+          inviteVerified = false;
+          setInviteStatusUI('invalid', 'ไม่สามารถตรวจสอบรหัสเชิญได้ กรุณาลองใหม่อีกครั้ง');
+          updateRegisterSubmitState();
+          return false;
+        }
+      }
 
       function switchAuthMode(mode) {
         const isLogin = mode === 'login';
@@ -437,6 +527,8 @@
             const invInput = document.getElementById('reg-invite');
             invWrap.classList.toggle('hidden', !cfg.requireInviteCode);
             invInput.required = Boolean(cfg.requireInviteCode);
+            inviteVerified = !cfg.requireInviteCode;
+            updateRegisterSubmitState();
 
             const minLen = Math.max(4, Number(cfg.minPasswordLength) || 6);
             document.getElementById('reg-password').minLength = minLen;
@@ -444,6 +536,26 @@
             document.getElementById('reg-pwd-label').textContent = `รหัสผ่าน (อย่างน้อย ${minLen} ตัวอักษร) *`;
           }
         }
+        updateRegisterSubmitState();
+
+        // ตรวจสอบรหัสเชิญอัตโนมัติขณะพิมพ์ (Debounce) และเมื่อกดปุ่ม "ตรวจสอบรหัส"
+        document.getElementById('reg-invite').addEventListener('input', () => {
+          inviteVerified = false;
+          updateRegisterSubmitState();
+          if (inviteDebounceTimer) clearTimeout(inviteDebounceTimer);
+          const val = document.getElementById('reg-invite').value.trim();
+          if (!val) {
+            setInviteStatusUI('idle', 'กรุณากรอกและตรวจสอบรหัสเชิญให้ถูกต้องก่อน จึงจะสามารถกดสมัครสมาชิกได้');
+            return;
+          }
+          setInviteStatusUI('checking', 'กำลังรอตรวจสอบรหัสเชิญ...');
+          inviteDebounceTimer = setTimeout(() => verifyInviteCodeNow(false), 450);
+        });
+
+        document.getElementById('btn-verify-invite').addEventListener('click', () => {
+          if (inviteDebounceTimer) clearTimeout(inviteDebounceTimer);
+          verifyInviteCodeNow(true);
+        });
 
         // ปุ่มสลับแสดง/ซ่อนรหัสผ่าน
         document.getElementById('btn-toggle-pwd').addEventListener('click', () => {
@@ -467,6 +579,11 @@
         document.getElementById('register-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           if (!window.PDC) return;
+
+          if (publicConfig.requireInviteCode && !inviteVerified) {
+            const ok = await verifyInviteCodeNow(true);
+            if (!ok) return;
+          }
 
           const pwd = document.getElementById('reg-password').value;
           const pwd2 = document.getElementById('reg-password-confirm').value;
@@ -510,14 +627,17 @@
               return;
             }
             document.getElementById('register-form').reset();
+            inviteVerified = !publicConfig.requireInviteCode;
+            setInviteStatusUI('idle', 'กรุณากรอกและตรวจสอบรหัสเชิญให้ถูกต้องก่อน จึงจะสามารถกดสมัครสมาชิกได้');
+            updateRegisterSubmitState();
             document.getElementById('reg-done-username').textContent = '@' + (res.username || payload.username);
             switchAuthMode('done');
             PDC.showToast('ส่งคำขอสมัครสมาชิกสำเร็จ รอแอดมินตรวจสอบอนุมัติ', 'success');
           } catch (err) {
             PDC.showToast(err.message || 'เกิดข้อผิดพลาดในการสมัครสมาชิก', 'error');
           } finally {
-            btn.disabled = false;
             txt.textContent = 'ส่งคำขอสมัครสมาชิก';
+            updateRegisterSubmitState();
           }
         });
 
