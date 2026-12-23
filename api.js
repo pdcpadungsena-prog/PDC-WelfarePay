@@ -6,10 +6,10 @@
    ส่วนประกอบภายในไฟล์:
    1. Supabase Configuration & Client Initialization (Publishable Key Only)
    2. Secure Session Token Management (sessionStorage + Auto-Logout 30 นาที)
-   3. Secure RPC Caller & Error Interceptor (รองรับครบทั้ง 26 RPCs ใน supabase_schema.sql)
+   3. Secure RPC Caller & Error Interceptor (รองรับครบทั้ง 28 RPCs ใน supabase_schema.sql)
    4. Role-Based Route Guard (ป้องกันการเปิดหน้าข้ามบทบาท member / admin / chairman)
-   5. Shared Domain Formatters & 16-Column Ledger Engine + CSV Exporter
-   6. Reusable Banking UI Helpers (Toast, Global Loader, Confirm Dialog, Change Password Modal)
+   5. Shared Domain Formatters (รองรับงวดคร่อมปีอัตโนมัติ) & 16-Column Ledger Engine + CSV Exporter
+   6. Reusable Banking UI Helpers, First-Login Setup, PWA Installer & Notification Center
    ============================================================================ */
 
 (function (global) {
@@ -129,9 +129,7 @@
   }
 
   // ==========================================================================
-  // 3. SECURE RPC CALLER (เชื่อมตรงกับฟังก์ชันทั้ง 26 ตัวใน supabase_schema.sql)
-  // ==========================================================================
-  // 3. SECURE RPC CALLER (เชื่อมตรงกับฟังก์ชันทั้ง 25 ตัวใน supabase_schema.sql)
+  // 3. SECURE RPC CALLER (เชื่อมตรงกับฟังก์ชันทั้ง 28 ตัวใน supabase_schema.sql)
   // ==========================================================================
   async function callRpc(fnName, params = {}, options = {}) {
     const { requireToken = true, silentAuthError = false } = options;
@@ -485,17 +483,33 @@
     return `${member.prefix || ''}${member.fullNameOnly || ''}`.trim();
   }
 
+  /**
+   * คำนวณปี พ.ศ. แยกฝั่งลูกหนี้และฝั่งเจ้าหนี้อัตโนมัติ
+   * กรณีงวดคร่อมปี (เช่น ลูกหนี้ ธันวาคม [11] / เจ้าหนี้ มกราคม [0] ปี 2570)
+   * ปี พ.ศ. ฝั่งลูกหนี้จะลดลง 1 ปี เป็น 2569 โดยอัตโนมัติ
+   */
+  function getPeriodYears(period) {
+    const creditorYear = Number(period?.year) || (new Date().getFullYear() + 543);
+    const dIdx = Number(period?.debtorMonthIndex ?? 0);
+    const cIdx = Number(period?.creditorMonthIndex ?? 0);
+    const debtorYear = dIdx > cIdx ? creditorYear - 1 : creditorYear;
+    return { debtorYear, creditorYear };
+  }
+
   function getPeriodLabel(period) {
     if (!period) return '-';
-    const dM = THAI_MONTHS[period.debtorMonthIndex] || '-';
-    const cM = THAI_MONTHS[period.creditorMonthIndex] || '-';
-    return `ลูกหนี้: ${dM} ${period.year} | เจ้าหนี้: ${cM} ${period.year}`;
+    const dIdx = Number(period.debtorMonthIndex);
+    const cIdx = Number(period.creditorMonthIndex);
+    const dM = THAI_MONTHS[dIdx] || '-';
+    const cM = THAI_MONTHS[cIdx] || '-';
+    const { debtorYear, creditorYear } = getPeriodYears(period);
+    return `ลูกหนี้: ${dM} ${debtorYear} | เจ้าหนี้: ${cM} ${creditorYear}`;
   }
 
   function getNowThaiLabel(period) {
     const now = new Date();
-    const mIdx = period ? period.creditorMonthIndex : now.getMonth();
-    const yr = period ? period.year : now.getFullYear() + 543;
+    const mIdx = period ? Number(period.creditorMonthIndex) : now.getMonth();
+    const yr = period ? Number(period.year) : now.getFullYear() + 543;
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
     return `${now.getDate()} ${THAI_MONTHS_SHORT[mIdx] || ''} ${yr} ${hh}:${mm}`;
@@ -694,7 +708,7 @@
       totals.statusNet, totals.netPayable
     ].map(escapeCsv).join(','));
 
-    const monthName = period ? (THAI_MONTHS[period.creditorMonthIndex] || 'งวดปัจจุบัน') : 'งวดปัจจุบัน';
+    const monthName = period ? (THAI_MONTHS[Number(period.creditorMonthIndex)] || 'งวดปัจจุบัน') : 'งวดปัจจุบัน';
     const yearLabel = period ? period.year : '';
     const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -1150,8 +1164,8 @@
     if (!('Notification' in global) || global.Notification.permission !== 'granted') return;
     const opts = {
       body: String(body || ''),
-      icon: './icon.svg',
-      badge: './icon.svg',
+      icon: './icon-192.png',
+      badge: './icon-192.png',
       vibrate: [150, 80, 150],
       data: { url: targetUrl || global.location.href }
     };
@@ -1423,6 +1437,7 @@
     esc,
     fmt,
     memberFullName,
+    getPeriodYears,
     getPeriodLabel,
     getNowThaiLabel,
     getLoanTypeLabel,
