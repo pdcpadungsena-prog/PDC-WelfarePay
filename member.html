@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="PDC Welfare" />
 
-  <!-- Google Fonts: Prompt (Loan App UI) & Sarabun (Official A4 Docs) -->
+  <!-- Google Fonts: Prompt (Banking UI) & Sarabun (Official A4 Docs) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -60,7 +60,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- สไตล์หลักของระบบ -->
+  <!-- สไตล์หลักของระบบ (วางไว้ในโฟลเดอร์ชั้นเดียวกัน) -->
   <link rel="stylesheet" href="style.css" />
 </head>
 
@@ -69,12 +69,12 @@
   <div id="toast-container" class="no-print fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
   <!-- =========================================================================
-       TOP LOAN APP HEADER (นำแถบเมนูซ้ำซ้อนด้านบนออกแล้ว เหลือเฉพาะหัวแอป)
+       TOP LOAN APP HEADER (สะอาด เรียบหรู ไม่มีแถบเมนูซ้ำซ้อนด้านบน)
   ========================================================================= -->
   <header class="no-print sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
     <div class="max-w-[1520px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <!-- Brand (คลิกเพื่อกลับหน้าหลักสินเชื่อ) -->
-      <button type="button" id="btn-brand-home" class="flex items-center gap-3 min-w-0 text-left hover:opacity-90 transition">
+      <!-- Brand (คลิกกลับหน้าหลักได้ทันที) -->
+      <button type="button" id="btn-brand-home" data-tab="dashboard" class="flex items-center gap-3 min-w-0 text-left hover:opacity-90 transition">
         <div class="w-11 h-11 rounded-2xl hero-gradient flex items-center justify-center text-white shadow-md shrink-0">
           <i data-lucide="landmark" class="w-5 h-5"></i>
         </div>
@@ -89,7 +89,7 @@
         </div>
       </button>
 
-      <!-- Right Actions (กระดิ่งแจ้งเตือน + ปุ่มติดตั้งแอปจะถูกแทรกหน้าปุ่มรีเฟรชอัตโนมัติ) -->
+      <!-- Right Actions -->
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" id="btn-refresh-data" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl border border-slate-300 bg-white hover:bg-bankBlue-50 hover:border-bankBlue-500 text-slate-700 hover:text-bankBlue-700 text-xs font-bold flex items-center gap-1.5 transition" title="รีเฟรชข้อมูลล่าสุด">
           <i data-lucide="refresh-cw" class="w-4 h-4"></i>
@@ -117,23 +117,23 @@
     </div>
   </header>
 
-  <!-- แจ้งเตือนบังคับเปลี่ยนรหัสผ่านเริ่มต้น -->
+  <!-- แจ้งเตือนบังคับเปลี่ยนรหัสผ่าน -->
   <div id="must-change-pwd-banner" class="no-print hidden bg-amber-50 border-b-2 border-amber-300 px-4 py-3">
     <div class="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-amber-950">
       <div class="flex items-center gap-2">
         <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600 shrink-0"></i>
-        <span>เพื่อความปลอดภัยของบัญชี กรุณาตั้งค่าชื่อผู้ใช้และเปลี่ยนรหัสผ่านเริ่มต้นของคุณทันที</span>
+        <span>เพื่อความปลอดภัยของบัญชี กรุณาเปลี่ยนรหัสผ่านเริ่มต้นของคุณทันที</span>
       </div>
-      <button type="button" id="btn-banner-change-pwd" class="btn-pink py-1.5 px-4 text-xs">ตั้งค่ารหัสผ่านใหม่ตอนนี้</button>
+      <button type="button" id="btn-banner-change-pwd" class="btn-pink py-1.5 px-4 text-xs">ตั้งรหัสผ่านใหม่ตอนนี้</button>
     </div>
   </div>
 
   <!-- =========================================================================
-       MAIN MEMBER PORTAL CONTENT
+       MAIN PORTAL CONTENT
   ========================================================================= -->
   <main class="no-print flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-6 py-6">
 
-    <!-- แถบปุ่มกลับหน้าหลักเมื่อเข้าหน้าย่อย -->
+    <!-- แถบปุ่มกลับหน้าหลัก (แสดงอัตโนมัติเฉพาะเมื่ออยู่ในหน้าย่อย) -->
     <div id="member-subpage-bar" class="hidden mb-5 flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-xs">
       <button type="button" id="btn-back-dashboard" class="btn-outline py-2 px-3.5 text-xs">
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
@@ -146,11 +146,12 @@
     </div>
 
     <!-- =======================================================================
-         TAB 1: DASHBOARD (หน้าหลักสินเชื่อและเงินสะสม)
+         TAB 1: DASHBOARD (หน้าหลักสไตล์แอปสินเชื่อ)
     ======================================================================= -->
     <section id="tab-dashboard" class="member-tab-panel space-y-6">
+      <!-- Top Row: Credit/Loan Hero Card + Monthly Installment Bill -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- ฝั่งซ้าย (7 Cols): การ์ดบัญชีหลัก + ปุ่มเมนูลัด 5 ปุ่ม -->
+        <!-- Virtual Credit & Savings Account Card (7 Cols) -->
         <div class="lg:col-span-7 space-y-4">
           <div class="bank-passbook-card p-6 sm:p-7">
             <div class="relative z-10 flex items-start justify-between gap-3">
@@ -195,251 +196,265 @@
             </div>
           </div>
 
-          <!-- ปุ่มเมนูลัดหลัก 5 ปุ่ม (รวมครบทุกหน้าไม่ซ้ำซ้อน) -->
+          <!-- Quick Actions (5 Loan App Feature Tiles — รวมทุกเมนูไว้ที่หน้าหลักจุดเดียว) -->
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            <button type="button" data-quick-loan="general" class="quick-action-tile group">
-              <div class="w-12 h-12 rounded-2xl blue-gradient text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-                <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+            <button type="button" data-goto-tab="apply" data-tab="apply" class="quick-action-tile group">
+              <div class="w-12 h-12 rounded-2xl hero-gradient text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                <i data-lucide="file-plus-2" class="w-6 h-6"></i>
               </div>
-              <span class="text-xs font-bold text-slate-800 text-center">ยื่นขอสินเชื่อ</span>
+              <span class="text-sm font-bold text-slate-900">ยื่นขอสินเชื่อ</span>
+              <span class="text-xs text-slate-600">ทั่วไป / ฉุกเฉิน</span>
             </button>
 
-            <button type="button" data-quick-loan="additional" class="quick-action-tile group">
-              <div class="w-12 h-12 rounded-2xl pink-gradient text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-                <i data-lucide="layers" class="w-5 h-5"></i>
+            <button type="button" id="btn-quick-topup" class="quick-action-tile group">
+              <div class="w-12 h-12 rounded-2xl pink-gradient text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                <i data-lucide="trending-up" class="w-6 h-6"></i>
               </div>
-              <span class="text-xs font-bold text-slate-800 text-center">กู้เพิ่มทบยอด</span>
+              <span class="text-sm font-bold text-slate-900">กู้เพิ่มทบยอด</span>
+              <span class="text-xs text-slate-600">คำนวณงวดใหม่ทันที</span>
             </button>
 
             <button type="button" data-goto-tab="requests" data-tab="requests" class="quick-action-tile group relative">
-              <span id="tile-req-badge" class="hidden absolute top-2 right-2 min-w-[22px] h-[22px] px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">0</span>
-              <div class="w-12 h-12 rounded-2xl indigo-gradient text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-                <i data-lucide="clock" class="w-5 h-5"></i>
+              <span id="tab-badge-requests" class="hidden absolute top-2.5 right-2.5 min-w-[22px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow-sm">0</span>
+              <div class="w-12 h-12 rounded-2xl blue-gradient text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                <i data-lucide="file-clock" class="w-6 h-6"></i>
               </div>
-              <span class="text-xs font-bold text-slate-800 text-center">สถานะคำขอกู้</span>
+              <span class="text-sm font-bold text-slate-900">สถานะคำขอกู้</span>
+              <span class="text-xs text-slate-600">ดูผล &amp; พิมพ์ A4</span>
             </button>
 
             <button type="button" data-goto-tab="savings" data-tab="savings" class="quick-action-tile group">
-              <div class="w-12 h-12 rounded-2xl emerald-gradient text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-                <i data-lucide="book-open" class="w-5 h-5"></i>
+              <div class="w-12 h-12 rounded-2xl emerald-gradient text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                <i data-lucide="book-open-check" class="w-6 h-6"></i>
               </div>
-              <span class="text-xs font-bold text-slate-800 text-center">สมุดเงินสะสม</span>
+              <span class="text-sm font-bold text-slate-900">สมุดเงินสะสม</span>
+              <span class="text-xs text-slate-600">ประวัติฝาก-ถอน</span>
             </button>
 
             <button type="button" data-goto-tab="profile" data-tab="profile" class="quick-action-tile group col-span-2 sm:col-span-1">
-              <div class="w-12 h-12 rounded-2xl bg-slate-800 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-                <i data-lucide="user-cog" class="w-5 h-5"></i>
+              <div class="w-12 h-12 rounded-2xl indigo-gradient text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                <i data-lucide="user-cog" class="w-6 h-6"></i>
               </div>
-              <span class="text-xs font-bold text-slate-800 text-center">ข้อมูลส่วนตัว</span>
+              <span class="text-sm font-bold text-slate-900">ข้อมูลส่วนตัว</span>
+              <span class="text-xs text-slate-600">ที่อยู่ &amp; ความปลอดภัย</span>
             </button>
           </div>
         </div>
 
-        <!-- ฝั่งขวา (5 Cols): สลิปสรุปยอดหักประจำเดือนนี้ -->
-        <div class="lg:col-span-5 kpi-card p-6 flex flex-col justify-between space-y-4">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div>
-                <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
-                  <i data-lucide="receipt" class="w-5 h-5 text-bankPink-600"></i>
-                  <span>สรุปยอดเรียกเก็บประจำเดือนนี้</span>
-                </h2>
-                <p id="slip-period-sub" class="text-xs text-slate-600 mt-0.5">-</p>
-              </div>
-              <span id="slip-period-badge"></span>
-            </div>
-
-            <div class="space-y-2.5 text-sm">
-              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                <span class="text-slate-700 font-medium">ชำระเงินต้นเงินกู้ (ช่อง 2)</span>
-                <strong id="slip-principal" class="text-slate-900 font-bold tabular-nums">฿0.00</strong>
-              </div>
-              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                <span class="text-slate-700 font-medium">ชำระดอกเบี้ย 1% ลดต้นลดดอก (ช่อง 3)</span>
-                <strong id="slip-interest" class="text-bankPink-700 font-bold tabular-nums">฿0.00</strong>
-              </div>
-              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                <span class="text-slate-700 font-medium">ส่งเงินสะสมประจำเดือน (ช่อง 7)</span>
-                <strong id="slip-saving" class="text-bankBlue-700 font-bold tabular-nums">฿0.00</strong>
-              </div>
-            </div>
-          </div>
-
-          <div class="p-4 rounded-2xl hero-gradient-soft border border-bankBlue-200 flex items-center justify-between">
+        <!-- Monthly Deduction Slip (5 Cols — สไตล์บิลสรุปยอดชำระรายเดือนแอปสินเชื่อ) -->
+        <div class="lg:col-span-5">
+          <div class="kpi-card p-6 h-full flex flex-col justify-between border-t-4 border-t-bankPink-600">
             <div>
-              <div class="text-xs font-bold text-slate-700">รวมยอดชำระสุทธิเดือนนี้ (ช่อง 10)</div>
-              <div class="text-[11px] text-slate-600">หักชำระภายในวันที่ 3 ของเดือน</div>
+              <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-bankPink-100 text-bankPink-700 flex items-center justify-center">
+                    <i data-lucide="receipt-text" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-base text-slate-900">บิลแจ้งยอดชำระประจำเดือน</h3>
+                    <p id="slip-period-sub" class="text-xs font-medium text-slate-600">-</p>
+                  </div>
+                </div>
+                <span class="badge-pill badge-pink">หักอัตโนมัติ</span>
+              </div>
+
+              <div id="slip-breakdown-list" class="py-4 space-y-3 text-sm">
+                <!-- Populated by JS -->
+              </div>
             </div>
-            <div id="slip-total-net" class="text-2xl font-bold text-bankBlue-700 tabular-nums">฿0.00</div>
+
+            <div class="pt-4 border-t-2 border-dashed border-slate-300 bg-slate-50 -mx-6 -mb-6 px-6 py-4 rounded-b-3xl">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-slate-900">รวมชำระสุทธิประจำเดือน (ช่อง 10)</div>
+                  <div class="text-xs text-slate-600">รวมชำระหนี้ (ต้น+ดอก) + ส่งเงินสะสมเดือนนี้</div>
+                </div>
+                <div id="slip-total-payable" class="text-2xl sm:text-3xl font-bold text-bankBlue-700 tabular-nums">฿0.00</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- ด้านล่าง: สัญญาเงินกู้ที่กำลังผ่อนอยู่ + ภาระค้ำประกัน -->
+      <!-- Bottom Row: Active Loan Contracts + Guarantor Obligations -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- My Active Loans (7 Cols) -->
         <div class="lg:col-span-7 kpi-card p-6 space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
-              <i data-lucide="file-spreadsheet" class="w-5 h-5 text-bankBlue-600"></i>
-              <span>สัญญาเงินกู้ของฉันที่กำลังผ่อนชำระ</span>
-            </h3>
-            <span id="dash-loans-count" class="badge-pill badge-blue">0 สัญญา</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                <i data-lucide="file-spreadsheet" class="w-5 h-5 text-bankBlue-600"></i>
+                <span>สัญญาสินเชื่อที่กำลังผ่อนชำระ</span>
+              </h3>
+              <p class="text-xs text-slate-600 mt-0.5">รองรับทั้งสัญญาเงินกู้ปกติและสัญญาเงินกู้ฉุกเฉินพร้อมกัน</p>
+            </div>
+            <span id="active-loans-count" class="badge-pill badge-blue">0 สัญญา</span>
           </div>
-          <div id="dash-active-loans" class="space-y-3"></div>
+          <div id="member-active-loans-list" class="space-y-3.5"></div>
         </div>
 
-        <div class="lg:col-span-5 space-y-6">
-          <div class="kpi-card p-6 space-y-3.5">
-            <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
-              <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
+        <!-- My Guarantor Obligations (5 Cols) -->
+        <div class="lg:col-span-5 kpi-card p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <i data-lucide="shield-check" class="w-5 h-5 text-bankPink-600"></i>
-                <span>ภาระค้ำประกันให้เพื่อนสมาชิก</span>
+                <span>รายการที่ฉันเป็นผู้ค้ำประกัน</span>
               </h3>
-              <span id="dash-guarantees-count" class="badge-pill badge-pink">0 รายการ</span>
+              <p class="text-xs text-slate-600 mt-0.5">ปลดภาระค้ำประกันอัตโนมัติเมื่อผู้กู้ชำระครบ</p>
             </div>
-            <div id="dash-guarantees" class="space-y-2.5 text-xs"></div>
+            <span id="guarantees-count" class="badge-pill badge-pink">0 รายการ</span>
           </div>
-
-          <div class="kpi-card p-6 space-y-3.5">
-            <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
-              <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
-                <i data-lucide="piggy-bank" class="w-5 h-5 text-emerald-600"></i>
-                <span>ความเคลื่อนไหวเงินสะสมล่าสุด</span>
-              </h3>
-              <button type="button" data-goto-tab="savings" class="text-xs font-bold text-bankBlue-700 hover:underline">ดูทั้งหมด &rarr;</button>
-            </div>
-            <div id="dash-recent-savings" class="space-y-2 text-xs"></div>
-          </div>
+          <div id="member-guarantees-list" class="space-y-3"></div>
         </div>
       </div>
     </section>
 
     <!-- =======================================================================
-         TAB 2: APPLY LOAN & REAL-TIME OFFICIAL A4 DOCUMENTS (4-STEP WIZARD)
+         TAB 2: APPLY FOR LOAN & LIVE OFFICIAL A4 SPLIT-SCREEN
     ======================================================================= -->
     <section id="tab-apply" class="member-tab-panel hidden">
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 
-        <!-- ฝั่งซ้าย (5 Cols): ฟอร์มกรอกข้อมูลทีละขั้น (บังคับกรอกครบก่อนไปขั้นถัดไป) -->
-        <div class="xl:col-span-5 kpi-card p-5 sm:p-6 space-y-4">
-          <div>
-            <h2 class="font-bold text-lg text-slate-900 flex items-center gap-2">
-              <i data-lucide="file-signature" class="w-5 h-5 text-bankPink-600"></i>
-              <span>ยื่นเรื่องขอกู้สวัสดิการครู</span>
-            </h2>
-            <p class="text-xs text-slate-600 mt-0.5">กรอกข้อมูลฝั่งซ้ายให้ครบแต่ละขั้น เอกสารราชการ A4 ฝั่งขวาจะอัปเดตตรงต้นฉบับทันที</p>
+        <!-- ฝั่งซ้าย (5 Cols): แบบฟอร์มกรอกข้อมูล 4 ขั้นตอน -->
+        <div class="xl:col-span-5 kpi-card p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
+                <i data-lucide="file-signature" class="w-5 h-5 text-bankPink-600"></i>
+                <span>ยื่นเรื่องขอกู้สวัสดิการครู</span>
+              </h2>
+              <p class="text-xs text-slate-500">กรอกข้อมูลฝั่งซ้ายให้ครบแต่ละส่วน เอกสารราชการ A4 ฝั่งขวาจะอัปเดตตรงต้นฉบับทันที</p>
+            </div>
           </div>
 
-          <!-- Stepper Pills -->
+          <!-- Stepper Buttons -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-            <button type="button" data-step-btn="1" class="step-pill active justify-center">1. รายละเอียดกู้</button>
-            <button type="button" data-step-btn="2" class="step-pill justify-center">2. ผู้กู้ &amp; ที่อยู่</button>
-            <button type="button" data-step-btn="3" class="step-pill justify-center">3. ผู้ค้ำ &amp; พยาน</button>
-            <button type="button" data-step-btn="4" class="step-pill justify-center">4. ลายเซ็น &amp; ส่ง</button>
+            <button type="button" data-step="1" class="loan-step-btn step-pill active justify-center"><span>1. รายละเอียดกู้</span></button>
+            <button type="button" data-step="2" class="loan-step-btn step-pill justify-center"><span>2. ผู้กู้ &amp; ที่อยู่</span></button>
+            <button type="button" data-step="3" class="loan-step-btn step-pill justify-center"><span>3. ผู้ค้ำ &amp; พยาน</span></button>
+            <button type="button" data-step="4" class="loan-step-btn step-pill justify-center"><span>4. ลายเซ็น &amp; ส่ง</span></button>
           </div>
 
-          <!-- กล่องแจ้งเตือนสถานะความครบถ้วนของขั้นปัจจุบัน -->
-          <div id="step-validation-box" class="hidden p-3 rounded-xl text-xs font-semibold leading-relaxed"></div>
-
-          <!-- STEP 1: รายละเอียดการกู้ -->
-          <div id="apply-step-1" class="apply-step-panel space-y-3.5 text-xs">
+          <!-- STEP 1: ประเภทเงินกู้ วงเงิน งวดผ่อน วัตถุประสงค์ -->
+          <div id="loan-step-1" class="loan-step-panel space-y-4">
             <div>
               <label class="form-label">เลือกประเภทการขอกู้ *</label>
               <div class="grid grid-cols-3 gap-2">
-                <button type="button" data-loan-type="additional" class="loan-type-card p-3 rounded-2xl border-2 border-bankBlue-500 bg-bankBlue-50 text-left transition">
+                <button type="button" data-loan-type="additional" class="loan-type-card p-2.5 rounded-2xl border-2 border-bankBlue-500 bg-bankBlue-50 text-left transition">
                   <div class="text-xs font-bold text-bankBlue-700">กู้เพิ่มเติม</div>
-                  <div class="text-[10px] text-slate-600 mt-0.5">ทบยอดหนี้ปกติเดิม</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">ทบยอดหนี้ปกติเดิม</div>
                 </button>
-                <button type="button" data-loan-type="general" class="loan-type-card p-3 rounded-2xl border border-slate-200 bg-white hover:border-bankBlue-300 text-left transition">
+                <button type="button" data-loan-type="general" class="loan-type-card p-2.5 rounded-2xl border border-slate-200 bg-white hover:border-bankBlue-300 text-left transition">
                   <div class="text-xs font-bold text-slate-800">กู้ทั่วไป</div>
-                  <div class="text-[10px] text-slate-600 mt-0.5">สัญญาปกติใหม่</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">สัญญาปกติใหม่</div>
                 </button>
-                <button type="button" data-loan-type="emergency" class="loan-type-card p-3 rounded-2xl border border-slate-200 bg-white hover:border-bankPink-300 text-left transition">
+                <button type="button" data-loan-type="emergency" class="loan-type-card p-2.5 rounded-2xl border border-slate-200 bg-white hover:border-bankPink-300 text-left transition">
                   <div class="text-xs font-bold text-slate-800">กู้ฉุกเฉิน</div>
-                  <div class="text-[10px] text-slate-600 mt-0.5">ผ่อนระยะสั้น 4 งวด</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">ผ่อนระยะสั้น 4 งวด</div>
                 </button>
               </div>
             </div>
 
-            <div>
-              <label for="f-location" class="form-label">เขียนที่ *</label>
-              <input id="f-location" type="text" class="form-input" />
-            </div>
-
-            <div class="grid grid-cols-3 gap-2">
-              <div><label for="f-day" class="form-label">วันที่ *</label><input id="f-day" type="text" class="form-input text-center" /></div>
-              <div><label for="f-month" class="form-label">เดือน *</label><select id="f-month" class="form-select"></select></div>
-              <div><label for="f-year" class="form-label">พ.ศ. *</label><input id="f-year" type="text" class="form-input text-center" /></div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label for="f-amount" class="form-label">วงเงินที่ประสงค์ขอกู้ (บาท) *</label>
-                <input id="f-amount" type="number" min="100" step="100" class="form-input font-bold text-bankBlue-700 text-base" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="form-label">เขียนที่ *</label>
+                <input id="lf-location" type="text" required class="form-input" />
               </div>
-              <div>
-                <label for="f-existing-debt" class="form-label">หนี้เก่าค้างชำระ (ดึงจากระบบ)</label>
-                <input id="f-existing-debt" type="number" readonly class="form-input font-semibold bg-slate-100" />
-              </div>
-            </div>
-
-            <label id="f-combine-wrap" class="flex items-start gap-2.5 p-3 rounded-xl bg-bankBlue-50/70 border border-bankBlue-200 cursor-pointer">
-              <input id="f-combine" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-sky-600" />
-              <span class="text-xs text-slate-800 leading-snug">
-                <strong>นำยอดกู้เพิ่ม + หนี้เก่าค้างชำระ มาทำเป็นเงินต้นรวมในหนังสือสัญญากู้เงินฉบับใหม่</strong><br />
-                <span class="text-[11px] text-slate-600">เมื่อประธานอนุมัติ ระบบจะปิดสัญญาเดิมและรีเซ็ตเป็นงวด 1/N อัตโนมัติ</span>
-              </span>
-            </label>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label for="f-monthly" class="form-label">ผ่อนส่งเงินต้นเดือนละ (บาท) *</label>
-                <input id="f-monthly" type="number" min="100" step="100" class="form-input font-bold" />
-              </div>
-              <div>
-                <label for="f-installments" class="form-label">ระยะเวลาผ่อนส่ง (เดือน/งวด) *</label>
-                <input id="f-installments" type="number" min="1" max="240" class="form-input font-bold" />
-              </div>
-            </div>
-
-            <div>
-              <label for="f-purpose" class="form-label">วัตถุประสงค์ในการกู้ (เพื่อ...) *</label>
-              <textarea id="f-purpose" rows="2" class="form-textarea" placeholder="เช่น ใช้จ่ายภายในครอบครัวและปรับปรุงที่อยู่อาศัย"></textarea>
-            </div>
-
-            <!-- กล่องสรุปคำนวณเบื้องต้น -->
-            <div class="p-4 rounded-2xl hero-gradient-soft border border-bankBlue-200 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-slate-800">สรุปคำนวณเบื้องต้น (ดอกเบี้ย 1% ลดต้นลดดอก)</span>
-                <span id="calc-type-badge" class="badge-pill badge-blue">กู้เพิ่มเติม</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5 pt-1">
-                <div class="p-3 rounded-xl bg-white border border-slate-200">
-                  <div class="text-[11px] text-slate-600">เงินต้นรวมตามสัญญาใหม่</div>
-                  <div id="calc-contract-total" class="text-base font-bold text-bankBlue-700 tabular-nums mt-0.5">฿0</div>
+              <div class="grid grid-cols-3 gap-2 sm:col-span-2">
+                <div>
+                  <label class="form-label">วันที่ *</label>
+                  <input id="lf-day" type="text" required class="form-input text-center" />
                 </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200">
-                  <div class="text-[11px] text-slate-600">ประมาณการงวดแรก (ต้น+ดอก 1%)</div>
-                  <div id="calc-first-payment" class="text-base font-bold text-bankPink-700 tabular-nums mt-0.5">฿0.00</div>
+                <div>
+                  <label class="form-label">เดือน *</label>
+                  <select id="lf-month" required class="form-select"></select>
+                </div>
+                <div>
+                  <label class="form-label">พ.ศ. *</label>
+                  <input id="lf-year" type="text" required class="form-input text-center" />
                 </div>
               </div>
-              <div id="calc-net-hint" class="text-xs font-semibold pt-1"></div>
             </div>
 
-            <div class="flex justify-end pt-1">
-              <button type="button" id="btn-step1-next" class="btn-primary w-full sm:w-auto px-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="form-label">วงเงินที่ประสงค์ขอกู้ (บาท) *</label>
+                <input id="lf-amount" type="number" min="500" step="100" class="form-input font-bold text-bankBlue-700" />
+              </div>
+              <div>
+                <label class="form-label">หนี้เก่าค้างชำระ (ดึงจากระบบ)</label>
+                <input id="lf-existing-debt" type="number" min="0" step="1" class="form-input" />
+              </div>
+            </div>
+
+            <!-- ตัวเลือกทบหนี้เก่าในสัญญา (แสดงเฉพาะกรณีกู้เพิ่มเติม) -->
+            <div id="lf-combine-box" class="p-3 rounded-2xl bg-bankBlue-50/70 border border-bankBlue-200/80 flex items-start gap-2.5 text-xs">
+              <input id="lf-use-combined" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-sky-600 rounded" />
+              <label for="lf-use-combined" class="cursor-pointer leading-snug text-slate-700">
+                <strong>นำยอดกู้เพิ่ม + หนี้เก่าค้างชำระ มาทำเป็นเงินต้นรวมในหนังสือสัญญากู้เงินฉบับใหม่</strong>
+                <span class="block text-[11px] text-slate-500 mt-0.5">เมื่อประธานอนุมัติ ระบบจะปิดสัญญาเดิมและรีเซ็ตเป็นงวด 1/N อัตโนมัติ</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="form-label">ผ่อนส่งเงินต้นเดือนละ (บาท) *</label>
+                <input id="lf-monthly-principal" type="number" min="100" step="100" class="form-input font-semibold" />
+              </div>
+              <div>
+                <label class="form-label">ระยะเวลาผ่อนส่ง (เดือน/งวด) *</label>
+                <input id="lf-installments" type="number" min="1" max="120" class="form-input font-semibold" />
+              </div>
+            </div>
+
+            <!-- ช่องวันชำระเสร็จสิ้น (สำหรับแบบฟอร์มทั่วไป/ฉุกเฉิน) -->
+            <div id="lf-payoff-wrap" class="hidden">
+              <label class="form-label">คาดว่าจะชำระเสร็จสิ้นเมื่อ (แสดงในใบกู้ทั่วไป/ฉุกเฉิน)</label>
+              <input id="lf-payoff-date" type="text" placeholder="เช่น เมษายน 2570" class="form-input" />
+            </div>
+
+            <div>
+              <label class="form-label">วัตถุประสงค์ในการกู้ (เพื่อ...) *</label>
+              <textarea id="lf-purpose" rows="2" class="form-textarea" placeholder="ระบุเหตุผลความจำเป็นในการขอกู้เงิน"></textarea>
+            </div>
+
+            <!-- กล่องคำนวณยอด Real-time -->
+            <div class="p-4 rounded-2xl hero-gradient-soft border border-bankBlue-200/80 space-y-2 text-xs">
+              <div class="font-bold text-slate-800 flex items-center justify-between">
+                <span>สรุปการคำนวณเบื้องต้น (ดอกเบี้ย 1% ลดต้นลดดอก)</span>
+                <span id="calc-contract-badge" class="badge-pill badge-blue">กู้เพิ่มเติม</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="bg-white/90 rounded-xl p-2.5 border border-white">
+                  <div class="text-[10px] text-slate-500">เงินต้นรวมตามสัญญาใหม่</div>
+                  <div id="calc-effective-total" class="text-sm font-bold text-bankBlue-700 tabular-nums">฿0</div>
+                </div>
+                <div class="bg-white/90 rounded-xl p-2.5 border border-white">
+                  <div class="text-[10px] text-slate-500">ประมาณการงวดแรก (ต้น+ดอก 1%)</div>
+                  <div id="calc-first-payment" class="text-sm font-bold text-bankPink-600 tabular-nums">฿0</div>
+                </div>
+              </div>
+              <div id="calc-guarantor-advice" class="text-[11px] pt-1"></div>
+            </div>
+
+            <!-- สถานะการกรอกข้อมูลขั้นตอนที่ 1 -->
+            <div id="step-1-validation-msg" class="p-3 rounded-xl border text-xs"></div>
+
+            <div class="flex justify-end">
+              <button type="button" id="btn-step-1-next" data-next-step="2" class="btn-primary">
                 <span>ถัดไป: ตรวจสอบข้อมูลผู้กู้</span>
                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
 
-          <!-- STEP 2: ข้อมูลผู้กู้และที่อยู่ -->
-          <div id="apply-step-2" class="apply-step-panel hidden space-y-3 text-xs">
+          <!-- STEP 2: ข้อมูลผู้กู้ & ที่อยู่ตามสัญญา -->
+          <div id="loan-step-2" class="loan-step-panel hidden space-y-3.5">
             <div class="grid grid-cols-3 gap-2">
               <div>
-                <label for="f-prefix" class="form-label">คำนำหน้า *</label>
-                <select id="f-prefix" class="form-select">
+                <label class="form-label">คำนำหน้า *</label>
+                <select id="lf-prefix" class="form-select">
                   <option value="นาย">นาย</option>
                   <option value="นาง">นาง</option>
                   <option value="นางสาว">นางสาว</option>
@@ -447,107 +462,130 @@
                 </select>
               </div>
               <div class="col-span-2">
-                <label for="f-fullname" class="form-label">ชื่อ - นามสกุล *</label>
-                <input id="f-fullname" type="text" class="form-input font-semibold" />
+                <label class="form-label">ชื่อ - นามสกุล *</label>
+                <input id="lf-fullname" type="text" class="form-input" />
               </div>
             </div>
 
             <div class="grid grid-cols-3 gap-2">
-              <div><label for="f-age" class="form-label">อายุ (ปี) *</label><input id="f-age" type="text" class="form-input" /></div>
-              <div class="col-span-2"><label for="f-position" class="form-label">ตำแหน่ง *</label><input id="f-position" type="text" class="form-input" /></div>
-            </div>
-
-            <div><label for="f-college" class="form-label">วิทยาลัย *</label><input id="f-college" type="text" class="form-input" /></div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div><label for="f-salary" class="form-label">อัตราเงินเดือน (บาท) *</label><input id="f-salary" type="number" min="0" class="form-input font-semibold" /></div>
-              <div><label for="f-savings" class="form-label">เงินสะสมในระบบ (บาท)</label><input id="f-savings" type="number" readonly class="form-input bg-slate-100 font-semibold" /></div>
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-              <div class="font-bold text-slate-900">ที่อยู่ผู้กู้ตามหนังสือสัญญากู้เงิน</div>
-              <div class="grid grid-cols-3 gap-2">
-                <div><label for="f-house" class="form-label">บ้านเลขที่ *</label><input id="f-house" type="text" class="form-input" /></div>
-                <div><label for="f-moo" class="form-label">หมู่ที่</label><input id="f-moo" type="text" class="form-input" /></div>
-                <div><label for="f-road" class="form-label">ถนน</label><input id="f-road" type="text" class="form-input" /></div>
-                <div><label for="f-subdistrict" class="form-label">ตำบล *</label><input id="f-subdistrict" type="text" class="form-input" /></div>
-                <div><label for="f-district" class="form-label">อำเภอ *</label><input id="f-district" type="text" class="form-input" /></div>
-                <div><label for="f-province" class="form-label">จังหวัด *</label><input id="f-province" type="text" class="form-input" /></div>
+              <div>
+                <label class="form-label">อายุ (ปี) *</label>
+                <input id="lf-age" type="text" class="form-input" />
+              </div>
+              <div class="col-span-2">
+                <label class="form-label">ตำแหน่ง *</label>
+                <input id="lf-position" type="text" class="form-input" />
               </div>
             </div>
 
-            <div class="flex items-center justify-between gap-2 pt-2">
-              <button type="button" data-goto-step="1" class="btn-outline">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>ย้อนกลับ</span>
-              </button>
-              <button type="button" id="btn-step2-next" class="btn-primary px-6">
-                <span>ถัดไป: ผู้ค้ำประกัน &amp; พยาน</span>
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </button>
+            <div>
+              <label class="form-label">วิทยาลัย *</label>
+              <input id="lf-college" type="text" class="form-input" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="form-label">อัตราเงินเดือน (บาท) *</label>
+                <input id="lf-salary" type="number" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label">เงินสะสมรวมทั้งสิ้น (บาท)</label>
+                <input id="lf-savings" type="number" class="form-input" />
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              <div class="text-xs font-bold text-slate-700 mb-2">ที่อยู่สำหรับระบุในหนังสือสัญญากู้เงิน (กรอกให้ครบทุกช่องที่มี *)</div>
+              <div class="grid grid-cols-3 gap-2">
+                <div><label class="form-label">บ้านเลขที่ *</label><input id="lf-house" type="text" class="form-input" /></div>
+                <div><label class="form-label">หมู่ที่</label><input id="lf-moo" type="text" class="form-input" /></div>
+                <div><label class="form-label">ถนน</label><input id="lf-road" type="text" class="form-input" /></div>
+                <div><label class="form-label">ตำบล *</label><input id="lf-subdistrict" type="text" class="form-input" /></div>
+                <div><label class="form-label">อำเภอ *</label><input id="lf-district" type="text" class="form-input" /></div>
+                <div><label class="form-label">จังหวัด *</label><input id="lf-province" type="text" class="form-input" /></div>
+              </div>
+            </div>
+
+            <!-- สถานะการกรอกข้อมูลขั้นตอนที่ 2 -->
+            <div id="step-2-validation-msg" class="p-3 rounded-xl border text-xs"></div>
+
+            <div class="flex justify-between pt-2">
+              <button type="button" data-next-step="1" class="btn-outline"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>ย้อนกลับ</span></button>
+              <button type="button" id="btn-step-2-next" data-next-step="3" class="btn-primary"><span>ถัดไป: ผู้ค้ำประกัน &amp; พยาน</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
             </div>
           </div>
 
-          <!-- STEP 3: ผู้ค้ำประกันและพยาน -->
-          <div id="apply-step-3" class="apply-step-panel hidden space-y-3.5 text-xs">
-            <label class="flex items-center justify-between p-3.5 rounded-2xl bg-bankPink-50 border border-bankPink-200 cursor-pointer">
-              <div>
-                <div class="font-bold text-bankPink-800">แนบหนังสือสัญญาค้ำประกัน (แผ่นที่ 3)</div>
-                <div class="text-[11px] text-bankPink-700">เลือกเมื่อวงเงินกู้ต้องมีเพื่อนสมาชิกค้ำประกัน</div>
-              </div>
-              <input id="f-inc-guarantor" type="checkbox" checked class="w-5 h-5 accent-pink-600" />
-            </label>
+          <!-- STEP 3: ผู้ค้ำประกัน & พยาน -->
+          <div id="loan-step-3" class="loan-step-panel hidden space-y-3.5">
+            <div class="p-3.5 rounded-2xl bg-bankPink-50/70 border border-bankPink-200/80 flex items-center justify-between gap-3">
+              <label for="lf-include-guarantor" class="text-xs font-bold text-bankPink-700 cursor-pointer">
+                แนบหนังสือสัญญาค้ำประกัน (เอกสารแผ่นที่ 3)
+              </label>
+              <input id="lf-include-guarantor" type="checkbox" checked class="w-4 h-4 accent-pink-600 rounded" />
+            </div>
 
-            <div id="guarantor-fields-box" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div id="lf-guarantor-fields" class="space-y-3">
               <div>
-                <label for="f-guarantor-select" class="form-label text-bankBlue-700">เลือกผู้ค้ำประกันจากรายชื่อสมาชิก (กรอกที่อยู่อัตโนมัติ)</label>
-                <select id="f-guarantor-select" class="form-select font-semibold"></select>
+                <label class="form-label">เลือกผู้ค้ำประกันจากรายชื่อสมาชิก (กรอกที่อยู่ให้อัตโนมัติ)</label>
+                <select id="lf-guarantor-select" class="form-select"></select>
               </div>
+
               <div class="grid grid-cols-3 gap-2">
-                <div class="col-span-2"><label for="f-g-name" class="form-label">ชื่อ-สกุล ผู้ค้ำประกัน *</label><input id="f-g-name" type="text" class="form-input" /></div>
-                <div><label for="f-g-age" class="form-label">อายุ (ปี) *</label><input id="f-g-age" type="text" class="form-input" /></div>
-                <div class="col-span-3"><label for="f-g-relation" class="form-label">เกี่ยวข้องโดยเป็น *</label><input id="f-g-relation" type="text" placeholder="เพื่อนร่วมงาน / ครูผู้สอน" class="form-input" /></div>
-                <div><label for="f-g-house" class="form-label">บ้านเลขที่ *</label><input id="f-g-house" type="text" class="form-input" /></div>
-                <div><label for="f-g-moo" class="form-label">หมู่ที่</label><input id="f-g-moo" type="text" class="form-input" /></div>
-                <div><label for="f-g-road" class="form-label">ถนน</label><input id="f-g-road" type="text" class="form-input" /></div>
-                <div><label for="f-g-subdistrict" class="form-label">ตำบล *</label><input id="f-g-subdistrict" type="text" class="form-input" /></div>
-                <div><label for="f-g-district" class="form-label">อำเภอ *</label><input id="f-g-district" type="text" class="form-input" /></div>
-                <div><label for="f-g-province" class="form-label">จังหวัด *</label><input id="f-g-province" type="text" class="form-input" /></div>
+                <div class="col-span-2">
+                  <label class="form-label">ชื่อ-นามสกุล ผู้ค้ำประกัน *</label>
+                  <input id="lf-g-name" type="text" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">อายุ (ปี) *</label>
+                  <input id="lf-g-age" type="text" class="form-input" />
+                </div>
+              </div>
+
+              <div>
+                <label class="form-label">เกี่ยวข้องกับผู้กู้โดยเป็น *</label>
+                <input id="lf-g-relation" type="text" placeholder="เช่น เพื่อนร่วมงาน / ครูผู้สอน" class="form-input" />
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div><label class="form-label">บ้านเลขที่ *</label><input id="lf-g-house" type="text" class="form-input" /></div>
+                <div><label class="form-label">หมู่ที่</label><input id="lf-g-moo" type="text" class="form-input" /></div>
+                <div><label class="form-label">ถนน</label><input id="lf-g-road" type="text" class="form-input" /></div>
+                <div><label class="form-label">ตำบล *</label><input id="lf-g-subdistrict" type="text" class="form-input" /></div>
+                <div><label class="form-label">อำเภอ *</label><input id="lf-g-district" type="text" class="form-input" /></div>
+                <div><label class="form-label">จังหวัด *</label><input id="lf-g-province" type="text" class="form-input" /></div>
               </div>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2">
-              <div class="font-bold text-slate-800">รายชื่อพยานในสัญญา (ไม่บังคับ — เว้นว่างเพื่อเซ็นชื่อจริงได้)</div>
+            <div class="pt-2 border-t border-slate-100 space-y-2.5">
+              <div class="text-xs font-bold text-slate-700">รายชื่อพยานในสัญญา (เว้นว่างไว้เติมปากกาตอนเซ็นจริงได้)</div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div><label for="f-w1" class="form-label">พยานคนที่ 1</label><input id="f-w1" type="text" placeholder="ชื่อ-สกุล" class="form-input" /></div>
-                <div><label for="f-w2" class="form-label">พยานคนที่ 2</label><input id="f-w2" type="text" placeholder="ชื่อ-สกุล" class="form-input" /></div>
-                <div><label for="f-ww" class="form-label">ผู้เขียนและพยาน</label><input id="f-ww" type="text" placeholder="ชื่อ-สกุล" class="form-input" /></div>
+                <div><label class="form-label">พยานคนที่ 1</label><input id="lf-w1" type="text" class="form-input" placeholder="ไม่บังคับ" /></div>
+                <div><label class="form-label">พยานคนที่ 2</label><input id="lf-w2" type="text" class="form-input" placeholder="ไม่บังคับ" /></div>
+                <div><label class="form-label">ผู้เขียนและพยาน</label><input id="lf-writer" type="text" class="form-input" placeholder="ไม่บังคับ" /></div>
               </div>
             </div>
 
-            <div class="flex items-center justify-between gap-2 pt-2">
-              <button type="button" data-goto-step="2" class="btn-outline">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>ย้อนกลับ</span>
-              </button>
-              <button type="button" id="btn-step3-next" class="btn-primary px-6">
-                <span>ถัดไป: ลงลายมือชื่อ &amp; ส่งคำขอ</span>
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </button>
+            <!-- สถานะการกรอกข้อมูลขั้นตอนที่ 3 -->
+            <div id="step-3-validation-msg" class="p-3 rounded-xl border text-xs"></div>
+
+            <div class="flex justify-between pt-2">
+              <button type="button" data-next-step="2" class="btn-outline"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>ย้อนกลับ</span></button>
+              <button type="button" id="btn-step-3-next" data-next-step="4" class="btn-primary"><span>ถัดไป: ลงลายเซ็น &amp; ส่งคำขอ</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
             </div>
           </div>
 
-          <!-- STEP 4: ลงลายมือชื่อและยื่นคำขอกู้ -->
-          <div id="apply-step-4" class="apply-step-panel hidden space-y-4 text-xs">
-            <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-              <span class="font-semibold text-slate-800">แสดงลายเซ็นดิจิทัลบนแบบฟอร์มเอกสาร A4</span>
-              <input id="f-show-sig" type="checkbox" checked class="w-4 h-4 accent-sky-600" />
-            </label>
+          <!-- STEP 4: ลายเซ็นดิจิทัล & ยืนยันส่งเรื่อง -->
+          <div id="loan-step-4" class="loan-step-panel hidden space-y-4">
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+              <label for="lf-show-sig" class="font-semibold text-slate-700 cursor-pointer">แสดงลายเซ็นดิจิทัลบนกระดาษ A4 (ปิดได้หากต้องการพิมพ์ไปเซ็นปากกา)</label>
+              <input id="lf-show-sig" type="checkbox" checked class="w-4 h-4 accent-sky-600 rounded" />
+            </div>
 
+            <!-- กระดานลายเซ็นผู้กู้ -->
             <div class="space-y-1.5">
               <div class="flex items-center justify-between">
-                <label class="form-label mb-0">ลายมือชื่อผู้กู้ (วาดด้วยเมาส์หรือนิ้วมือ)</label>
-                <button type="button" id="btn-clear-borrower-sig" class="text-xs font-bold text-rose-600 hover:underline">ล้างลายเซ็น</button>
+                <label class="form-label mb-0">ลายเซ็นผู้กู้ (วาดด้วยเมาส์หรือนิ้วมือ)</label>
+                <button type="button" id="btn-clear-borrower-sig" class="text-[11px] font-semibold text-rose-600 hover:underline">ล้างลายเซ็น</button>
               </div>
               <div class="sig-canvas-wrap">
                 <canvas id="canvas-borrower-sig" class="sig-canvas"></canvas>
@@ -555,10 +593,11 @@
               </div>
             </div>
 
-            <div id="guarantor-sig-section" class="space-y-1.5">
+            <!-- กระดานลายเซ็นผู้ค้ำ -->
+            <div id="guarantor-sig-box" class="space-y-1.5">
               <div class="flex items-center justify-between">
-                <label class="form-label mb-0">ลายมือชื่อผู้ค้ำประกัน (ถ้ามี)</label>
-                <button type="button" id="btn-clear-guarantor-sig" class="text-xs font-bold text-rose-600 hover:underline">ล้างลายเซ็น</button>
+                <label class="form-label mb-0">ลายเซ็นผู้ค้ำประกัน (ถ้ามี)</label>
+                <button type="button" id="btn-clear-guarantor-sig" class="text-[11px] font-semibold text-rose-600 hover:underline">ล้างลายเซ็น</button>
               </div>
               <div class="sig-canvas-wrap">
                 <canvas id="canvas-guarantor-sig" class="sig-canvas"></canvas>
@@ -566,184 +605,193 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
-              <button type="button" data-goto-step="3" class="btn-outline">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>ย้อนกลับ</span>
-              </button>
-              <button type="button" id="btn-submit-loan-req" class="btn-primary flex-1 sm:flex-initial px-6 py-3">
-                <i data-lucide="send" class="w-4 h-4"></i>
-                <span>ยืนยันส่งคำขอกู้ให้เหรัญญิกตรวจบัญชี</span>
-              </button>
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900 leading-relaxed">
+              เมื่อกดปุ่ม <strong>"ยืนยันส่งเรื่องขอกู้"</strong> คำขอและชุดเอกสาร A4 ของคุณจะถูกส่งไปยัง <strong>แอดมิน/เหรัญญิก</strong> เพื่อตรวจสอบบัญชี และเสนอต่อ <strong>ท่านประธานสวัสดิการ</strong> พิจารณาอนุมัติต่อไป
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <button type="button" data-next-step="3" class="btn-outline"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>ย้อนกลับ</span></button>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-print-draft-a4" class="btn-outline">
+                  <i data-lucide="printer" class="w-4 h-4"></i>
+                  <span>พิมพ์ / PDF ทั้งชุด</span>
+                </button>
+                <button type="button" id="btn-submit-loan" class="btn-primary">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span>ยืนยันส่งเรื่องขอกู้</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- ฝั่งขวา (7 Cols): พรีวิวเอกสาร A4 แบบ Real-time -->
+        <!-- ฝั่งขวา (7 Cols): พรีวิวเอกสาร A4 ตรงต้นฉบับ 100% แบบ Real-time -->
         <div class="xl:col-span-7 kpi-card p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- แท็บสลับแผ่นเอกสาร A4 -->
             <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-              <button type="button" data-a4-tab="1" class="a4-doc-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-bankBlue-700 shadow-xs transition">
+              <button type="button" data-doc-tab="1" class="a4-doc-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-bankBlue-700 shadow-xs transition">
                 แผ่น 1: ใบคำขอกู้
               </button>
-              <button type="button" data-a4-tab="2" class="a4-doc-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 transition">
+              <button type="button" data-doc-tab="2" class="a4-doc-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
                 แผ่น 2: สัญญากู้เงิน
               </button>
-              <button type="button" data-a4-tab="3" id="a4-doc-tab-3" class="a4-doc-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 transition">
+              <button type="button" data-doc-tab="3" id="doc-tab-3-btn" class="a4-doc-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
                 แผ่น 3: สัญญาค้ำประกัน
               </button>
             </div>
 
+            <!-- ปุ่มย่อ-ขยาย และปุ่มพิมพ์ -->
             <div class="flex items-center gap-1.5">
-              <button type="button" id="btn-a4-zoom-out" class="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50" title="ย่อลง"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
-              <span id="a4-zoom-label" class="text-xs font-mono font-bold text-slate-700 min-w-[44px] text-center">74%</span>
-              <button type="button" id="btn-a4-zoom-in" class="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50" title="ขยายขึ้น"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
-              <button type="button" id="btn-a4-print" class="btn-blue py-1.5 px-3.5 text-xs">
-                <i data-lucide="printer" class="w-4 h-4"></i>
+              <button type="button" id="btn-zoom-out" class="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50" title="ย่อลง"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
+              <span id="zoom-pct-label" class="text-xs font-mono font-semibold text-slate-600 min-w-[44px] text-center">74%</span>
+              <button type="button" id="btn-zoom-in" class="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50" title="ขยายขึ้น"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+              <button type="button" id="btn-print-preview-all" class="btn-blue py-1.5 px-3 text-xs">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                 <span>พิมพ์ / PDF</span>
               </button>
             </div>
           </div>
 
-          <div id="a4-live-viewport" class="a4-viewport max-h-[78vh] custom-scrollbar"></div>
+          <div id="a4-live-viewport" class="a4-viewport max-h-[78vh] custom-scrollbar">
+            <!-- Rendered A4 HTML -->
+          </div>
         </div>
 
       </div>
     </section>
 
     <!-- =======================================================================
-         TAB 3: MY LOAN REQUESTS TRACKING
+         TAB 3: MY LOAN REQUESTS TRACKER
     ======================================================================= -->
     <section id="tab-requests" class="member-tab-panel hidden space-y-4">
-      <div class="kpi-card p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="clock" class="w-5 h-5 text-bankBlue-600"></i>
-              <span>ติดตามสถานะคำขอกู้ของฉัน</span>
-            </h2>
-            <p class="text-xs text-slate-600 mt-0.5">ตรวจสอบขั้นตอนการตรวจบัญชีและผลอนุมัติจากประธาน พร้อมเปิดดู/พิมพ์ชุดเอกสาร A4 ย้อนหลัง</p>
-          </div>
-          <button type="button" data-quick-loan="general" class="btn-primary text-xs">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>ยื่นคำขอกู้ใหม่</span>
-          </button>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="clock" class="w-5 h-5 text-bankBlue-600"></i>
+            <span>ติดตามสถานะคำขอกู้ของฉัน</span>
+          </h2>
+          <p class="text-xs text-slate-500">ตรวจสอบความคืบหน้าการตรวจบัญชี การลงนามอนุมัติจากท่านประธาน และดาวน์โหลดเอกสาร A4</p>
         </div>
-
-        <div id="member-requests-list" class="space-y-3"></div>
+        <button type="button" data-goto-tab="apply" class="btn-primary">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>ยื่นคำขอกู้ใหม่</span>
+        </button>
       </div>
+
+      <div id="member-requests-list" class="space-y-3.5"></div>
     </section>
 
     <!-- =======================================================================
-         TAB 4: SAVINGS PASSBOOK (สมุดประวัติเงินสะสม)
+         TAB 4: SAVINGS PASSBOOK HISTORY
     ======================================================================= -->
     <section id="tab-savings" class="member-tab-panel hidden space-y-4">
       <div class="kpi-card p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="book-open" class="w-5 h-5 text-emerald-600"></i>
-              <span>สมุดบัญชีเงินสะสม (Savings Passbook)</span>
+              <i data-lucide="piggy-bank" class="w-5 h-5 text-bankPink-600"></i>
+              <span>สมุดบัญชีประวัติเงินสะสม (Passbook)</span>
             </h2>
-            <p class="text-xs text-slate-600 mt-0.5">ประวัติการส่งเงินสะสมรายเดือน การฝากเพิ่ม การถอน และเงินปันผล</p>
+            <p class="text-xs text-slate-500">แสดงรายการเคลื่อนไหวเงินสะสม 30 รายการล่าสุดของคุณ</p>
           </div>
-          <div class="flex items-center gap-3">
-            <div class="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-right">
-              <div class="text-[11px] text-emerald-800 font-semibold">ยอดเงินสะสมคงเหลือ</div>
-              <div id="sav-tab-balance" class="text-lg font-bold text-emerald-700 tabular-nums">฿0</div>
+          <div class="flex items-center gap-3 bg-bankBlue-50 border border-bankBlue-200 px-4 py-2.5 rounded-2xl">
+            <div class="text-right">
+              <div class="text-[10px] text-slate-500">ยอดเงินสะสมปัจจุบัน</div>
+              <div id="savings-tab-balance" class="text-lg font-bold text-bankBlue-700 tabular-nums">฿0</div>
             </div>
           </div>
         </div>
 
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
-          <table class="w-full text-xs text-left min-w-[640px]">
-            <thead class="bg-slate-100 text-slate-800 border-b border-slate-200">
+          <table class="w-full text-xs text-left min-w-[600px]">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
               <tr>
-                <th class="p-3.5">วัน-เวลา</th>
-                <th class="p-3.5">ประเภทรายการ</th>
-                <th class="p-3.5 text-right">จำนวนเงิน</th>
-                <th class="p-3.5 text-right">ยอดคงเหลือ</th>
-                <th class="p-3.5">หมายเหตุ / ผู้บันทึก</th>
+                <th class="p-3">วัน-เวลา</th>
+                <th class="p-3">ประเภทรายการ</th>
+                <th class="p-3 text-right">จำนวนเงิน (บาท)</th>
+                <th class="p-3 text-right">ยอดคงเหลือหลังทำรายการ</th>
+                <th class="p-3">หมายเหตุ</th>
               </tr>
             </thead>
-            <tbody id="member-savings-tbody" class="divide-y divide-slate-200 tabular-nums bg-white"></tbody>
+            <tbody id="member-savings-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
           </table>
         </div>
       </div>
     </section>
 
     <!-- =======================================================================
-         TAB 5: PROFILE & SECURITY (ข้อมูลส่วนตัว & ความปลอดภัย)
+         TAB 5: PROFILE & SECURITY SETTINGS
     ======================================================================= -->
-    <section id="tab-profile" class="member-tab-panel hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 kpi-card p-6 space-y-4">
-          <div class="flex items-center gap-3.5 pb-4 border-b border-slate-100">
-            <div id="prof-avatar" class="w-14 h-14 rounded-2xl hero-gradient text-white flex items-center justify-center text-xl font-bold shadow-md">ส</div>
-            <div>
-              <h2 id="prof-fullname" class="text-lg font-bold text-slate-900">-</h2>
-              <div id="prof-meta" class="text-xs text-slate-600">-</div>
-            </div>
-          </div>
-
-          <div class="space-y-2.5 text-xs">
-            <div class="flex justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-              <span class="text-slate-600">ชื่อผู้ใช้งาน (Username)</span>
-              <strong id="prof-username" class="font-mono text-bankBlue-700">-</strong>
-            </div>
-            <div class="flex justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-              <span class="text-slate-600">รหัสสมาชิก</span>
-              <strong id="prof-code" class="font-mono text-slate-900">-</strong>
-            </div>
-            <div class="flex justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-              <span class="text-slate-600">อัตราเงินเดือนในระบบ</span>
-              <strong id="prof-salary" class="tabular-nums text-slate-900">฿0</strong>
-            </div>
-            <div class="flex justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-              <span class="text-slate-600">ส่งเงินสะสมรายเดือน</span>
-              <strong id="prof-monthly-saving" class="tabular-nums text-bankPink-700">฿0</strong>
-            </div>
-          </div>
-
-          <div class="pt-2">
-            <button type="button" id="btn-prof-change-pwd" class="btn-pink w-full">
-              <i data-lucide="key-round" class="w-4 h-4"></i>
-              <span>เปลี่ยนรหัสผ่านบัญชีของฉัน</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="lg:col-span-7 kpi-card p-6 space-y-4">
+    <section id="tab-profile" class="member-tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- ข้อมูลส่วนตัวและที่อยู่ (7 Cols) -->
+        <div class="lg:col-span-7 kpi-card p-5 sm:p-6 space-y-4">
           <div>
-            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="map-pin" class="w-5 h-5 text-bankBlue-600"></i>
-              <span>แก้ไขข้อมูลติดต่อและที่อยู่สำหรับออกเอกสารสัญญา A4</span>
-            </h3>
-            <p class="text-xs text-slate-600 mt-0.5">ข้อมูลนี้จะถูกดึงไปกรอกในใบคำขอกู้และหนังสือสัญญากู้เงินโดยอัตโนมัติ</p>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="user-cog" class="w-5 h-5 text-bankBlue-600"></i>
+              <span>ข้อมูลส่วนตัวและที่อยู่ตามสัญญา</span>
+            </h2>
+            <p class="text-xs text-slate-500">ข้อมูลนี้จะถูกดึงไปกรอกในใบคำขอกู้และหนังสือสัญญากู้เงินให้อัตโนมัติ</p>
           </div>
 
-          <form id="profile-form" class="space-y-3.5 text-xs">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div><label for="pf-age" class="form-label">อายุ (ปี)</label><input id="pf-age" type="text" class="form-input" /></div>
-              <div><label for="pf-phone" class="form-label">เบอร์โทรศัพท์ติดต่อ</label><input id="pf-phone" type="tel" class="form-input" /></div>
+          <form id="member-profile-form" class="space-y-3.5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div><span class="text-slate-500">ชื่อ-นามสกุล:</span> <strong id="pf-ro-name" class="text-slate-800 ml-1">-</strong></div>
+              <div><span class="text-slate-500">รหัสสมาชิก:</span> <strong id="pf-ro-code" class="font-mono text-bankBlue-700 ml-1">-</strong></div>
+              <div><span class="text-slate-500">ตำแหน่ง:</span> <strong id="pf-ro-pos" class="text-slate-800 ml-1">-</strong></div>
+              <div><span class="text-slate-500">เงินเดือน/สะสมต่อเดือน:</span> <strong id="pf-ro-fin" class="text-slate-800 ml-1">-</strong></div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2.5">
-              <div><label for="pf-house" class="form-label">บ้านเลขที่</label><input id="pf-house" type="text" class="form-input" /></div>
-              <div><label for="pf-moo" class="form-label">หมู่ที่</label><input id="pf-moo" type="text" class="form-input" /></div>
-              <div><label for="pf-road" class="form-label">ถนน</label><input id="pf-road" type="text" class="form-input" /></div>
-              <div><label for="pf-subdistrict" class="form-label">ตำบล</label><input id="pf-subdistrict" type="text" class="form-input" /></div>
-              <div><label for="pf-district" class="form-label">อำเภอ</label><input id="pf-district" type="text" class="form-input" /></div>
-              <div><label for="pf-province" class="form-label">จังหวัด</label><input id="pf-province" type="text" class="form-input" /></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="form-label">อายุ (ปี)</label><input id="pf-age" type="text" class="form-input" /></div>
+              <div><label class="form-label">เบอร์โทรศัพท์ติดต่อ</label><input id="pf-phone" type="text" class="form-input" placeholder="08x-xxx-xxxx" /></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div><label class="form-label">บ้านเลขที่</label><input id="pf-house" type="text" class="form-input" /></div>
+              <div><label class="form-label">หมู่ที่</label><input id="pf-moo" type="text" class="form-input" /></div>
+              <div><label class="form-label">ถนน</label><input id="pf-road" type="text" class="form-input" /></div>
+              <div><label class="form-label">ตำบล</label><input id="pf-subdistrict" type="text" class="form-input" /></div>
+              <div><label class="form-label">อำเภอ</label><input id="pf-district" type="text" class="form-input" /></div>
+              <div><label class="form-label">จังหวัด</label><input id="pf-province" type="text" class="form-input" /></div>
             </div>
 
             <div class="flex justify-end pt-2">
-              <button type="submit" id="btn-save-profile" class="btn-primary px-6">
+              <button type="submit" id="btn-save-profile" class="btn-primary">
                 <i data-lucide="save" class="w-4 h-4"></i>
                 <span>บันทึกข้อมูลส่วนตัว</span>
               </button>
             </div>
           </form>
+        </div>
+
+        <!-- ความปลอดภัยบัญชี (5 Cols) -->
+        <div class="lg:col-span-5 kpi-card p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-5 h-5 text-bankPink-600"></i>
+              <span>ความปลอดภัยของบัญชี</span>
+            </h3>
+            <p class="text-xs text-slate-500">จัดการรหัสผ่านและการรักษาความปลอดภัยของข้อมูล</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5 text-xs text-emerald-900">
+            <div class="font-bold flex items-center gap-1.5">
+              <i data-lucide="lock" class="w-4 h-4 text-emerald-600"></i>
+              <span>คำแนะนำด้านความปลอดภัย</span>
+            </div>
+            <div class="text-[11px] leading-relaxed">
+              • แนะนำให้เปลี่ยนรหัสผ่านเริ่มต้นทันทีหลังเข้าใช้งานครั้งแรก<br />
+              • ข้อมูลบัญชีและยอดเงินของคุณเป็นความลับเฉพาะตัวคุณและคณะกรรมการสวัสดิการ<br />
+              • ระบบจะออกจากระบบอัตโนมัติหากไม่ได้ใช้งานเกิน 30 นาที
+            </div>
+          </div>
+
+          <button type="button" id="btn-profile-change-pwd" class="btn-pink w-full py-3">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+            <span>เปลี่ยนรหัสผ่านใหม่</span>
+          </button>
         </div>
       </div>
     </section>
@@ -751,57 +799,56 @@
   </main>
 
   <!-- =========================================================================
-       MODAL: ดูเอกสาร A4 ของคำขอกู้ย้อนหลัง
+       MODAL: ดูและพิมพ์ชุดเอกสาร A4 ของคำขอกู้ที่ยื่นไปแล้ว
   ========================================================================= -->
-  <div id="req-preview-modal" class="modal-overlay hidden no-print">
+  <div id="req-doc-modal" class="modal-overlay hidden no-print">
     <div class="modal-panel max-w-5xl">
-      <div class="px-5 py-3.5 hero-gradient text-white flex items-center justify-between gap-2">
-        <div>
-          <h3 id="rpm-title" class="font-bold text-base">เอกสารคำขอกู้</h3>
-          <div id="rpm-sub" class="text-xs text-sky-100">-</div>
+      <div class="px-5 py-3.5 hero-gradient text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="file-text" class="w-5 h-5"></i>
+          <div>
+            <h3 id="modal-req-title" class="font-bold text-sm sm:text-base">เอกสารคำขอกู้</h3>
+            <div id="modal-req-sub" class="text-[11px] text-sky-100">-</div>
+          </div>
         </div>
-        <button type="button" id="btn-close-rpm" class="p-1.5 rounded-xl hover:bg-white/20">
+        <button type="button" id="btn-close-req-modal" class="p-1.5 rounded-xl hover:bg-white/20">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="px-4 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-          <button type="button" data-rpm-doc="1" class="rpm-doc-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-bankBlue-700 shadow-xs">แผ่น 1: ใบคำขอกู้</button>
-          <button type="button" data-rpm-doc="2" class="rpm-doc-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700">แผ่น 2: สัญญากู้เงิน</button>
-          <button type="button" data-rpm-doc="3" id="rpm-doc-tab-3" class="rpm-doc-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700">แผ่น 3: สัญญาค้ำประกัน</button>
+      <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200">
+          <button type="button" data-modal-doc="1" class="modal-doc-tab px-3 py-1 rounded-lg text-xs font-bold bg-bankBlue-50 text-bankBlue-700">แผ่น 1: ใบคำขอกู้</button>
+          <button type="button" data-modal-doc="2" class="modal-doc-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">แผ่น 2: สัญญากู้เงิน</button>
+          <button type="button" data-modal-doc="3" id="modal-doc-tab-3" class="modal-doc-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">แผ่น 3: สัญญาค้ำประกัน</button>
         </div>
-        <button type="button" id="btn-rpm-print" class="btn-blue py-1.5 px-3.5 text-xs">
-          <i data-lucide="printer" class="w-4 h-4"></i>
-          <span>พิมพ์ / PDF ทั้งชุด</span>
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-modal-print-all" class="btn-primary py-1.5 px-3.5 text-xs">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>พิมพ์ / บันทึก PDF ทั้งชุด</span>
+          </button>
+        </div>
       </div>
 
-      <div id="rpm-viewport" class="flex-1 p-4 bg-slate-200/80 overflow-auto custom-scrollbar"></div>
+      <div id="modal-a4-body" class="p-4 bg-slate-200/80 overflow-y-auto flex-1 custom-scrollbar"></div>
     </div>
   </div>
 
-  <!-- พื้นที่สั่งพิมพ์ A4 แยกหน้าพอดีอัตโนมัติ -->
+  <!-- พื้นที่สำหรับสั่งพิมพ์ A4 แยกหน้าพอดีอัตโนมัติ -->
   <div id="print-root"></div>
 
-  <!-- โหลดโมดูลกลาง -->
+  <!-- โหลดโมดูลกลาง (วางในโฟลเดอร์ชั้นเดียวกัน) -->
   <script src="api.js"></script>
   <script src="a4-templates.js"></script>
 
   <!-- =========================================================================
-       MEMBER PORTAL CONTROLLER (COMPLETE & STABLE)
+       MEMBER PORTAL CONTROLLER (COMPLETE & VERIFIED)
   ========================================================================= -->
   <script>
     (function () {
       'use strict';
 
-      const SUBPAGE_TITLES = {
-        apply: 'ยื่นคำขอกู้ & ออกเอกสารราชการ A4',
-        requests: 'ติดตามสถานะคำขอกู้ของฉัน',
-        savings: 'สมุดบัญชีเงินสะสม (Passbook)',
-        profile: 'ข้อมูลส่วนตัว & ความปลอดภัยบัญชี'
-      };
-
+      // สถานะกลางของหน้าสมาชิก
       const state = {
         user: null,
         systemSettings: null,
@@ -810,17 +857,25 @@
         loans: [],
         requests: [],
         savingsTransactions: [],
-        activeTab: 'dashboard',
         hideBalance: false,
-        applyStep: 1,
-        a4Tab: '1',
-        a4Zoom: 0.74,
-        formInitialized: false,
-        loanForm: {},
+        activeTab: 'dashboard',
+        loanStep: 1,
+        docTab: '1',
+        zoom: 0.74,
+        modalReqId: null,
+        modalDocTab: '1',
         borrowerPad: null,
         guarantorPad: null,
-        previewReqId: null,
-        previewDocTab: '1'
+        formInitialized: false,
+        form: {}
+      };
+
+      const SUBPAGE_TITLES = {
+        dashboard: 'หน้าหลักสินเชื่อ',
+        apply: 'ยื่นคำขอกู้ & เอกสารราชการ A4',
+        requests: 'ติดตามสถานะคำขอกู้ของฉัน',
+        savings: 'สมุดบัญชีประวัติเงินสะสม (Passbook)',
+        profile: 'ข้อมูลส่วนตัว & ความปลอดภัย'
       };
 
       // -----------------------------------------------------------------------
@@ -848,27 +903,31 @@
         state.requests = boot.requests || [];
         state.savingsTransactions = boot.savingsTransactions || [];
 
-        // Header Info
+        // Header info
         document.getElementById('header-period-label').textContent = PDC.getPeriodLabel(state.period);
         document.getElementById('header-user-name').textContent = PDC.memberFullName(state.user);
         document.getElementById('header-user-code').textContent = state.user.memberCode || state.user.username || '-';
         document.getElementById('header-avatar').textContent = (state.user.fullNameOnly || 'ส').charAt(0);
 
+        // Must change password banner
         const mustChange = Boolean(state.user.mustChangePassword);
         document.getElementById('must-change-pwd-banner').classList.toggle('hidden', !mustChange);
 
-        const pendingReqs = state.requests.filter(r => r.status === 'pending_admin' || r.status === 'pending_chairman').length;
-        const tileBadge = document.getElementById('tile-req-badge');
-        if (tileBadge) {
-          tileBadge.textContent = pendingReqs;
-          tileBadge.classList.toggle('hidden', pendingReqs === 0);
+        // Badge count on "สถานะคำขอกู้" tile
+        const activeReqCount = state.requests.filter(
+          r => r.status === 'pending_admin' || r.status === 'pending_chairman'
+        ).length;
+        const reqBadge = document.getElementById('tab-badge-requests');
+        if (reqBadge) {
+          reqBadge.textContent = activeReqCount;
+          reqBadge.classList.toggle('hidden', activeReqCount === 0);
         }
 
         renderDashboard();
-        renderRequestsTab();
-        renderSavingsTab();
+        renderRequestsList();
+        renderSavingsHistory();
         renderProfileTab();
-        populateMonthAndGuarantorDropdowns();
+        populateGuarantorDropdown();
 
         if (!state.formInitialized) {
           state.formInitialized = true;
@@ -887,192 +946,203 @@
             if (showNotify) PDC.showToast('อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว', 'success');
           }
         } catch (err) {
-          PDC.showToast(err.message || 'ไม่สามารถดึงข้อมูลล่าสุดได้', 'error');
+          PDC.showToast(err.message || 'ไม่สามารถโหลดข้อมูลล่าสุดได้', 'error');
         } finally {
           PDC.showGlobalLoader(false);
         }
       }
 
+      // -----------------------------------------------------------------------
+      // 2. NAVIGATION TABS (ย้ายมารวมที่หน้าหลัก + ปุ่มกลับหน้าหลักในหน้าย่อย)
+      // -----------------------------------------------------------------------
       function switchTab(tabName) {
         state.activeTab = tabName;
-        document.querySelectorAll('.member-tab-panel').forEach(p => {
-          p.classList.toggle('hidden', p.id !== 'tab-' + tabName);
+        document.querySelectorAll('.member-tab-panel').forEach(el => {
+          el.classList.toggle('hidden', el.id !== 'tab-' + tabName);
         });
 
         const subBar = document.getElementById('member-subpage-bar');
         const subTitle = document.getElementById('subpage-current-title');
-        if (tabName === 'dashboard') {
-          subBar.classList.add('hidden');
-        } else {
-          subBar.classList.remove('hidden');
+        if (subBar) {
+          subBar.classList.toggle('hidden', tabName === 'dashboard');
+        }
+        if (subTitle) {
           subTitle.textContent = SUBPAGE_TITLES[tabName] || '';
         }
 
         if (tabName === 'apply') {
-          renderLiveA4();
-          if (state.applyStep === 4) {
-            setTimeout(initSignaturePads, 50);
-          }
+          updateStepValidationUI();
+          renderLiveA4Preview();
+          setTimeout(ensureSignaturePads, 60);
         }
-
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if (window.lucide) window.lucide.createIcons();
       }
 
       // -----------------------------------------------------------------------
-      // 2. TAB 1: DASHBOARD RENDERER
+      // 3. TAB 1: DASHBOARD RENDERING
       // -----------------------------------------------------------------------
-      function getMyActiveLoans() {
-        return state.loans.filter(l => l.memberId === state.user.id && l.status === 'active' && Number(l.remaining) > 0);
-      }
-
-      function getMyGuaranteeLoans() {
-        const myFull = PDC.memberFullName(state.user);
-        const myNameOnly = state.user.fullNameOnly || '';
-        return state.loans.filter(l =>
-          l.memberId !== state.user.id &&
-          l.status === 'active' &&
-          Number(l.remaining) > 0 &&
-          (l.guarantorMemberId === state.user.id || (l.guarantorName && (l.guarantorName === myFull || (myNameOnly && l.guarantorName.includes(myNameOnly)))))
-        );
-      }
-
       function renderDashboard() {
         const u = state.user;
-        const myLoans = getMyActiveLoans();
-        const myGuarantees = getMyGuaranteeLoans();
+        if (!u) return;
 
+        const myActiveLoans = state.loans
+          .filter(l => l.memberId === u.id && l.status === 'active' && Number(l.remaining) > 0)
+          .sort((a, b) => (a.type === 'normal' ? -1 : 1));
+
+        const totalDebt = myActiveLoans.reduce((s, l) => s + Number(l.remaining || 0), 0);
         const savings = Number(u.savings || 0);
         const monthlySaving = Number(u.monthlySaving || 0);
-        const totalDebt = myLoans.reduce((s, l) => s + Number(l.remaining || 0), 0);
         const netPos = savings - totalDebt;
 
-        const mask = (text) => (state.hideBalance ? '฿••••••' : text);
+        const mask = (v) => (state.hideBalance ? '฿ ••••••' : `฿${PDC.fmt(v)}`);
+        const maskSigned = (v) => (state.hideBalance ? '฿ ••••••' : `${v >= 0 ? '+' : ''}฿${PDC.fmt(v)}`);
 
         document.getElementById('card-member-name').textContent = PDC.memberFullName(u);
-        document.getElementById('card-savings').textContent = mask('฿' + PDC.fmt(savings));
-        document.getElementById('card-monthly-saving').textContent = mask('฿' + PDC.fmt(monthlySaving));
-        document.getElementById('card-total-debt').textContent = mask('฿' + PDC.fmt(totalDebt));
-        document.getElementById('card-net-position').textContent = mask((netPos >= 0 ? '+' : '') + '฿' + PDC.fmt(netPos));
-        document.getElementById('card-member-meta').textContent = `รหัสสมาชิก: ${u.memberCode || '-'} • ตำแหน่ง: ${u.position || 'ครูผู้สอน'}`;
+        document.getElementById('card-savings').textContent = mask(savings);
+        document.getElementById('card-monthly-saving').textContent = mask(monthlySaving);
+        document.getElementById('card-total-debt').textContent = mask(totalDebt);
+        document.getElementById('card-net-position').textContent = maskSigned(netPos);
+        document.getElementById('card-member-meta').textContent = `รหัสสมาชิก: ${u.memberCode || '-'} • ตำแหน่ง: ${u.position || '-'}`;
 
+        // ปุ่มซ่อน/แสดงยอดเงิน
         document.getElementById('text-toggle-balance').textContent = state.hideBalance ? 'แสดงยอด' : 'ซ่อนยอด';
         document.getElementById('icon-toggle-balance').setAttribute('data-lucide', state.hideBalance ? 'eye-off' : 'eye');
 
-        // สรุปยอดหักประจำเดือนนี้
-        let totPrincipalPay = 0;
-        let totInterestPay = 0;
-        myLoans.forEach(l => {
+        // สลิปแจ้งยอดหักประจำเดือน
+        document.getElementById('slip-period-sub').textContent = PDC.getPeriodLabel(state.period);
+        const slipLines = [];
+        let totalPayable = monthlySaving;
+
+        myActiveLoans.forEach(l => {
           const pBF = Number(l.remaining || 0);
           const pPaid = Math.min(Number(l.monthlyPrincipal || 0), pBF);
           const interest = Math.round(pBF * 0.01 * 100) / 100;
-          totPrincipalPay += pPaid;
-          totInterestPay += interest;
+          totalPayable += pPaid + interest;
+          const labelType = l.type === 'emergency' ? 'กู้ฉุกเฉิน' : 'กู้ปกติ';
+
+          slipLines.push(`
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+              <div class="flex items-center justify-between font-bold text-slate-800">
+                <span>สัญญา${labelType} (งวด ${l.paidInstallments}/${l.totalInstallments})</span>
+                <span class="tabular-nums text-bankBlue-700">${state.hideBalance ? '••••' : `฿${PDC.fmt(pPaid + interest, 2)}`}</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span>ชำระเงินต้น</span>
+                <span class="tabular-nums">${state.hideBalance ? '••••' : `฿${PDC.fmt(pPaid, 2)}`}</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span>ดอกเบี้ย 1% (จากต้นยกมา ฿${PDC.fmt(pBF)})</span>
+                <span class="tabular-nums">${state.hideBalance ? '••••' : `฿${PDC.fmt(interest, 2)}`}</span>
+              </div>
+            </div>
+          `);
         });
-        const totalNetPayable = Math.round((totPrincipalPay + totInterestPay + monthlySaving) * 100) / 100;
 
-        document.getElementById('slip-period-sub').textContent = PDC.getPeriodLabel(state.period);
-        document.getElementById('slip-period-badge').innerHTML = PDC.getPeriodStatusBadgeHTML(state.period?.status);
-        document.getElementById('slip-principal').textContent = mask('฿' + PDC.fmt(totPrincipalPay, 2));
-        document.getElementById('slip-interest').textContent = mask('฿' + PDC.fmt(totInterestPay, 2));
-        document.getElementById('slip-saving').textContent = mask('฿' + PDC.fmt(monthlySaving, 2));
-        document.getElementById('slip-total-net').textContent = mask('฿' + PDC.fmt(totalNetPayable, 2));
+        slipLines.push(`
+          <div class="p-2.5 rounded-xl bg-bankPink-50/70 border border-bankPink-100 flex items-center justify-between">
+            <span class="font-bold text-bankPink-700">ส่งเงินสะสมประจำเดือน (ช่อง 7)</span>
+            <strong class="tabular-nums text-bankPink-700">${state.hideBalance ? '••••' : `฿${PDC.fmt(monthlySaving, 2)}`}</strong>
+          </div>
+        `);
 
-        // สัญญาเงินกู้ที่กำลังผ่อนอยู่
-        document.getElementById('dash-loans-count').textContent = `${myLoans.length} สัญญา`;
-        const loansEl = document.getElementById('dash-active-loans');
-        if (!myLoans.length) {
+        document.getElementById('slip-breakdown-list').innerHTML = slipLines.join('');
+        document.getElementById('slip-total-payable').textContent = state.hideBalance ? '฿ ••••••' : `฿${PDC.fmt(totalPayable, 2)}`;
+
+        // รายการสัญญาเงินกู้ที่กำลังผ่อน
+        document.getElementById('active-loans-count').textContent = `${myActiveLoans.length} สัญญา`;
+        const loansEl = document.getElementById('member-active-loans-list');
+        if (!myActiveLoans.length) {
           loansEl.innerHTML = `
-            <div class="p-8 rounded-2xl border border-dashed border-slate-300 text-center space-y-2">
-              <div class="text-sm font-bold text-slate-700">คุณไม่มีหนี้สินเชื่อคงค้างในขณะนี้</div>
-              <p class="text-xs text-slate-500">สามารถยื่นขอสินเชื่อสวัสดิการดอกเบี้ย 1% ต่อเดือนได้ตลอดเวลา</p>
+            <div class="p-6 rounded-2xl border border-dashed border-slate-200 text-center space-y-2">
+              <div class="text-sm font-semibold text-slate-600">คุณยังไม่มีภาระหนี้เงินกู้คงค้างในขณะนี้</div>
+              <p class="text-xs text-slate-400">สามารถยื่นคำขอกู้ทั่วไปหรือกู้ฉุกเฉินผ่านระบบได้ตลอดเวลา</p>
             </div>
           `;
         } else {
-          loansEl.innerHTML = myLoans.map(l => {
+          loansEl.innerHTML = myActiveLoans.map(l => {
+            const pct = Math.min(100, Math.round((Number(l.paidInstallments || 0) / Math.max(1, Number(l.totalInstallments || 1))) * 100));
             const isEmg = l.type === 'emergency';
-            const rem = Number(l.remaining || 0);
-            const orig = Math.max(rem, Number(l.principal || rem));
-            const pct = orig > 0 ? Math.min(100, Math.round(((orig - rem) / orig) * 100)) : 0;
-            const estInt = Math.round(rem * 0.01 * 100) / 100;
-
+            const intAmt = Math.round(Number(l.remaining || 0) * 0.01 * 100) / 100;
             return `
-              <div class="p-4 rounded-2xl border ${isEmg ? 'border-bankPink-200 bg-bankPink-50/40' : 'border-bankBlue-200 bg-bankBlue-50/35'} space-y-3">
+              <div class="p-4 rounded-2xl border ${isEmg ? 'border-bankPink-200 bg-bankPink-50/30' : 'border-bankBlue-200 bg-bankBlue-50/30'} space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="badge-pill ${isEmg ? 'badge-pink' : 'badge-blue'}">${isEmg ? 'กู้ฉุกเฉิน' : 'กู้ปกติ'}</span>
-                    <span class="font-mono text-xs font-bold text-slate-700">${PDC.esc(l.contractNo || l.id)}</span>
+                    <span class="badge-pill ${isEmg ? 'badge-pink' : 'badge-blue'}">${isEmg ? 'เงินกู้ฉุกเฉิน' : 'เงินกู้ปกติ'}</span>
+                    <span class="text-xs font-mono text-slate-500">${PDC.esc(l.contractNo || l.id)}</span>
                   </div>
-                  <span class="text-xs font-bold text-slate-700 font-mono">งวดที่ ${l.paidInstallments} / ${l.totalInstallments}</span>
+                  <span class="text-xs font-bold text-slate-700">งวดที่ ${l.paidInstallments} / ${l.totalInstallments}</span>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2 text-xs">
-                  <div>
-                    <div class="text-[11px] text-slate-600">เงินต้นคงเหลือ</div>
-                    <div class="text-base font-bold text-slate-900 tabular-nums">${mask('฿' + PDC.fmt(rem))}</div>
+                  <div class="bg-white rounded-xl p-2.5 border border-slate-100">
+                    <div class="text-[10px] text-slate-400">เงินต้นคงเหลือ</div>
+                    <div class="font-bold text-slate-900 tabular-nums mt-0.5">${mask(l.remaining)}</div>
                   </div>
-                  <div>
-                    <div class="text-[11px] text-slate-600">ส่งต้นเดือนนี้</div>
-                    <div class="text-sm font-bold text-bankBlue-700 tabular-nums">${mask('฿' + PDC.fmt(l.monthlyPrincipal))}</div>
+                  <div class="bg-white rounded-xl p-2.5 border border-slate-100">
+                    <div class="text-[10px] text-slate-400">ส่งต้น / เดือน</div>
+                    <div class="font-bold text-bankBlue-700 tabular-nums mt-0.5">${mask(l.monthlyPrincipal)}</div>
                   </div>
-                  <div>
-                    <div class="text-[11px] text-slate-600">ดอกเบี้ย 1% เดือนนี้</div>
-                    <div class="text-sm font-bold text-bankPink-700 tabular-nums">${mask('฿' + PDC.fmt(estInt, 2))}</div>
+                  <div class="bg-white rounded-xl p-2.5 border border-slate-100">
+                    <div class="text-[10px] text-slate-400">ดอกเบี้ยเดือนนี้ (1%)</div>
+                    <div class="font-bold text-bankPink-600 tabular-nums mt-0.5">${state.hideBalance ? '••••' : `฿${PDC.fmt(intAmt, 2)}`}</div>
                   </div>
                 </div>
 
-                <div class="space-y-1">
-                  <div class="h-2 rounded-full bg-white border border-slate-200 overflow-hidden">
-                    <div class="h-full ${isEmg ? 'pink-gradient' : 'blue-gradient'} rounded-full" style="width:${pct}%"></div>
+                <div>
+                  <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                    <span>ความคืบหน้าการผ่อนชำระ</span>
+                    <span class="font-semibold">${pct}%</span>
                   </div>
-                  <div class="flex justify-between text-[11px] text-slate-600">
-                    <span>ผ่อนชำระแล้ว ${pct}%</span>
-                    <span>${l.guarantorName ? 'ผู้ค้ำ: ' + PDC.esc(l.guarantorName) : 'ไม่มีผู้ค้ำประกัน'}</span>
+                  <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                    <div class="h-full rounded-full ${isEmg ? 'pink-gradient' : 'blue-gradient'}" style="width:${pct}%"></div>
                   </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
+                  <span>ผู้ค้ำประกัน: <strong class="text-slate-700">${PDC.esc(l.guarantorName || 'ใช้เงินสะสมค้ำประกันตนเอง')}</strong></span>
+                  ${!isEmg ? `<button type="button" class="btn-topup-from-card text-xs font-bold text-bankBlue-700 hover:text-bankPink-600 flex items-center gap-1"><span>ขอกู้เพิ่มเติม (ทบยอด)</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>` : ''}
                 </div>
               </div>
             `;
           }).join('');
+
+          loansEl.querySelectorAll('.btn-topup-from-card').forEach(btn => {
+            btn.addEventListener('click', () => {
+              initLoanFormDefaults('additional');
+              switchTab('apply');
+            });
+          });
         }
 
-        // ภาระค้ำประกันให้เพื่อนสมาชิก
-        document.getElementById('dash-guarantees-count').textContent = `${myGuarantees.length} รายการ`;
-        const gEl = document.getElementById('dash-guarantees');
+        // รายการที่ฉันเป็นผู้ค้ำประกัน
+        const myGuarantees = state.loans.filter(
+          l => l.status === 'active' &&
+            l.memberId !== u.id &&
+            (l.guarantorMemberId === u.id || String(l.guarantorName || '').includes(u.fullNameOnly))
+        );
+        document.getElementById('guarantees-count').textContent = `${myGuarantees.length} รายการ`;
+        const gEl = document.getElementById('member-guarantees-list');
         if (!myGuarantees.length) {
-          gEl.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-slate-600">คุณไม่มีภาระค้ำประกันให้ผู้อื่นในขณะนี้</div>`;
+          gEl.innerHTML = `<div class="p-5 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">คุณยังไม่มีภาระค้ำประกันให้สมาชิกท่านอื่น</div>`;
         } else {
           gEl.innerHTML = myGuarantees.map(l => {
-            const borrower = state.members.find(x => x.id === l.memberId);
+            const borrower = state.members.find(m => m.id === l.memberId);
+            const bName = borrower ? PDC.memberFullName(borrower) : 'สมาชิกสวัสดิการ';
             return `
-              <div class="p-3 rounded-xl bg-bankPink-50/60 border border-bankPink-200 flex items-center justify-between gap-2">
-                <div>
-                  <div class="font-bold text-slate-900">${PDC.esc(borrower ? PDC.memberFullName(borrower) : 'สมาชิก')}</div>
-                  <div class="text-[11px] text-slate-600">${l.type === 'emergency' ? 'กู้ฉุกเฉิน' : 'กู้ปกติ'} • งวด ${l.paidInstallments}/${l.totalInstallments}</div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-800">${PDC.esc(bName)}</span>
+                  <span class="badge-pill ${l.type === 'emergency' ? 'badge-pink' : 'badge-blue'}">${l.type === 'emergency' ? 'ฉุกเฉิน' : 'ปกติ'}</span>
                 </div>
-                <strong class="text-bankPink-700 font-bold tabular-nums">฿${PDC.fmt(l.guaranteedAmount || l.remaining)}</strong>
-              </div>
-            `;
-          }).join('');
-        }
-
-        // รายการเงินสะสมล่าสุด (3 รายการ)
-        const recEl = document.getElementById('dash-recent-savings');
-        const recent = state.savingsTransactions.slice(0, 3);
-        if (!recent.length) {
-          recEl.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-slate-600">ยังไม่มีรายการความเคลื่อนไหว</div>`;
-        } else {
-          recEl.innerHTML = recent.map(tx => {
-            const meta = PDC.getTxTypeMeta(tx.txType);
-            const isPos = Number(tx.amount) >= 0;
-            return `
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="font-semibold text-slate-800 truncate">${PDC.esc(meta.label)}</div>
-                  <div class="text-[10px] font-mono text-slate-500">${PDC.esc(tx.createdAt)}</div>
+                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                  <span>วงเงินค้ำประกันตามสัญญา</span>
+                  <strong class="text-slate-800 tabular-nums">฿${PDC.fmt(l.guaranteedAmount || l.principal)}</strong>
                 </div>
-                <strong class="tabular-nums font-bold ${isPos ? 'text-emerald-700' : 'text-rose-600'} shrink-0">
-                  ${isPos ? '+' : ''}฿${PDC.fmt(tx.amount, 2)}
-                </strong>
+                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                  <span>เงินต้นคงเหลือของผู้กู้ (งวด ${l.paidInstallments}/${l.totalInstallments})</span>
+                  <strong class="text-bankPink-600 tabular-nums">฿${PDC.fmt(l.remaining)}</strong>
+                </div>
               </div>
             `;
           }).join('');
@@ -1080,56 +1150,114 @@
       }
 
       // -----------------------------------------------------------------------
-      // 3. TAB 2: LOAN APPLICATION WIZARD + STEP VALIDATION + LIVE A4
+      // 4. TAB 2: LOAN APPLICATION FORM & LIVE A4 ENGINE
       // -----------------------------------------------------------------------
-      function populateMonthAndGuarantorDropdowns() {
-        const mSel = document.getElementById('f-month');
-        if (mSel && !mSel.options.length) {
-          mSel.innerHTML = PDC.THAI_MONTHS.map(m => `<option value="${m}">${m}</option>`).join('');
-        }
+      function populateGuarantorDropdown() {
+        const sel = document.getElementById('lf-guarantor-select');
+        const prev = sel.value;
+        const candidates = state.members.filter(m => m.status === 'active' && m.id !== state.user?.id);
+        sel.innerHTML = `<option value="">-- เลือกสมาชิกผู้ค้ำประกัน หรือพิมพ์เองด้านล่าง --</option>` +
+          candidates.map(m => `<option value="${PDC.esc(m.id)}">${PDC.esc(PDC.memberFullName(m))} (${PDC.esc(m.position || 'ครูผู้สอน')})</option>`).join('');
+        if (prev) sel.value = prev;
+      }
 
-        const gSel = document.getElementById('f-guarantor-select');
-        if (gSel) {
-          const prev = gSel.value;
-          const others = state.members.filter(m => m.id !== state.user.id && m.status === 'active');
-          gSel.innerHTML = `<option value="">-- เลือกสมาชิกผู้ค้ำประกัน (หรือพิมพ์ข้อมูลเองด้านล่าง) --</option>` +
-            others.map(m => `<option value="${PDC.esc(m.id)}">${PDC.esc(PDC.memberFullName(m))} (${PDC.esc(m.position || 'ครูผู้สอน')})</option>`).join('');
-          if (prev) gSel.value = prev;
+      function updateLoanTypeCardsUI() {
+        const t = state.form.loanType || 'additional';
+        document.querySelectorAll('.loan-type-card').forEach(card => {
+          const active = card.dataset.loanType === t;
+          const isEmg = card.dataset.loanType === 'emergency';
+          if (active) {
+            card.className = isEmg
+              ? 'loan-type-card p-2.5 rounded-2xl border-2 border-bankPink-500 bg-bankPink-50 text-left transition shadow-xs'
+              : 'loan-type-card p-2.5 rounded-2xl border-2 border-bankBlue-500 bg-bankBlue-50 text-left transition shadow-xs';
+          } else {
+            card.className = 'loan-type-card p-2.5 rounded-2xl border border-slate-200 bg-white hover:border-bankBlue-300 text-left transition';
+          }
+        });
+        document.getElementById('lf-combine-box').classList.toggle('hidden', t !== 'additional');
+        document.getElementById('lf-payoff-wrap').classList.toggle('hidden', t === 'additional');
+      }
+
+      function updateGuarantorVisibilityUI() {
+        const inc = Boolean(state.form.includeGuarantor);
+        document.getElementById('lf-guarantor-fields').classList.toggle('hidden', !inc);
+        document.getElementById('guarantor-sig-box').classList.toggle('hidden', !inc);
+        document.getElementById('doc-tab-3-btn').classList.toggle('hidden', !inc);
+        if (!inc && state.docTab === '3') {
+          setDocTab('1');
+        }
+      }
+
+      function updateLoanCalculatorUI() {
+        const f = state.form;
+        const eff = PDC_DOCS.getEffectiveContractTotal(f);
+        const monthly = Math.max(0, Number(f.monthlyPrincipal) || 0);
+        const firstInt = Math.round(eff * 0.01 * 100) / 100;
+        const firstTotal = Math.round((Math.min(monthly, eff) + firstInt) * 100) / 100;
+
+        const badge = document.getElementById('calc-contract-badge');
+        badge.textContent = PDC.getLoanTypeLabel(f.loanType);
+        badge.className = f.loanType === 'emergency' ? 'badge-pill badge-pink' : 'badge-pill badge-blue';
+
+        document.getElementById('calc-effective-total').textContent = `฿${PDC.fmt(eff)}`;
+        document.getElementById('calc-first-payment').textContent = `฿${PDC.fmt(firstTotal, 2)}`;
+
+        const myDebt = state.loans
+          .filter(l => l.memberId === state.user?.id && l.status === 'active')
+          .reduce((s, l) => s + Number(l.remaining || 0), 0);
+        const projectedDebt = (f.loanType === 'additional' && f.useCombinedInContract !== false)
+          ? (myDebt - Number(f.existingDebt || 0) + eff)
+          : (myDebt + Number(f.loanAmount || 0));
+        const netAfter = Number(f.savings || 0) - projectedDebt;
+
+        const adv = document.getElementById('calc-guarantor-advice');
+        if (netAfter >= 0) {
+          adv.className = 'text-[11px] font-semibold text-emerald-700 pt-1';
+          adv.textContent = `สถานะสุทธิหลังกู้: +฿${PDC.fmt(netAfter)} (เงินสะสมครอบคลุมยอดหนี้ทั้งหมด)`;
+        } else {
+          adv.className = 'text-[11px] font-semibold text-bankPink-700 pt-1';
+          adv.textContent = `สถานะสุทธิหลังกู้: -฿${PDC.fmt(Math.abs(netAfter))} (หนี้เกินเงินสะสม — แนะนำแนบผู้ค้ำประกัน)`;
         }
       }
 
       function initLoanFormDefaults(loanType = 'additional') {
         const u = state.user;
+        if (!u) return;
+
+        // populate Thai months dropdown once
+        const monthSel = document.getElementById('lf-month');
+        if (!monthSel.options.length) {
+          monthSel.innerHTML = PDC.THAI_MONTHS.map(m => `<option value="${m}">${m}</option>`).join('');
+        }
+
+        const normalLoan = state.loans.find(l => l.memberId === u.id && l.type === 'normal' && l.status === 'active');
+        const existingDebt = normalLoan ? Number(normalLoan.remaining || 0) : 0;
         const now = new Date();
         const curMonth = state.period ? PDC.THAI_MONTHS[state.period.creditorMonthIndex] : PDC.THAI_MONTHS[now.getMonth()];
         const curYear = state.period ? String(state.period.year) : String(now.getFullYear() + 543);
         const college = u.college || state.systemSettings?.collegeName || PDC_DOCS.DEFAULT_COLLEGE_NAME;
 
-        const normalLoan = state.loans.find(l => l.memberId === u.id && l.type === 'normal' && l.status === 'active');
-        const oldDebt = normalLoan ? Number(normalLoan.remaining || 0) : 0;
-
-        const defaultAmt = loanType === 'emergency' ? 10000 : 10000;
-        const useComb = loanType === 'additional';
-        const eff = useComb ? (defaultAmt + oldDebt) : defaultAmt;
+        const defaultAmt = 10000;
         const defaultMonthly = loanType === 'emergency' ? 2500 : (normalLoan ? Number(normalLoan.monthlyPrincipal || 1000) : 1000);
-        const defaultInst = loanType === 'emergency' ? 4 : Math.max(1, Math.ceil(eff / Math.max(100, defaultMonthly)));
+        const effTotal = loanType === 'additional' ? (defaultAmt + existingDebt) : defaultAmt;
+        const defaultInst = loanType === 'emergency' ? 4 : Math.max(1, Math.ceil(effTotal / Math.max(100, defaultMonthly)));
 
-        // ค่าเริ่มต้นผู้ค้ำประกัน (ถ้ามีสมาชิกท่านอื่น)
-        const other = state.members.find(m => m.id !== u.id && m.status === 'active');
+        // ค่าเริ่มต้นผู้ค้ำประกัน (เลือกสมาชิกคนแรกที่ไม่ใช่ตนเอง)
+        const firstOther = state.members.find(m => m.status === 'active' && m.id !== u.id);
 
-        state.loanForm = {
+        state.form = {
           loanType,
           location: college,
           day: String(now.getDate()),
           month: curMonth,
           year: curYear,
           loanAmount: defaultAmt,
-          existingDebt: oldDebt,
-          useCombinedInContract: useComb,
+          existingDebt,
+          useCombinedInContract: loanType === 'additional',
           monthlyPrincipal: defaultMonthly,
           installments: defaultInst,
           payoffDate: '',
-          purpose: 'ใช้จ่ายภายในครอบครัวและปรับปรุงที่อยู่อาศัย',
+          purpose: loanType === 'emergency' ? 'ค่าใช้จ่ายจำเป็นฉุกเฉินในครอบครัว' : 'ใช้จ่ายภายในครอบครัวและปรับปรุงที่อยู่อาศัย',
           prefix: u.prefix || 'นาย',
           fullNameOnly: u.fullNameOnly || '',
           age: u.age || '',
@@ -1142,17 +1270,17 @@
           road: u.road || '-',
           subdistrict: u.subdistrict || '',
           district: u.district || '',
-          province: u.province || 'พระนครศรีอยุธยา',
+          province: u.province || '',
           includeGuarantor: true,
-          guarantorName: other ? PDC.memberFullName(other) : '',
-          guarantorAge: other ? (other.age || '') : '',
-          guarantorRelation: other ? 'เพื่อนร่วมงาน / ครูผู้สอน' : '',
-          gHouseNo: other ? (other.houseNo || '-') : '',
-          gMoo: other ? (other.moo || '-') : '',
-          gRoad: other ? (other.road || '-') : '',
-          gSubdistrict: other ? (other.subdistrict || '') : '',
-          gDistrict: other ? (other.district || '') : '',
-          gProvince: other ? (other.province || '') : '',
+          guarantorName: firstOther ? PDC.memberFullName(firstOther) : '',
+          guarantorAge: firstOther ? (firstOther.age || '') : '',
+          guarantorRelation: 'เพื่อนร่วมงาน / ครูผู้สอน',
+          gHouseNo: firstOther ? (firstOther.houseNo || '-') : '',
+          gMoo: firstOther ? (firstOther.moo || '-') : '',
+          gRoad: firstOther ? (firstOther.road || '-') : '',
+          gSubdistrict: firstOther ? (firstOther.subdistrict || '') : '',
+          gDistrict: firstOther ? (firstOther.district || '') : '',
+          gProvince: firstOther ? (firstOther.province || '') : '',
           witness1: '',
           witness2: '',
           writerWitness: '',
@@ -1161,283 +1289,337 @@
           guarantorSigData: ''
         };
 
-        if (other && document.getElementById('f-guarantor-select')) {
-          document.getElementById('f-guarantor-select').value = other.id;
+        if (firstOther && document.getElementById('lf-guarantor-select')) {
+          document.getElementById('lf-guarantor-select').value = firstOther.id;
         }
 
         syncFormToInputs();
-        goToApplyStep(1, false);
-        renderLiveA4();
+        setLoanStep(1);
+        renderLiveA4Preview();
       }
 
       function syncFormToInputs() {
-        const f = state.loanForm;
-        document.getElementById('f-location').value = f.location || '';
-        document.getElementById('f-day').value = f.day || '';
-        document.getElementById('f-month').value = f.month || PDC.THAI_MONTHS[0];
-        document.getElementById('f-year').value = f.year || '';
-        document.getElementById('f-amount').value = f.loanAmount || '';
-        document.getElementById('f-existing-debt').value = f.existingDebt || 0;
-        document.getElementById('f-combine').checked = f.useCombinedInContract !== false;
-        document.getElementById('f-monthly').value = f.monthlyPrincipal || '';
-        document.getElementById('f-installments').value = f.installments || '';
-        document.getElementById('f-purpose').value = f.purpose || '';
+        const f = state.form;
+        document.getElementById('lf-location').value = f.location;
+        document.getElementById('lf-day').value = f.day;
+        document.getElementById('lf-month').value = f.month;
+        document.getElementById('lf-year').value = f.year;
+        document.getElementById('lf-amount').value = f.loanAmount;
+        document.getElementById('lf-existing-debt').value = f.existingDebt;
+        document.getElementById('lf-use-combined').checked = Boolean(f.useCombinedInContract);
+        document.getElementById('lf-monthly-principal').value = f.monthlyPrincipal;
+        document.getElementById('lf-installments').value = f.installments;
+        document.getElementById('lf-payoff-date').value = f.payoffDate;
+        document.getElementById('lf-purpose').value = f.purpose;
 
-        document.getElementById('f-prefix').value = f.prefix || 'นาย';
-        document.getElementById('f-fullname').value = f.fullNameOnly || '';
-        document.getElementById('f-age').value = f.age || '';
-        document.getElementById('f-position').value = f.position || '';
-        document.getElementById('f-college').value = f.college || '';
-        document.getElementById('f-salary').value = f.salary || '';
-        document.getElementById('f-savings').value = f.savings || 0;
-        document.getElementById('f-house').value = f.houseNo || '';
-        document.getElementById('f-moo').value = f.moo || '';
-        document.getElementById('f-road').value = f.road || '';
-        document.getElementById('f-subdistrict').value = f.subdistrict || '';
-        document.getElementById('f-district').value = f.district || '';
-        document.getElementById('f-province').value = f.province || '';
+        document.getElementById('lf-prefix').value = f.prefix;
+        document.getElementById('lf-fullname').value = f.fullNameOnly;
+        document.getElementById('lf-age').value = f.age;
+        document.getElementById('lf-position').value = f.position;
+        document.getElementById('lf-college').value = f.college;
+        document.getElementById('lf-salary').value = f.salary;
+        document.getElementById('lf-savings').value = f.savings;
+        document.getElementById('lf-house').value = f.houseNo;
+        document.getElementById('lf-moo').value = f.moo;
+        document.getElementById('lf-road').value = f.road;
+        document.getElementById('lf-subdistrict').value = f.subdistrict;
+        document.getElementById('lf-district').value = f.district;
+        document.getElementById('lf-province').value = f.province;
 
-        document.getElementById('f-inc-guarantor').checked = Boolean(f.includeGuarantor);
-        document.getElementById('f-g-name').value = f.guarantorName || '';
-        document.getElementById('f-g-age').value = f.guarantorAge || '';
-        document.getElementById('f-g-relation').value = f.guarantorRelation || '';
-        document.getElementById('f-g-house').value = f.gHouseNo || '';
-        document.getElementById('f-g-moo').value = f.gMoo || '';
-        document.getElementById('f-g-road').value = f.gRoad || '';
-        document.getElementById('f-g-subdistrict').value = f.gSubdistrict || '';
-        document.getElementById('f-g-district').value = f.gDistrict || '';
-        document.getElementById('f-g-province').value = f.gProvince || '';
-        document.getElementById('f-w1').value = f.witness1 || '';
-        document.getElementById('f-w2').value = f.witness2 || '';
-        document.getElementById('f-ww').value = f.writerWitness || '';
-        document.getElementById('f-show-sig').checked = f.showDigitalSig !== false;
+        document.getElementById('lf-include-guarantor').checked = Boolean(f.includeGuarantor);
+        document.getElementById('lf-g-name').value = f.guarantorName;
+        document.getElementById('lf-g-age').value = f.guarantorAge;
+        document.getElementById('lf-g-relation').value = f.guarantorRelation;
+        document.getElementById('lf-g-house').value = f.gHouseNo;
+        document.getElementById('lf-g-moo').value = f.gMoo;
+        document.getElementById('lf-g-road').value = f.gRoad;
+        document.getElementById('lf-g-subdistrict').value = f.gSubdistrict;
+        document.getElementById('lf-g-district').value = f.gDistrict;
+        document.getElementById('lf-g-province').value = f.gProvince;
 
-        updateLoanTypeCardsUI();
-        updateCalcSummaryUI();
-      }
-
-      function updateLoanTypeCardsUI() {
-        const f = state.loanForm;
-        document.querySelectorAll('.loan-type-card').forEach(btn => {
-          const active = btn.dataset.loanType === f.loanType;
-          btn.className = active
-            ? 'loan-type-card p-3 rounded-2xl border-2 border-bankBlue-500 bg-bankBlue-50 text-left transition shadow-xs'
-            : 'loan-type-card p-3 rounded-2xl border border-slate-200 bg-white hover:border-bankBlue-300 text-left transition';
-        });
-        document.getElementById('f-combine-wrap').classList.toggle('hidden', f.loanType !== 'additional');
-        document.getElementById('guarantor-fields-box').classList.toggle('hidden', !f.includeGuarantor);
-        document.getElementById('guarantor-sig-section').classList.toggle('hidden', !f.includeGuarantor);
-        document.getElementById('a4-doc-tab-3').classList.toggle('hidden', !f.includeGuarantor);
-        if (!f.includeGuarantor && state.a4Tab === '3') state.a4Tab = '1';
-      }
-
-      function updateCalcSummaryUI() {
-        const f = state.loanForm;
-        const eff = PDC_DOCS.getEffectiveContractTotal(f);
-        const monthly = Math.max(0, Number(f.monthlyPrincipal) || 0);
-        const firstInt = Math.round(eff * 0.01 * 100) / 100;
-        const firstTotal = Math.round((Math.min(monthly, eff) + firstInt) * 100) / 100;
-
-        document.getElementById('calc-type-badge').textContent = PDC.getLoanTypeLabel(f.loanType);
-        document.getElementById('calc-contract-total').textContent = '฿' + PDC.fmt(eff);
-        document.getElementById('calc-first-payment').textContent = '฿' + PDC.fmt(firstTotal, 2);
-
-        const myLoans = getMyActiveLoans();
-        const curTotalDebt = myLoans.reduce((s, l) => s + Number(l.remaining || 0), 0);
-        const projectedDebt = f.loanType === 'additional' && f.useCombinedInContract !== false
-          ? (curTotalDebt - Number(f.existingDebt || 0) + eff)
-          : (curTotalDebt + Number(f.loanAmount || 0));
-        const netAfter = Number(f.savings || 0) - projectedDebt;
-        const hint = document.getElementById('calc-net-hint');
-        if (netAfter >= 0) {
-          hint.className = 'text-xs font-semibold text-emerald-700 pt-1';
-          hint.textContent = `สถานะสุทธิหลังกู้: +฿${PDC.fmt(netAfter)} (เงินสะสมครอบคลุมยอดหนี้ทั้งหมด)`;
-        } else {
-          hint.className = 'text-xs font-semibold text-bankPink-700 pt-1';
-          hint.textContent = `สถานะสุทธิหลังกู้: -฿${PDC.fmt(Math.abs(netAfter))} (หนี้เกินเงินสะสม — แนะนำแนบผู้ค้ำประกัน)`;
-        }
-      }
-
-      function readInputsToForm(changedId = '') {
-        const f = state.loanForm;
-        f.location = document.getElementById('f-location').value;
-        f.day = document.getElementById('f-day').value;
-        f.month = document.getElementById('f-month').value;
-        f.year = document.getElementById('f-year').value;
-        f.loanAmount = Math.max(0, Number(document.getElementById('f-amount').value) || 0);
-        f.useCombinedInContract = document.getElementById('f-combine').checked;
-        f.monthlyPrincipal = Math.max(0, Number(document.getElementById('f-monthly').value) || 0);
-        f.installments = Math.max(0, Number(document.getElementById('f-installments').value) || 0);
-        f.purpose = document.getElementById('f-purpose').value;
-
-        // คำนวณงวดหรือยอดผ่อนต่อเดือนให้อัตโนมัติเมื่อแก้ตัวเลข
-        const eff = PDC_DOCS.getEffectiveContractTotal(f);
-        if ((changedId === 'f-amount' || changedId === 'f-monthly' || changedId === 'f-combine') && f.monthlyPrincipal > 0 && eff > 0) {
-          f.installments = Math.max(1, Math.ceil(eff / f.monthlyPrincipal));
-          document.getElementById('f-installments').value = f.installments;
-        } else if (changedId === 'f-installments' && f.installments > 0 && eff > 0) {
-          f.monthlyPrincipal = Math.ceil(eff / f.installments);
-          document.getElementById('f-monthly').value = f.monthlyPrincipal;
-        }
-
-        f.prefix = document.getElementById('f-prefix').value;
-        f.fullNameOnly = document.getElementById('f-fullname').value;
-        f.age = document.getElementById('f-age').value;
-        f.position = document.getElementById('f-position').value;
-        f.college = document.getElementById('f-college').value;
-        f.salary = Math.max(0, Number(document.getElementById('f-salary').value) || 0);
-        f.houseNo = document.getElementById('f-house').value;
-        f.moo = document.getElementById('f-moo').value;
-        f.road = document.getElementById('f-road').value;
-        f.subdistrict = document.getElementById('f-subdistrict').value;
-        f.district = document.getElementById('f-district').value;
-        f.province = document.getElementById('f-province').value;
-
-        f.includeGuarantor = document.getElementById('f-inc-guarantor').checked;
-        f.guarantorName = document.getElementById('f-g-name').value;
-        f.guarantorAge = document.getElementById('f-g-age').value;
-        f.guarantorRelation = document.getElementById('f-g-relation').value;
-        f.gHouseNo = document.getElementById('f-g-house').value;
-        f.gMoo = document.getElementById('f-g-moo').value;
-        f.gRoad = document.getElementById('f-g-road').value;
-        f.gSubdistrict = document.getElementById('f-g-subdistrict').value;
-        f.gDistrict = document.getElementById('f-g-district').value;
-        f.gProvince = document.getElementById('f-g-province').value;
-        f.witness1 = document.getElementById('f-w1').value;
-        f.witness2 = document.getElementById('f-w2').value;
-        f.writerWitness = document.getElementById('f-ww').value;
-        f.showDigitalSig = document.getElementById('f-show-sig').checked;
+        document.getElementById('lf-w1').value = f.witness1;
+        document.getElementById('lf-w2').value = f.witness2;
+        document.getElementById('lf-writer').value = f.writerWitness;
+        document.getElementById('lf-show-sig').checked = Boolean(f.showDigitalSig);
 
         updateLoanTypeCardsUI();
-        updateCalcSummaryUI();
-        updateStepValidationUI(false);
-        renderLiveA4();
+        updateGuarantorVisibilityUI();
+        updateLoanCalculatorUI();
+        updateStepValidationUI();
       }
 
-      // ตรวจสอบความครบถ้วนทีละขั้นตอน (Step-by-Step Validation)
-      function validateStep(stepNum) {
-        const f = state.loanForm;
-        const missing = [];
+      function readInputsToForm(recalcInstallments = false) {
+        const f = state.form;
+        f.location = document.getElementById('lf-location').value;
+        f.day = document.getElementById('lf-day').value;
+        f.month = document.getElementById('lf-month').value;
+        f.year = document.getElementById('lf-year').value;
+        f.loanAmount = Math.max(0, Number(document.getElementById('lf-amount').value) || 0);
+        f.existingDebt = Math.max(0, Number(document.getElementById('lf-existing-debt').value) || 0);
+        f.useCombinedInContract = document.getElementById('lf-use-combined').checked;
+        f.monthlyPrincipal = Math.max(0, Number(document.getElementById('lf-monthly-principal').value) || 0);
 
-        if (stepNum === 1) {
-          if (!String(f.location || '').trim()) missing.push({ id: 'f-location', label: 'เขียนที่' });
-          if (!String(f.day || '').trim()) missing.push({ id: 'f-day', label: 'วันที่' });
-          if (!String(f.month || '').trim()) missing.push({ id: 'f-month', label: 'เดือน' });
-          if (!String(f.year || '').trim()) missing.push({ id: 'f-year', label: 'พ.ศ.' });
-          if (Number(f.loanAmount) <= 0) missing.push({ id: 'f-amount', label: 'วงเงินขอกู้' });
-          if (Number(f.monthlyPrincipal) <= 0) missing.push({ id: 'f-monthly', label: 'ยอดส่งเงินต้น/เดือน' });
-          if (Number(f.installments) <= 0) missing.push({ id: 'f-installments', label: 'ระยะเวลาผ่อนส่ง (งวด)' });
-          if (!String(f.purpose || '').trim()) missing.push({ id: 'f-purpose', label: 'วัตถุประสงค์ในการกู้' });
-        } else if (stepNum === 2) {
-          if (!String(f.fullNameOnly || '').trim()) missing.push({ id: 'f-fullname', label: 'ชื่อ-นามสกุลผู้กู้' });
-          if (!String(f.age || '').trim()) missing.push({ id: 'f-age', label: 'อายุผู้กู้' });
-          if (!String(f.position || '').trim()) missing.push({ id: 'f-position', label: 'ตำแหน่ง' });
-          if (!String(f.college || '').trim()) missing.push({ id: 'f-college', label: 'วิทยาลัย' });
-          if (!String(f.houseNo || '').trim()) missing.push({ id: 'f-house', label: 'บ้านเลขที่ผู้กู้' });
-          if (!String(f.subdistrict || '').trim()) missing.push({ id: 'f-subdistrict', label: 'ตำบลผู้กู้' });
-          if (!String(f.district || '').trim()) missing.push({ id: 'f-district', label: 'อำเภอผู้กู้' });
-          if (!String(f.province || '').trim()) missing.push({ id: 'f-province', label: 'จังหวัดผู้กู้' });
-        } else if (stepNum === 3 && f.includeGuarantor) {
-          if (!String(f.guarantorName || '').trim()) missing.push({ id: 'f-g-name', label: 'ชื่อ-สกุลผู้ค้ำประกัน' });
-          if (!String(f.guarantorAge || '').trim()) missing.push({ id: 'f-g-age', label: 'อายุผู้ค้ำประกัน' });
-          if (!String(f.guarantorRelation || '').trim()) missing.push({ id: 'f-g-relation', label: 'ความเกี่ยวข้องผู้ค้ำ' });
-          if (!String(f.gHouseNo || '').trim()) missing.push({ id: 'f-g-house', label: 'บ้านเลขที่ผู้ค้ำ' });
-          if (!String(f.gSubdistrict || '').trim()) missing.push({ id: 'f-g-subdistrict', label: 'ตำบลผู้ค้ำ' });
-          if (!String(f.gDistrict || '').trim()) missing.push({ id: 'f-g-district', label: 'อำเภอผู้ค้ำ' });
-          if (!String(f.gProvince || '').trim()) missing.push({ id: 'f-g-province', label: 'จังหวัดผู้ค้ำ' });
-        }
-
-        return missing;
-      }
-
-      function updateStepValidationUI(showFocus = false) {
-        const box = document.getElementById('step-validation-box');
-        const step = state.applyStep;
-        if (step >= 4) {
-          box.classList.add('hidden');
-          return true;
-        }
-
-        const missing = validateStep(step);
-        const nextBtn = document.getElementById(`btn-step${step}-next`);
-        if (nextBtn) nextBtn.disabled = missing.length > 0;
-
-        if (missing.length > 0) {
-          box.className = 'p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold leading-relaxed';
-          box.innerHTML = `กรุณากรอกข้อมูลขั้นที่ ${step} ให้ครบก่อนไปขั้นตอนถัดไป: <span class="text-rose-700">${missing.map(m => m.label).join(', ')}</span>`;
-          box.classList.remove('hidden');
-          if (showFocus && missing[0]?.id) {
-            const el = document.getElementById(missing[0].id);
-            if (el) el.focus();
+        if (recalcInstallments) {
+          const eff = PDC_DOCS.getEffectiveContractTotal(f);
+          if (f.loanType === 'emergency') {
+            f.installments = 4;
+            f.monthlyPrincipal = Math.ceil(eff / 4);
+            document.getElementById('lf-installments').value = f.installments;
+            document.getElementById('lf-monthly-principal').value = f.monthlyPrincipal;
+          } else if (f.monthlyPrincipal > 0) {
+            f.installments = Math.max(1, Math.ceil(eff / f.monthlyPrincipal));
+            document.getElementById('lf-installments').value = f.installments;
           }
-          return false;
         } else {
-          box.className = 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold';
-          box.textContent = `ข้อมูลขั้นที่ ${step} ครบถ้วนแล้ว สามารถกดปุ่ม "ถัดไป" ได้เลย`;
-          box.classList.remove('hidden');
-          return true;
+          f.installments = Math.max(1, Number(document.getElementById('lf-installments').value) || 1);
         }
+
+        f.payoffDate = document.getElementById('lf-payoff-date').value;
+        f.purpose = document.getElementById('lf-purpose').value;
+
+        f.prefix = document.getElementById('lf-prefix').value;
+        f.fullNameOnly = document.getElementById('lf-fullname').value;
+        f.age = document.getElementById('lf-age').value;
+        f.position = document.getElementById('lf-position').value;
+        f.college = document.getElementById('lf-college').value;
+        f.salary = Math.max(0, Number(document.getElementById('lf-salary').value) || 0);
+        f.savings = Math.max(0, Number(document.getElementById('lf-savings').value) || 0);
+        f.houseNo = document.getElementById('lf-house').value;
+        f.moo = document.getElementById('lf-moo').value;
+        f.road = document.getElementById('lf-road').value;
+        f.subdistrict = document.getElementById('lf-subdistrict').value;
+        f.district = document.getElementById('lf-district').value;
+        f.province = document.getElementById('lf-province').value;
+
+        f.includeGuarantor = document.getElementById('lf-include-guarantor').checked;
+        f.guarantorName = document.getElementById('lf-g-name').value;
+        f.guarantorAge = document.getElementById('lf-g-age').value;
+        f.guarantorRelation = document.getElementById('lf-g-relation').value;
+        f.gHouseNo = document.getElementById('lf-g-house').value;
+        f.gMoo = document.getElementById('lf-g-moo').value;
+        f.gRoad = document.getElementById('lf-g-road').value;
+        f.gSubdistrict = document.getElementById('lf-g-subdistrict').value;
+        f.gDistrict = document.getElementById('lf-g-district').value;
+        f.gProvince = document.getElementById('lf-g-province').value;
+
+        f.witness1 = document.getElementById('lf-w1').value;
+        f.witness2 = document.getElementById('lf-w2').value;
+        f.writerWitness = document.getElementById('lf-writer').value;
+        f.showDigitalSig = document.getElementById('lf-show-sig').checked;
+
+        updateGuarantorVisibilityUI();
+        updateLoanCalculatorUI();
+        updateStepValidationUI();
+        renderLiveA4Preview();
       }
 
-      function goToApplyStep(targetStep, enforceValidation = true) {
-        const target = Number(targetStep);
-        if (enforceValidation && target > state.applyStep) {
-          for (let s = 1; s < target; s++) {
-            const missing = validateStep(s);
-            if (missing.length > 0) {
-              state.applyStep = s;
-              renderApplyStepPanels();
-              updateStepValidationUI(true);
-              PDC.showToast(`กรุณากรอกข้อมูลในขั้นตอนที่ ${s} ให้ครบก่อน (${missing[0].label})`, 'warning');
+      /**
+       * ตรวจสอบความครบถ้วนของข้อมูลแต่ละขั้นตอน (Step 1, 2, 3)
+       * คืนค่า { valid: boolean, missing: [{ id, label }] }
+       */
+      function validateLoanStep(step, highlightErrors = false) {
+        const missing = [];
+        const checkText = (id, label, forbidDashOnly = false) => {
+          const el = document.getElementById(id);
+          const val = String(el?.value ?? '').trim();
+          const invalid = !val || (forbidDashOnly && val === '-');
+          if (invalid) missing.push({ id, label });
+          if (el) {
+            el.classList.toggle('border-rose-500', Boolean(highlightErrors && invalid));
+            el.classList.toggle('bg-rose-50/40', Boolean(highlightErrors && invalid));
+          }
+        };
+        const checkNumber = (id, label, minVal = 1) => {
+          const el = document.getElementById(id);
+          const num = Number(el?.value);
+          const invalid = !Number.isFinite(num) || num < minVal;
+          if (invalid) missing.push({ id, label });
+          if (el) {
+            el.classList.toggle('border-rose-500', Boolean(highlightErrors && invalid));
+            el.classList.toggle('bg-rose-50/40', Boolean(highlightErrors && invalid));
+          }
+        };
+
+        if (step === 1) {
+          checkText('lf-location', 'เขียนที่');
+          checkText('lf-day', 'วันที่');
+          checkText('lf-month', 'เดือน');
+          checkText('lf-year', 'พ.ศ.');
+          checkNumber('lf-amount', 'วงเงินที่ประสงค์ขอกู้ (มากกว่า 0)', 1);
+          checkNumber('lf-monthly-principal', 'ผ่อนส่งเงินต้นเดือนละ (มากกว่า 0)', 1);
+          checkNumber('lf-installments', 'ระยะเวลาผ่อนส่ง (อย่างน้อย 1 งวด)', 1);
+          checkText('lf-purpose', 'วัตถุประสงค์ในการกู้');
+        } else if (step === 2) {
+          checkText('lf-prefix', 'คำนำหน้า');
+          checkText('lf-fullname', 'ชื่อ - นามสกุล');
+          checkText('lf-age', 'อายุ');
+          checkText('lf-position', 'ตำแหน่ง');
+          checkText('lf-college', 'วิทยาลัย');
+          checkNumber('lf-salary', 'อัตราเงินเดือน (มากกว่า 0)', 1);
+          checkText('lf-house', 'บ้านเลขที่', true);
+          checkText('lf-subdistrict', 'ตำบล', true);
+          checkText('lf-district', 'อำเภอ', true);
+          checkText('lf-province', 'จังหวัด', true);
+        } else if (step === 3) {
+          const incG = document.getElementById('lf-include-guarantor')?.checked;
+          const gIds = ['lf-g-name', 'lf-g-age', 'lf-g-relation', 'lf-g-house', 'lf-g-subdistrict', 'lf-g-district', 'lf-g-province'];
+          if (incG) {
+            checkText('lf-g-name', 'ชื่อ-นามสกุล ผู้ค้ำประกัน');
+            checkText('lf-g-age', 'อายุผู้ค้ำประกัน');
+            checkText('lf-g-relation', 'ความเกี่ยวข้องกับผู้กู้');
+            checkText('lf-g-house', 'บ้านเลขที่ผู้ค้ำ', true);
+            checkText('lf-g-subdistrict', 'ตำบลผู้ค้ำ', true);
+            checkText('lf-g-district', 'อำเภอผู้ค้ำ', true);
+            checkText('lf-g-province', 'จังหวัดผู้ค้ำ', true);
+          } else {
+            gIds.forEach(id => {
+              const el = document.getElementById(id);
+              if (el) el.classList.remove('border-rose-500', 'bg-rose-50/40');
+            });
+          }
+        }
+
+        return { valid: missing.length === 0, missing };
+      }
+
+      /**
+       * อัปเดตข้อความสถานะความครบถ้วน + ปลดล็อก/ล็อกปุ่ม "ถัดไป" และแถบ Stepper อัตโนมัติ
+       */
+      function updateStepValidationUI() {
+        const resMap = {
+          1: validateLoanStep(1, false),
+          2: validateLoanStep(2, false),
+          3: validateLoanStep(3, false)
+        };
+
+        [1, 2, 3].forEach(s => {
+          const box = document.getElementById(`step-${s}-validation-msg`);
+          const nextBtn = document.getElementById(`btn-step-${s}-next`);
+          const r = resMap[s];
+
+          if (box) {
+            if (r.valid) {
+              box.className = 'p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-semibold flex items-center gap-2';
+              box.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 text-emerald-600"></i><span>กรอกข้อมูลขั้นตอนที่ ${s} ครบถ้วนแล้ว สามารถไปขั้นตอนถัดไปได้</span>`;
+            } else {
+              const names = r.missing.map(m => m.label).join(', ');
+              box.className = 'p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs leading-relaxed flex items-start gap-2';
+              box.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i><span><strong>กรุณากรอกข้อมูลให้ครบก่อนไปขั้นตอนถัดไป:</strong> ยังขาด ${PDC.esc(names)}</span>`;
+            }
+          }
+          if (nextBtn) {
+            nextBtn.disabled = !r.valid;
+          }
+        });
+
+        // คำนวณขั้นตอนสูงสุดที่สามารถกดข้ามไปได้
+        let maxUnlocked = 1;
+        if (resMap[1].valid) {
+          maxUnlocked = 2;
+          if (resMap[2].valid) {
+            maxUnlocked = 3;
+            if (resMap[3].valid) maxUnlocked = 4;
+          }
+        }
+
+        document.querySelectorAll('.loan-step-btn').forEach(btn => {
+          const s = Number(btn.dataset.step);
+          const locked = s > maxUnlocked;
+          btn.classList.toggle('opacity-55', locked);
+          btn.title = locked ? 'กรุณากรอกข้อมูลขั้นตอนก่อนหน้าให้ครบก่อน' : '';
+        });
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      /**
+       * เปลี่ยนขั้นตอนการกรอกกู้ (อนุญาตให้ย้อนกลับได้เสมอ แต่ถ้าเดินหน้าต้องตรวจความครบถ้วนทุกขั้นก่อนหน้า)
+       */
+      function tryGoToLoanStep(targetStep) {
+        const dest = Number(targetStep);
+        if (dest > state.loanStep) {
+          for (let s = 1; s < dest; s++) {
+            const check = validateLoanStep(s, true);
+            if (!check.valid) {
+              setLoanStep(s);
+              const firstEl = document.getElementById(check.missing[0].id);
+              if (firstEl) {
+                firstEl.focus();
+                firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+              PDC.showToast(`กรุณากรอกข้อมูลขั้นตอนที่ ${s} ให้ครบก่อน (ขาด: ${check.missing.map(m => m.label).join(', ')})`, 'warning', 4500);
               return;
             }
           }
         }
-
-        state.applyStep = target;
-        renderApplyStepPanels();
-        updateStepValidationUI(false);
-
-        if (target === 4) {
-          setTimeout(initSignaturePads, 50);
-        }
+        setLoanStep(dest);
       }
 
-      function renderApplyStepPanels() {
-        for (let s = 1; s <= 4; s++) {
-          const panel = document.getElementById('apply-step-' + s);
-          if (panel) panel.classList.toggle('hidden', s !== state.applyStep);
+      function setLoanStep(step) {
+        state.loanStep = Number(step);
+        for (let i = 1; i <= 4; i++) {
+          document.getElementById('loan-step-' + i).classList.toggle('hidden', i !== state.loanStep);
         }
-        document.querySelectorAll('[data-step-btn]').forEach(btn => {
-          const s = Number(btn.dataset.stepBtn);
-          btn.classList.remove('active', 'done');
-          if (s === state.applyStep) btn.classList.add('active');
-          else if (s < state.applyStep) btn.classList.add('done');
+        document.querySelectorAll('.loan-step-btn').forEach(btn => {
+          const s = Number(btn.dataset.step);
+          btn.classList.toggle('active', s === state.loanStep);
+          btn.classList.toggle('done', s < state.loanStep);
         });
+        updateStepValidationUI();
+        if (state.loanStep === 4) {
+          setTimeout(ensureSignaturePads, 50);
+        }
       }
 
-      function initSignaturePads() {
+      function setDocTab(tab) {
+        state.docTab = String(tab);
+        document.querySelectorAll('.a4-doc-tab').forEach(btn => {
+          const active = btn.dataset.docTab === state.docTab;
+          btn.className = active
+            ? 'a4-doc-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-bankBlue-700 shadow-xs transition'
+            : 'a4-doc-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        });
+        renderLiveA4Preview();
+      }
+
+      function renderLiveA4Preview() {
+        const vp = document.getElementById('a4-live-viewport');
+        if (!vp || !window.PDC_DOCS) return;
+
+        const meta = {
+          chairmanName: state.systemSettings?.chairmanDisplayName || PDC_DOCS.DEFAULT_CHAIRMAN_NAME
+        };
+
+        let html = '';
+        if (state.docTab === '1') html = PDC_DOCS.buildDoc1HTML(state.form, meta);
+        else if (state.docTab === '2') html = PDC_DOCS.buildDoc2HTML(state.form, meta);
+        else html = PDC_DOCS.buildDoc3HTML(state.form, meta);
+
+        vp.innerHTML = PDC_DOCS.wrapScaledA4(html, state.zoom);
+        document.getElementById('zoom-pct-label').textContent = Math.round(state.zoom * 100) + '%';
+      }
+
+      function ensureSignaturePads() {
         const bCanvas = document.getElementById('canvas-borrower-sig');
-        if (bCanvas) {
-          if (!state.borrowerPad) {
-            state.borrowerPad = PDC_DOCS.createSignaturePad(bCanvas, {
-              onChange: (url) => {
-                state.loanForm.borrowerSigData = url;
-                renderLiveA4();
-              }
-            });
-          } else {
-            state.borrowerPad.resize();
-          }
+        const gCanvas = document.getElementById('canvas-guarantor-sig');
+
+        if (bCanvas && !state.borrowerPad) {
+          state.borrowerPad = PDC_DOCS.createSignaturePad(bCanvas, {
+            onChange: (dataUrl) => {
+              state.form.borrowerSigData = dataUrl;
+              renderLiveA4Preview();
+            }
+          });
+        } else if (state.borrowerPad) {
+          state.borrowerPad.resize();
         }
 
-        const gCanvas = document.getElementById('canvas-guarantor-sig');
-        if (gCanvas && state.loanForm.includeGuarantor) {
+        if (gCanvas && state.form.includeGuarantor) {
           if (!state.guarantorPad) {
             state.guarantorPad = PDC_DOCS.createSignaturePad(gCanvas, {
-              onChange: (url) => {
-                state.loanForm.guarantorSigData = url;
-                renderLiveA4();
+              onChange: (dataUrl) => {
+                state.form.guarantorSigData = dataUrl;
+                renderLiveA4Preview();
               }
             });
           } else {
@@ -1446,58 +1628,41 @@
         }
       }
 
-      function renderLiveA4() {
-        const vp = document.getElementById('a4-live-viewport');
-        if (!vp || !window.PDC_DOCS) return;
-
-        document.querySelectorAll('.a4-doc-tab').forEach(b => {
-          const active = b.dataset.a4Tab === state.a4Tab;
-          b.className = active
-            ? 'a4-doc-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-bankBlue-700 shadow-xs transition'
-            : 'a4-doc-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 transition';
-        });
-
-        const meta = {
-          chairmanName: state.systemSettings?.chairmanDisplayName || PDC_DOCS.DEFAULT_CHAIRMAN_NAME
-        };
-        let html = '';
-        if (state.a4Tab === '1') html = PDC_DOCS.buildDoc1HTML(state.loanForm, meta);
-        else if (state.a4Tab === '2') html = PDC_DOCS.buildDoc2HTML(state.loanForm, meta);
-        else html = PDC_DOCS.buildDoc3HTML(state.loanForm, meta);
-
-        vp.innerHTML = PDC_DOCS.wrapScaledA4(html, state.a4Zoom);
-        document.getElementById('a4-zoom-label').textContent = Math.round(state.a4Zoom * 100) + '%';
-      }
-
       async function handleSubmitLoanRequest() {
+        readInputsToForm(false);
+
+        // ตรวจซ้ำความครบถ้วนของทั้งขั้นตอน 1, 2 และ 3 ก่อนส่งคำขอ
         for (let s = 1; s <= 3; s++) {
-          const missing = validateStep(s);
-          if (missing.length > 0) {
-            goToApplyStep(s, false);
-            updateStepValidationUI(true);
-            PDC.showToast(`กรุณากรอกข้อมูลขั้นตอนที่ ${s} ให้ครบก่อนส่ง (${missing[0].label})`, 'warning');
+          const check = validateLoanStep(s, true);
+          if (!check.valid) {
+            setLoanStep(s);
+            const firstEl = document.getElementById(check.missing[0].id);
+            if (firstEl) {
+              firstEl.focus();
+              firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            PDC.showToast(`กรุณากรอกข้อมูลขั้นตอนที่ ${s} ให้ครบก่อนส่งคำขอ (ขาด: ${check.missing.map(m => m.label).join(', ')})`, 'warning', 4800);
             return;
           }
         }
 
-        const f = state.loanForm;
-        const eff = PDC_DOCS.getEffectiveContractTotal(f);
-
+        const eff = PDC_DOCS.getEffectiveContractTotal(state.form);
         PDC.openConfirmDialog({
-          title: 'ยืนยันยื่นคำขอกู้สวัสดิการครู?',
-          desc: `ประเภท: ${PDC.getLoanTypeLabel(f.loanType)} • วงเงินขอกู้ ฿${PDC.fmt(f.loanAmount)} (ยอดรวมสัญญา ฿${PDC.fmt(eff)}, ${f.installments} งวด) — คำขอจะถูกส่งให้เหรัญญิกตรวจสอบบัญชีทันที`,
-          confirmText: 'ยืนยันส่งคำขอกู้',
+          title: 'ยืนยันส่งคำขอกู้เงินสวัสดิการครู?',
+          desc: `ประเภท: ${PDC.getLoanTypeLabel(state.form.loanType)} | วงเงินขอกู้ ฿${PDC.fmt(state.form.loanAmount)} (ยอดรวมตามสัญญา ฿${PDC.fmt(eff)} ผ่อน ${state.form.installments} งวด) ส่งให้เหรัญญิกตรวจสอบบัญชี`,
+          confirmText: 'ยืนยันส่งเรื่องขอกู้',
           onConfirm: async () => {
-            PDC.showGlobalLoader(true, 'กำลังบันทึกคำขอกู้และเอกสาร A4...');
+            PDC.showGlobalLoader(true, 'กำลังบันทึกและส่งคำขอกู้...');
             try {
-              const createdLabel = PDC.getNowThaiLabel(state.period);
-              const res = await PDC.api.submitLoanRequest(createdLabel, f);
+              const label = PDC.getNowThaiLabel(state.period);
+              const res = await PDC.api.submitLoanRequest(label, state.form);
               if (!res || !res.ok) {
                 PDC.showToast(res?.error || 'ส่งคำขอกู้ไม่สำเร็จ', 'error');
                 return;
               }
-              PDC.showToast(`ยื่นคำขอกู้เลขที่ ${res.id} เรียบร้อยแล้ว!`, 'success');
+              PDC.showToast(`ส่งคำขอกู้เลขที่ ${res.id} สำเร็จแล้ว!`, 'success');
               await refreshData(false);
+              initLoanFormDefaults('additional');
               switchTab('requests');
             } catch (err) {
               PDC.showToast(err.message || 'เกิดข้อผิดพลาดในการส่งคำขอกู้', 'error');
@@ -1509,87 +1674,95 @@
       }
 
       // -----------------------------------------------------------------------
-      // 4. TAB 3: MY LOAN REQUESTS LIST
+      // 5. TAB 3: MY LOAN REQUESTS LIST & MODAL A4 VIEWER
       // -----------------------------------------------------------------------
-      function renderRequestsTab() {
-        const listEl = document.getElementById('member-requests-list');
+      function renderRequestsList() {
+        const box = document.getElementById('member-requests-list');
         if (!state.requests.length) {
-          listEl.innerHTML = `
-            <div class="p-10 rounded-2xl border border-dashed border-slate-300 text-center space-y-2">
-              <div class="text-sm font-bold text-slate-700">คุณยังไม่มีประวัติการยื่นคำขอกู้</div>
-              <p class="text-xs text-slate-500">กดปุ่ม "ยื่นคำขอกู้ใหม่" ด้านบนเพื่อสร้างใบคำขอกู้และสัญญากู้เงิน A4</p>
+          box.innerHTML = `
+            <div class="kpi-card p-10 text-center space-y-2">
+              <div class="text-sm font-bold text-slate-700">ยังไม่มีประวัติการยื่นคำขอกู้เงิน</div>
+              <p class="text-xs text-slate-400">คุณสามารถยื่นคำขอกู้พร้อมสร้างเอกสาร A4 ตรงต้นฉบับได้โดยกดปุ่ม "ยื่นคำขอกู้ใหม่" ด้านบน</p>
             </div>
           `;
           return;
         }
 
-        listEl.innerHTML = state.requests.map(req => {
+        box.innerHTML = state.requests.map(req => {
           const f = req.formData || {};
           const eff = PDC_DOCS.getEffectiveContractTotal(f);
           const canCancel = req.status === 'pending_admin';
+          const stepIdx = req.status === 'pending_admin' ? 1 : (req.status === 'pending_chairman' ? 2 : 3);
+
           return `
-            <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white space-y-3">
+            <div class="kpi-card p-5 space-y-3.5">
               <div class="flex flex-wrap items-start justify-between gap-2">
-                <div class="space-y-1">
+                <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-mono font-bold text-sm text-bankBlue-700">${PDC.esc(req.id)}</span>
                     <span class="badge-pill badge-pink">${PDC.esc(PDC.getLoanTypeLabel(f.loanType))}</span>
                     ${PDC.getStatusBadgeHTML(req.status)}
                   </div>
-                  <div class="text-xs text-slate-600">ยื่นเมื่อ: ${PDC.esc(req.createdAt)} • เพื่อ: ${PDC.esc(f.purpose || '-')}</div>
-                  ${req.adminNote ? `<div class="text-xs text-slate-700"><strong>บันทึกตรวจบัญชี:</strong> ${PDC.esc(req.adminNote)}</div>` : ''}
-                  ${req.chairmanNote ? `<div class="text-xs text-bankBlue-700"><strong>ความเห็นประธาน:</strong> ${PDC.esc(req.chairmanNote)}</div>` : ''}
+                  <div class="text-[11px] text-slate-500 mt-1">ยื่นเมื่อ: ${PDC.esc(req.createdAt || '-')} • วัตถุประสงค์: ${PDC.esc(f.purpose || '-')}</div>
                 </div>
-
                 <div class="text-right">
-                  <div class="text-base font-bold text-slate-900 tabular-nums">฿${PDC.fmt(f.loanAmount)} <span class="text-xs font-normal text-slate-600">(สัญญา ฿${PDC.fmt(eff)})</span></div>
-                  <div class="text-xs text-slate-600">ผ่อนต้น ฿${PDC.fmt(f.monthlyPrincipal)}/ด. • ${f.installments} งวด</div>
+                  <div class="text-xs text-slate-400">วงเงินที่ขอกู้ (ยอดสัญญา)</div>
+                  <div class="text-base font-bold text-slate-900 tabular-nums">฿${PDC.fmt(f.loanAmount)} <span class="text-xs font-normal text-slate-500">(รวม ฿${PDC.fmt(eff)})</span></div>
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button type="button" data-req-view="${PDC.esc(req.id)}" class="btn-outline py-1.5 px-3 text-xs">
-                  <i data-lucide="eye" class="w-4 h-4"></i>
-                  <span>ดูเอกสาร A4</span>
-                </button>
-                <button type="button" data-req-print="${PDC.esc(req.id)}" class="btn-blue py-1.5 px-3 text-xs">
-                  <i data-lucide="printer" class="w-4 h-4"></i>
-                  <span>พิมพ์ / PDF</span>
-                </button>
-                ${canCancel ? `
-                  <button type="button" data-req-cancel="${PDC.esc(req.id)}" class="btn-danger py-1.5 px-3 text-xs">
-                    <i data-lucide="x-circle" class="w-4 h-4"></i>
-                    <span>ยกเลิกคำขอ</span>
-                  </button>
-                ` : ''}
+              <!-- Progress Stepper -->
+              ${req.status !== 'cancelled' ? `
+              <div class="grid grid-cols-3 gap-2 text-[11px]">
+                <div class="p-2 rounded-xl border ${stepIdx >= 1 ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-400'}">1. ยื่นคำขอแล้ว</div>
+                <div class="p-2 rounded-xl border ${stepIdx >= 2 ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-semibold' : 'bg-amber-50 border-amber-200 text-amber-700'}">2. แอดมินตรวจบัญชี</div>
+                <div class="p-2 rounded-xl border ${req.status === 'approved' ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-bold' : (req.status === 'rejected' ? 'bg-rose-50 border-rose-200 text-rose-700 font-bold' : 'bg-slate-50 border-slate-200 text-slate-400')}">3. ประธานพิจารณา</div>
+              </div>
+              ` : ''}
+
+              <!-- หมายเหตุจากแอดมิน / ประธาน -->
+              ${(req.adminNote || req.chairmanNote) ? `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
+                ${req.adminNote ? `<div><strong class="text-bankPink-700">บันทึกผู้ตรวจบัญชี (${PDC.esc(req.adminVerifiedBy || 'เหรัญญิก')}):</strong> ${PDC.esc(req.adminNote)}</div>` : ''}
+                ${req.chairmanNote ? `<div><strong class="text-bankBlue-700">ผลการพิจารณาประธาน (${PDC.esc(req.decidedAt || '')}):</strong> ${PDC.esc(req.chairmanNote)}</div>` : ''}
+              </div>
+              ` : ''}
+
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-slate-100">
+                ${canCancel ? `<button type="button" data-cancel-req="${PDC.esc(req.id)}" class="btn-danger text-xs py-1.5 px-3"><i data-lucide="x-circle" class="w-3.5 h-3.5"></i><span>ยกเลิกคำขอ</span></button>` : ''}
+                <button type="button" data-view-req="${PDC.esc(req.id)}" class="btn-outline text-xs py-1.5 px-3"><i data-lucide="eye" class="w-3.5 h-3.5"></i><span>ดูเอกสาร A4</span></button>
+                <button type="button" data-print-req="${PDC.esc(req.id)}" class="btn-blue text-xs py-1.5 px-3"><i data-lucide="printer" class="w-3.5 h-3.5"></i><span>พิมพ์ / PDF ทั้งชุด</span></button>
               </div>
             </div>
           `;
         }).join('');
 
-        listEl.querySelectorAll('[data-req-view]').forEach(btn => {
-          btn.addEventListener('click', () => openReqPreviewModal(btn.dataset.reqView));
+        box.querySelectorAll('[data-view-req]').forEach(btn => {
+          btn.addEventListener('click', () => openRequestDocModal(btn.dataset.viewReq));
         });
-        listEl.querySelectorAll('[data-req-print]').forEach(btn => {
+        box.querySelectorAll('[data-print-req]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const req = state.requests.find(r => r.id === btn.dataset.reqPrint);
+            const req = state.requests.find(r => r.id === btn.dataset.printReq);
             if (req) PDC_DOCS.printDocumentSet(req.formData, req);
           });
         });
-        listEl.querySelectorAll('[data-req-cancel]').forEach(btn => {
+        box.querySelectorAll('[data-cancel-req]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const id = btn.dataset.reqCancel;
+            const reqId = btn.dataset.cancelReq;
             PDC.openConfirmDialog({
-              title: `ยืนยันยกเลิกคำขอกู้ ${id}?`,
-              desc: 'คำขอกู้นี้จะถูกเปลี่ยนสถานะเป็นยกเลิกและไม่ส่งต่อให้เหรัญญิก',
+              title: `ยืนยันยกเลิกคำขอกู้ ${reqId}?`,
+              desc: 'เมื่อยกเลิกแล้วคำขอนี้จะไม่ถูกส่งต่อให้เหรัญญิกและประธานพิจารณา',
               confirmText: 'ยืนยันยกเลิกคำขอ',
               danger: true,
               onConfirm: async () => {
                 PDC.showGlobalLoader(true, 'กำลังยกเลิกคำขอกู้...');
                 try {
-                  const res = await PDC.api.cancelLoanRequest(id);
-                  if (!res || !res.ok) { PDC.showToast(res?.error || 'ยกเลิกไม่สำเร็จ', 'error'); return; }
-                  PDC.showToast(`ยกเลิกคำขอกู้ ${id} เรียบร้อยแล้ว`, 'info');
+                  const res = await PDC.api.cancelLoanRequest(reqId);
+                  if (!res || !res.ok) {
+                    PDC.showToast(res?.error || 'ไม่สามารถยกเลิกคำขอได้', 'error');
+                    return;
+                  }
+                  PDC.showToast(`ยกเลิกคำขอกู้ ${reqId} เรียบร้อยแล้ว`, 'info');
                   await refreshData(false);
                 } catch (err) {
                   PDC.showToast(err.message || 'ยกเลิกคำขอไม่สำเร็จ', 'error');
@@ -1602,73 +1775,76 @@
         });
       }
 
-      function openReqPreviewModal(reqId) {
+      function openRequestDocModal(reqId) {
         const req = state.requests.find(r => r.id === reqId);
         if (!req) return;
-        state.previewReqId = reqId;
-        state.previewDocTab = '1';
-        const f = req.formData || {};
-        document.getElementById('rpm-title').textContent = `เอกสารคำขอกู้เลขที่ ${req.id}`;
-        document.getElementById('rpm-sub').textContent = `${PDC.getLoanTypeLabel(f.loanType)} • ยื่นเมื่อ ${req.createdAt}`;
-        document.getElementById('rpm-doc-tab-3').classList.toggle('hidden', !f.includeGuarantor);
-        document.getElementById('req-preview-modal').classList.remove('hidden');
-        renderReqPreviewA4();
+        state.modalReqId = reqId;
+        state.modalDocTab = '1';
+
+        document.getElementById('modal-req-title').textContent = `ชุดเอกสารคำขอกู้เลขที่ ${req.id}`;
+        document.getElementById('modal-req-sub').textContent = `${PDC.getLoanTypeLabel(req.formData?.loanType)} • ยื่นเมื่อ ${req.createdAt || '-'}`;
+        document.getElementById('modal-doc-tab-3').classList.toggle('hidden', !req.formData?.includeGuarantor);
+
+        renderRequestModalDoc();
+        document.getElementById('req-doc-modal').classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
       }
 
-      function renderReqPreviewA4() {
-        const req = state.requests.find(r => r.id === state.previewReqId);
+      function renderRequestModalDoc() {
+        const req = state.requests.find(r => r.id === state.modalReqId);
         if (!req) return;
-        document.querySelectorAll('.rpm-doc-tab').forEach(b => {
-          const active = b.dataset.rpmDoc === state.previewDocTab;
-          b.className = active
-            ? 'rpm-doc-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-bankBlue-700 shadow-xs'
-            : 'rpm-doc-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700';
+
+        document.querySelectorAll('.modal-doc-tab').forEach(btn => {
+          const active = btn.dataset.modalDoc === state.modalDocTab;
+          btn.className = active
+            ? 'modal-doc-tab px-3 py-1 rounded-lg text-xs font-bold bg-bankBlue-50 text-bankBlue-700'
+            : 'modal-doc-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
         });
+
         let html = '';
-        if (state.previewDocTab === '1') html = PDC_DOCS.buildDoc1HTML(req.formData, req);
-        else if (state.previewDocTab === '2') html = PDC_DOCS.buildDoc2HTML(req.formData, req);
+        if (state.modalDocTab === '1') html = PDC_DOCS.buildDoc1HTML(req.formData, req);
+        else if (state.modalDocTab === '2') html = PDC_DOCS.buildDoc2HTML(req.formData, req);
         else html = PDC_DOCS.buildDoc3HTML(req.formData, req);
-        document.getElementById('rpm-viewport').innerHTML = PDC_DOCS.wrapScaledA4(html, 0.72);
+
+        document.getElementById('modal-a4-body').innerHTML = PDC_DOCS.wrapScaledA4(html, 0.78);
       }
 
       // -----------------------------------------------------------------------
-      // 5. TAB 4: SAVINGS PASSBOOK
+      // 6. TAB 4: SAVINGS PASSBOOK HISTORY
       // -----------------------------------------------------------------------
-      function renderSavingsTab() {
-        document.getElementById('sav-tab-balance').textContent = '฿' + PDC.fmt(state.user?.savings || 0);
+      function renderSavingsHistory() {
+        document.getElementById('savings-tab-balance').textContent = `฿${PDC.fmt(state.user?.savings || 0)}`;
         const tbody = document.getElementById('member-savings-tbody');
         if (!state.savingsTransactions.length) {
-          tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-500">ยังไม่มีรายการเคลื่อนไหวในสมุดเงินสะสม</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400">ยังไม่มีรายการเคลื่อนไหวเงินสะสมในระบบ (ระบบจะบันทึกอัตโนมัติเมื่อปิดงวดประจำเดือนหรือมีการฝาก-ถอน)</td></tr>`;
           return;
         }
         tbody.innerHTML = state.savingsTransactions.map(tx => {
           const meta = PDC.getTxTypeMeta(tx.txType);
-          const isPos = Number(tx.amount) >= 0;
+          const amt = Number(tx.amount || 0);
+          const isPos = amt >= 0;
           return `
             <tr class="hover:bg-slate-50">
-              <td class="p-3.5 font-mono text-slate-600 whitespace-nowrap">${PDC.esc(tx.createdAt)}</td>
-              <td class="p-3.5"><span class="badge-pill ${meta.cls}">${PDC.esc(meta.label)}</span></td>
-              <td class="p-3.5 text-right font-bold ${isPos ? 'text-emerald-700' : 'text-rose-600'}">${isPos ? '+' : ''}฿${PDC.fmt(tx.amount, 2)}</td>
-              <td class="p-3.5 text-right font-bold text-slate-900">฿${PDC.fmt(tx.balanceAfter, 2)}</td>
-              <td class="p-3.5 text-slate-700">${PDC.esc(tx.note || '-')} ${tx.actorName ? `<span class="text-slate-500">(${PDC.esc(tx.actorName)})</span>` : ''}</td>
+              <td class="p-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${PDC.esc(tx.createdAt)}</td>
+              <td class="p-3"><span class="badge-pill ${meta.cls}">${PDC.esc(meta.label)}</span></td>
+              <td class="p-3 text-right font-bold ${isPos ? 'text-emerald-600' : 'text-rose-600'}">${isPos ? '+' : ''}฿${PDC.fmt(amt, 2)}</td>
+              <td class="p-3 text-right font-bold text-slate-800">฿${PDC.fmt(tx.balanceAfter, 2)}</td>
+              <td class="p-3 text-slate-600">${PDC.esc(tx.note || '-')}</td>
             </tr>
           `;
         }).join('');
       }
 
       // -----------------------------------------------------------------------
-      // 6. TAB 5: PROFILE & SECURITY
+      // 7. TAB 5: PROFILE & SECURITY
       // -----------------------------------------------------------------------
       function renderProfileTab() {
         const u = state.user;
-        document.getElementById('prof-avatar').textContent = (u.fullNameOnly || 'ส').charAt(0);
-        document.getElementById('prof-fullname').textContent = PDC.memberFullName(u);
-        document.getElementById('prof-meta').textContent = `${u.position || 'ครูผู้สอน'} • ${u.college || ''}`;
-        document.getElementById('prof-username').textContent = '@' + (u.username || '-');
-        document.getElementById('prof-code').textContent = u.memberCode || '-';
-        document.getElementById('prof-salary').textContent = '฿' + PDC.fmt(u.salary || 0);
-        document.getElementById('prof-monthly-saving').textContent = '฿' + PDC.fmt(u.monthlySaving || 0);
+        if (!u) return;
+        document.getElementById('pf-ro-name').textContent = PDC.memberFullName(u);
+        document.getElementById('pf-ro-code').textContent = u.memberCode || u.username;
+        document.getElementById('pf-ro-pos').textContent = u.position || '-';
+        document.getElementById('pf-ro-fin').textContent = `฿${PDC.fmt(u.salary)} / สะสมเดือนละ ฿${PDC.fmt(u.monthlySaving)}`;
 
         document.getElementById('pf-age').value = u.age || '';
         document.getElementById('pf-phone').value = u.phone || '';
@@ -1681,157 +1857,156 @@
       }
 
       // -----------------------------------------------------------------------
-      // 7. STATIC EVENT BINDINGS
+      // 8. STATIC EVENT BINDINGS
       // -----------------------------------------------------------------------
       function bindStaticEvents() {
-        // Header & Navigation
-        document.getElementById('btn-brand-home').addEventListener('click', () => switchTab('dashboard'));
-        document.getElementById('btn-back-dashboard').addEventListener('click', () => switchTab('dashboard'));
-        document.getElementById('btn-refresh-data').addEventListener('click', () => refreshData(true));
-        document.getElementById('btn-logout').addEventListener('click', () => PDC.api.logout(true));
-
-        const openPwd = () => PDC.openChangePasswordModal({
+        const openChangePwd = () => PDC.openChangePasswordModal({
           forced: Boolean(state.user?.mustChangePassword),
           minLength: state.systemSettings?.minPasswordLength || 6,
           currentUsername: state.user?.username || ''
         });
-        document.getElementById('btn-open-change-pwd').addEventListener('click', openPwd);
-        document.getElementById('btn-banner-change-pwd').addEventListener('click', openPwd);
-        document.getElementById('btn-prof-change-pwd').addEventListener('click', () =>
+
+        // Header actions
+        document.getElementById('btn-brand-home').addEventListener('click', () => switchTab('dashboard'));
+        document.getElementById('btn-back-dashboard').addEventListener('click', () => switchTab('dashboard'));
+        document.getElementById('btn-refresh-data').addEventListener('click', () => refreshData(true));
+        document.getElementById('btn-open-change-pwd').addEventListener('click', openChangePwd);
+        document.getElementById('btn-banner-change-pwd').addEventListener('click', openChangePwd);
+        document.getElementById('btn-profile-change-pwd').addEventListener('click', () =>
           PDC.openChangePasswordModal({ minLength: state.systemSettings?.minPasswordLength || 6 })
         );
+        document.getElementById('btn-logout').addEventListener('click', () => PDC.api.logout(true));
 
-        // Toggle Balance Visibility
+        // Quick tiles & dashboard links
+        document.querySelectorAll('[data-goto-tab]').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
+        });
+        document.getElementById('btn-quick-topup').addEventListener('click', () => {
+          initLoanFormDefaults('additional');
+          switchTab('apply');
+        });
+
+        // Toggle hide balance
         document.getElementById('btn-toggle-balance').addEventListener('click', () => {
           state.hideBalance = !state.hideBalance;
           renderDashboard();
           if (window.lucide) window.lucide.createIcons();
         });
 
-        // Quick Action Tiles & Tab Links
-        document.querySelectorAll('[data-goto-tab]').forEach(btn => {
-          btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
+        // Loan Form Stepper (บังคับตรวจความครบถ้วนก่อนเดินหน้าไปขั้นตอนถัดไป)
+        document.querySelectorAll('.loan-step-btn').forEach(btn => {
+          btn.addEventListener('click', () => tryGoToLoanStep(btn.dataset.step));
         });
-        document.querySelectorAll('[data-quick-loan]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            initLoanFormDefaults(btn.dataset.quickLoan);
-            switchTab('apply');
-          });
+        document.querySelectorAll('[data-next-step]').forEach(btn => {
+          btn.addEventListener('click', () => tryGoToLoanStep(btn.dataset.nextStep));
         });
 
-        // Loan Type Cards
-        document.querySelectorAll('.loan-type-card').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const type = btn.dataset.loanType;
-            state.loanForm.loanType = type;
-            state.loanForm.useCombinedInContract = (type === 'additional');
-            if (type === 'emergency') {
-              state.loanForm.installments = 4;
-              state.loanForm.monthlyPrincipal = Math.ceil((state.loanForm.loanAmount || 10000) / 4);
-            } else {
-              const eff = PDC_DOCS.getEffectiveContractTotal(state.loanForm);
-              state.loanForm.installments = Math.max(1, Math.ceil(eff / Math.max(100, state.loanForm.monthlyPrincipal || 1000)));
+        // Loan Type Selection Cards
+        document.querySelectorAll('.loan-type-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const t = card.dataset.loanType;
+            state.form.loanType = t;
+            state.form.useCombinedInContract = (t === 'additional');
+            document.getElementById('lf-use-combined').checked = state.form.useCombinedInContract;
+            if (t === 'emergency') {
+              document.getElementById('lf-installments').value = 4;
+              const amt = Number(document.getElementById('lf-amount').value) || 10000;
+              document.getElementById('lf-monthly-principal').value = Math.ceil(amt / 4);
             }
-            syncFormToInputs();
-            updateStepValidationUI(false);
-            renderLiveA4();
+            updateLoanTypeCardsUI();
+            readInputsToForm(true);
           });
         });
 
-        // Apply Stepper & Next/Back Buttons
-        document.querySelectorAll('[data-step-btn]').forEach(btn => {
-          btn.addEventListener('click', () => goToApplyStep(Number(btn.dataset.stepBtn), true));
-        });
-        document.querySelectorAll('[data-goto-step]').forEach(btn => {
-          btn.addEventListener('click', () => goToApplyStep(Number(btn.dataset.gotoStep), false));
-        });
-        document.getElementById('btn-step1-next').addEventListener('click', () => goToApplyStep(2, true));
-        document.getElementById('btn-step2-next').addEventListener('click', () => goToApplyStep(3, true));
-        document.getElementById('btn-step3-next').addEventListener('click', () => goToApplyStep(4, true));
-
-        // Guarantor Dropdown Auto-Fill
-        document.getElementById('f-guarantor-select').addEventListener('change', (e) => {
-          const m = state.members.find(x => x.id === e.target.value);
-          if (!m) return;
-          document.getElementById('f-g-name').value = PDC.memberFullName(m);
-          document.getElementById('f-g-age').value = m.age || '';
-          document.getElementById('f-g-relation').value = 'เพื่อนร่วมงาน / ครูผู้สอน';
-          document.getElementById('f-g-house').value = m.houseNo || '-';
-          document.getElementById('f-g-moo').value = m.moo || '-';
-          document.getElementById('f-g-road').value = m.road || '-';
-          document.getElementById('f-g-subdistrict').value = m.subdistrict || '';
-          document.getElementById('f-g-district').value = m.district || '';
-          document.getElementById('f-g-province').value = m.province || '';
-          readInputsToForm('f-guarantor-select');
-        });
-
-        // Live Sync All Form Inputs
-        [
-          'f-location', 'f-day', 'f-month', 'f-year', 'f-amount', 'f-combine', 'f-monthly', 'f-installments', 'f-purpose',
-          'f-prefix', 'f-fullname', 'f-age', 'f-position', 'f-college', 'f-salary',
-          'f-house', 'f-moo', 'f-road', 'f-subdistrict', 'f-district', 'f-province',
-          'f-inc-guarantor', 'f-g-name', 'f-g-age', 'f-g-relation',
-          'f-g-house', 'f-g-moo', 'f-g-road', 'f-g-subdistrict', 'f-g-district', 'f-g-province',
-          'f-w1', 'f-w2', 'f-ww', 'f-show-sig'
-        ].forEach(id => {
+        // Inputs that trigger automatic installment recalculation
+        ['lf-amount', 'lf-existing-debt', 'lf-monthly-principal', 'lf-use-combined'].forEach(id => {
           const el = document.getElementById(id);
           if (el) {
-            el.addEventListener('input', () => readInputsToForm(id));
-            el.addEventListener('change', () => readInputsToForm(id));
+            el.addEventListener('input', () => readInputsToForm(true));
+            el.addEventListener('change', () => readInputsToForm(true));
           }
         });
 
-        // Signature Pad Clear & Submit Loan Request
+        // All other live inputs updating A4 immediately
+        [
+          'lf-location', 'lf-day', 'lf-month', 'lf-year', 'lf-installments', 'lf-payoff-date', 'lf-purpose',
+          'lf-prefix', 'lf-fullname', 'lf-age', 'lf-position', 'lf-college', 'lf-salary', 'lf-savings',
+          'lf-house', 'lf-moo', 'lf-road', 'lf-subdistrict', 'lf-district', 'lf-province',
+          'lf-include-guarantor', 'lf-g-name', 'lf-g-age', 'lf-g-relation',
+          'lf-g-house', 'lf-g-moo', 'lf-g-road', 'lf-g-subdistrict', 'lf-g-district', 'lf-g-province',
+          'lf-w1', 'lf-w2', 'lf-writer', 'lf-show-sig'
+        ].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('input', () => readInputsToForm(false));
+            el.addEventListener('change', () => readInputsToForm(false));
+          }
+        });
+
+        // Guarantor dropdown auto-fill
+        document.getElementById('lf-guarantor-select').addEventListener('change', (e) => {
+          const m = state.members.find(x => x.id === e.target.value);
+          if (!m) return;
+          document.getElementById('lf-g-name').value = PDC.memberFullName(m);
+          document.getElementById('lf-g-age').value = m.age || '';
+          document.getElementById('lf-g-house').value = m.houseNo || '-';
+          document.getElementById('lf-g-moo').value = m.moo || '-';
+          document.getElementById('lf-g-road').value = m.road || '-';
+          document.getElementById('lf-g-subdistrict').value = m.subdistrict || '';
+          document.getElementById('lf-g-district').value = m.district || '';
+          document.getElementById('lf-g-province').value = m.province || '';
+          readInputsToForm(false);
+        });
+
+        // Signature Pad clear buttons
         document.getElementById('btn-clear-borrower-sig').addEventListener('click', () => {
           if (state.borrowerPad) state.borrowerPad.clear();
-          state.loanForm.borrowerSigData = '';
-          renderLiveA4();
+          state.form.borrowerSigData = '';
+          renderLiveA4Preview();
         });
         document.getElementById('btn-clear-guarantor-sig').addEventListener('click', () => {
           if (state.guarantorPad) state.guarantorPad.clear();
-          state.loanForm.guarantorSigData = '';
-          renderLiveA4();
+          state.form.guarantorSigData = '';
+          renderLiveA4Preview();
         });
-        document.getElementById('btn-submit-loan-req').addEventListener('click', handleSubmitLoanRequest);
 
-        // Live A4 Controls
+        // A4 Preview tabs & Zoom & Print
         document.querySelectorAll('.a4-doc-tab').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.a4Tab = btn.dataset.a4Tab;
-            renderLiveA4();
-          });
+          btn.addEventListener('click', () => setDocTab(btn.dataset.docTab));
         });
-        document.getElementById('btn-a4-zoom-in').addEventListener('click', () => {
-          state.a4Zoom = Math.min(1.05, +(state.a4Zoom + 0.08).toFixed(2));
-          renderLiveA4();
+        document.getElementById('btn-zoom-in').addEventListener('click', () => {
+          state.zoom = Math.min(1.05, +(state.zoom + 0.08).toFixed(2));
+          renderLiveA4Preview();
         });
-        document.getElementById('btn-a4-zoom-out').addEventListener('click', () => {
-          state.a4Zoom = Math.max(0.45, +(state.a4Zoom - 0.08).toFixed(2));
-          renderLiveA4();
+        document.getElementById('btn-zoom-out').addEventListener('click', () => {
+          state.zoom = Math.max(0.45, +(state.zoom - 0.08).toFixed(2));
+          renderLiveA4Preview();
         });
-        document.getElementById('btn-a4-print').addEventListener('click', () => {
-          PDC_DOCS.printDocumentSet(state.loanForm, {
-            chairmanName: state.systemSettings?.chairmanDisplayName || PDC_DOCS.DEFAULT_CHAIRMAN_NAME
-          });
-        });
+        document.getElementById('btn-print-preview-all').addEventListener('click', () =>
+          PDC_DOCS.printDocumentSet(state.form, { chairmanName: state.systemSettings?.chairmanDisplayName || PDC_DOCS.DEFAULT_CHAIRMAN_NAME })
+        );
+        document.getElementById('btn-print-draft-a4').addEventListener('click', () =>
+          PDC_DOCS.printDocumentSet(state.form, { chairmanName: state.systemSettings?.chairmanDisplayName || PDC_DOCS.DEFAULT_CHAIRMAN_NAME })
+        );
+        document.getElementById('btn-submit-loan').addEventListener('click', handleSubmitLoanRequest);
 
-        // Request Preview Modal
-        document.getElementById('btn-close-rpm').addEventListener('click', () => {
-          document.getElementById('req-preview-modal').classList.add('hidden');
+        // Request Document Modal controls
+        document.getElementById('btn-close-req-modal').addEventListener('click', () => {
+          document.getElementById('req-doc-modal').classList.add('hidden');
         });
-        document.querySelectorAll('.rpm-doc-tab').forEach(btn => {
+        document.querySelectorAll('.modal-doc-tab').forEach(btn => {
           btn.addEventListener('click', () => {
-            state.previewDocTab = btn.dataset.rpmDoc;
-            renderReqPreviewA4();
+            state.modalDocTab = btn.dataset.modalDoc;
+            renderRequestModalDoc();
           });
         });
-        document.getElementById('btn-rpm-print').addEventListener('click', () => {
-          const req = state.requests.find(r => r.id === state.previewReqId);
+        document.getElementById('btn-modal-print-all').addEventListener('click', () => {
+          const req = state.requests.find(r => r.id === state.modalReqId);
           if (req) PDC_DOCS.printDocumentSet(req.formData, req);
         });
 
         // Profile Form Save
-        document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        document.getElementById('member-profile-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const payload = {
             age: document.getElementById('pf-age').value.trim(),
@@ -1847,11 +2022,14 @@
           btn.disabled = true;
           try {
             const res = await PDC.api.updateMemberProfile(payload);
-            if (!res || !res.ok) { PDC.showToast(res?.error || 'บันทึกข้อมูลไม่สำเร็จ', 'error'); return; }
-            PDC.showToast('บันทึกข้อมูลส่วนตัวและที่อยู่เรียบร้อยแล้ว', 'success');
+            if (!res || !res.ok) {
+              PDC.showToast(res?.error || 'บันทึกข้อมูลส่วนตัวไม่สำเร็จ', 'error');
+              return;
+            }
+            PDC.showToast('บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว', 'success');
             await refreshData(false);
           } catch (err) {
-            PDC.showToast(err.message || 'บันทึกข้อมูลไม่สำเร็จ', 'error');
+            PDC.showToast(err.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'error');
           } finally {
             btn.disabled = false;
           }
