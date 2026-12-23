@@ -118,6 +118,30 @@
           </div>
         </div>
 
+        <!-- เลือกจุดตั้งต้นยอดจากชีต Excel (แก้ปัญหายอดเลื่อน 1 เดือนไม่ตรงกับชีตต้นฉบับ) -->
+        <div id="balance-source-box" class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-2">
+          <div class="font-bold text-indigo-950 flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+            <span>เลือกจุดตั้งต้นยอดจากชีตนี้ (ให้ตรงกับรอบการทำงานของคุณ)</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <label class="source-card flex items-start gap-2.5 p-3 rounded-xl border-2 border-indigo-500 bg-white cursor-pointer transition">
+              <input type="radio" name="balance-source" value="exact_sheet" checked class="mt-0.5 accent-indigo-600" />
+              <div>
+                <div class="font-bold text-indigo-700">ตรงกับชีต Excel นี้ 100% (ใช้ยอดยกมา ช่อง 1 &amp; ช่อง 6 + งวดเดิม)</div>
+                <div class="text-[11px] text-slate-600">แนะนำเมื่อนำเข้า <strong>ชีตงวดปัจจุบันที่กำลังทำอยู่</strong> — ยอดทั้ง 10 ช่องบนหน้าเว็บจะตรงกับ Excel เป๊ะทุกบาท</div>
+              </div>
+            </label>
+            <label class="source-card flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 cursor-pointer transition">
+              <input type="radio" name="balance-source" value="carry_forward" class="mt-0.5 accent-indigo-600" />
+              <div>
+                <div class="font-bold text-slate-800">ยกยอดไปเริ่มงวดเดือนถัดไป (ใช้ยอดยกไป ช่อง 5 &amp; ช่อง 8 + งวด+1)</div>
+                <div class="text-[11px] text-slate-600">ใช้เมื่อนำเข้า <strong>ชีตเดือนก่อนที่ปิดงวดจบแล้ว</strong> เพื่อตั้งต้นเริ่มเดินงวดใหม่ในเดือนถัดไป</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
           <div>
             <label for="sheet-select" class="block font-semibold text-slate-600 mb-1">เลือกชีตจากไฟล์ Excel</label>
@@ -167,12 +191,47 @@
           <div id="stat-loans" class="text-2xl font-bold text-bankPink-600 tabular-nums mt-0.5">0 สัญญา</div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200">
-          <div class="text-[11px] text-slate-500">รวมเงินสะสมยกไป (ช่อง 8)</div>
+          <div id="stat-savings-label" class="text-[11px] text-slate-500">รวมเงินสะสมตั้งต้น (ช่อง 6)</div>
           <div id="stat-savings" class="text-2xl font-bold text-emerald-700 tabular-nums mt-0.5">฿0</div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200">
-          <div class="text-[11px] text-slate-500">รวมเงินต้นคงเหลือยกไป (ช่อง 5)</div>
+          <div id="stat-debt-label" class="text-[11px] text-slate-500">รวมเงินต้นตั้งต้น (ช่อง 1)</div>
           <div id="stat-debt" class="text-2xl font-bold text-slate-900 tabular-nums mt-0.5">฿0</div>
+        </div>
+      </div>
+
+      <!-- ตารางกระทบยอดอัตโนมัติ: เทียบแถว "รวม" ใน Excel ต้นฉบับ vs ยอดที่ระบบเว็บคำนวณได้ -->
+      <div id="reconcile-box" class="hidden bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+              <i data-lucide="scale" class="w-4 h-4 text-bankBlue-600"></i>
+              <span>ตรวจสอบกระทบยอด (Excel ต้นฉบับ vs ตารางหน้าเว็บที่จะแสดง)</span>
+            </h3>
+            <div id="reconcile-col-map" class="text-[11px] text-slate-500 mt-0.5 font-mono"></div>
+          </div>
+          <span id="reconcile-status-badge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs text-right min-w-[820px] tabular-nums">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="p-2.5 text-left">รายการเทียบยอด</th>
+                <th class="p-2.5">1. ต้นยกมา</th>
+                <th class="p-2.5">2. ชำระต้น</th>
+                <th class="p-2.5">3. ดอกเบี้ย 1%</th>
+                <th class="p-2.5">4. รวมชำระหนี้</th>
+                <th class="p-2.5">5. ต้นยกไป</th>
+                <th class="p-2.5">6. สะสมยกมา</th>
+                <th class="p-2.5">7. ส่งเดือนนี้</th>
+                <th class="p-2.5">8. สะสมยกไป</th>
+                <th class="p-2.5">9. สถานะสุทธิ</th>
+                <th class="p-2.5">10. รวมสุทธิ</th>
+              </tr>
+            </thead>
+            <tbody id="reconcile-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
 
@@ -204,7 +263,7 @@
                 <th class="p-2.5">ชื่อ - นามสกุล</th>
                 <th class="p-2.5 w-32">Username</th>
                 <th class="p-2.5 w-32">บทบาท (Role)</th>
-                <th class="p-2.5 text-right w-32">สะสมยกไป (ช่อง 8)</th>
+                <th id="th-mem-savings" class="p-2.5 text-right w-32">สะสมยกมา (ช่อง 6)</th>
                 <th class="p-2.5 text-right w-28">ส่งสะสม/ด. (ช่อง 7)</th>
                 <th class="p-2.5 text-center w-14">ลบ</th>
               </tr>
@@ -218,7 +277,7 @@
       <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
         <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
           <span class="w-6 h-6 rounded-full hero-gradient text-white text-xs font-bold flex items-center justify-center">3</span>
-          <span>ตรวจสอบสัญญาเงินกู้คงเหลือ (ระบบปรับงวดถัดไปให้อัตโนมัติสำหรับเริ่มงวดใหม่)</span>
+          <span id="h2-loans-title">ตรวจสอบสัญญาเงินกู้ (เทียบตรงตามชีต Excel ที่เลือก)</span>
         </h2>
 
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
@@ -227,8 +286,8 @@
               <tr>
                 <th class="p-2.5">ผู้กู้</th>
                 <th class="p-2.5 w-28">ประเภท</th>
-                <th class="p-2.5 text-right w-32">ต้นคงเหลือยกไป (ช่อง 5)</th>
-                <th class="p-2.5 text-center w-24">งวดถัดไป</th>
+                <th id="th-loan-remaining" class="p-2.5 text-right w-32">ต้นยกมา (ช่อง 1)</th>
+                <th id="th-loan-inst" class="p-2.5 text-center w-24">งวดที่</th>
                 <th class="p-2.5 text-center w-24">งวดทั้งหมด</th>
                 <th class="p-2.5 text-right w-28">ส่งต้น/ด. (ช่อง 2)</th>
                 <th class="p-2.5">ผู้ค้ำประกัน (ถ้ามี)</th>
@@ -294,11 +353,35 @@
       let parsedSnapshotRows = [];
       let parsedTotals = { pPaid: 0, interest: 0, sPaid: 0, netPayable: 0 };
       let parsedSheetMeta = { debtorMonthIdx: 10, creditorMonthIdx: 11, year: 2569 };
+      let excelTotalsRow = null;
+      let detectedColMap = null;
       let anomalies = [];
 
       function getImportMode() {
         const checked = document.querySelector('input[name="import-mode"]:checked');
         return checked ? checked.value : 'initial';
+      }
+
+      function getBalanceSource() {
+        const checked = document.querySelector('input[name="balance-source"]:checked');
+        return checked ? checked.value : 'exact_sheet';
+      }
+
+      function colIdxToLetter(idx) {
+        if (idx === null || idx === undefined || idx < 0) return '-';
+        let n = idx + 1;
+        let out = '';
+        while (n > 0) {
+          const rem = (n - 1) % 26;
+          out = String.fromCharCode(65 + rem) + out;
+          n = Math.floor((n - 1) / 26);
+        }
+        return out;
+      }
+
+      function matchColNum(cellText, num) {
+        const t = String(cellText ?? '').replace(/\s+/g, '');
+        return t === String(num) || t === `(${num})` || t.startsWith(`${num}=`) || t.startsWith(`ช่อง${num}`);
       }
 
       function sqlStr(s) {
@@ -334,7 +417,9 @@
 
       function numVal(v) {
         if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
-        const cleaned = String(v ?? '').replace(/,/g, '').trim();
+        const s = String(v ?? '').trim();
+        if (!s || /^[-–—]+$/.test(s)) return 0;
+        const cleaned = s.replace(/,/g, '').replace(/บาท|฿|\.-/g, '').replace(/\s+/g, '');
         const n = Number(cleaned);
         return Number.isFinite(n) ? n : 0;
       }
@@ -467,13 +552,18 @@
         parsedLoans = [];
         parsedSnapshotRows = [];
         parsedTotals = { pPaid: 0, interest: 0, sPaid: 0, netPayable: 0 };
+        excelTotalsRow = null;
+        detectedColMap = null;
         anomalies = [];
         parsedSheetMeta = detectSheetMonthYear(sheetName, rows);
 
         const nextCreditorIdx = (parsedSheetMeta.creditorMonthIdx + 1) % 12;
         const nextYear = nextCreditorIdx === 0 ? parsedSheetMeta.year + 1 : parsedSheetMeta.year;
         const mode = getImportMode();
-        if (mode === 'archive_only') {
+        const balanceSource = getBalanceSource();
+        const useExactSheet = mode === 'archive_only' || balanceSource === 'exact_sheet';
+
+        if (useExactSheet) {
           document.getElementById('next-debtor-month').value = String(parsedSheetMeta.debtorMonthIdx);
           document.getElementById('next-creditor-month').value = String(parsedSheetMeta.creditorMonthIdx);
           document.getElementById('next-year').value = String(parsedSheetMeta.year);
@@ -483,7 +573,7 @@
           document.getElementById('next-year').value = String(nextYear);
         }
 
-        // 1. ค้นหาแถวเลขคอลัมน์ 1, 2, 6, 7 เพื่อระบุตำแหน่งคอลัมน์แม่นยำ 100%
+        // 1. ค้นหาแถวเลขคอลัมน์ 1..10 เพื่อระบุตำแหน่งคอลัมน์แม่นยำ 100%
         let headerNumRowIdx = -1;
         let col = {
           no: 0, prefix: 1, firstName: 2, lastName: 3, loanType: 4,
@@ -493,23 +583,27 @@
 
         for (let r = 0; r < Math.min(20, rows.length); r++) {
           const row = rows[r].map(c => String(c ?? '').trim());
-          const idx1 = row.findIndex(c => c === '1');
-          const idx2 = row.findIndex((c, i) => i > idx1 && c === '2');
-          const idx6 = row.findIndex((c, i) => i > idx2 && c === '6');
-          const idx7 = row.findIndex((c, i) => i > idx6 && c === '7');
+          const idx1 = row.findIndex(c => matchColNum(c, 1));
+          const idx2 = row.findIndex((c, i) => i > idx1 && matchColNum(c, 2));
+          const idx6 = row.findIndex((c, i) => i > idx2 && matchColNum(c, 6));
+          const idx7 = row.findIndex((c, i) => i > idx6 && matchColNum(c, 7));
           if (idx1 >= 2 && idx2 > idx1 && idx6 > idx2 && idx7 > idx6) {
             headerNumRowIdx = r;
+            const findAfter = (start, num, fallback) => {
+              const found = row.findIndex((c, i) => i > start && matchColNum(c, num));
+              return found >= 0 ? found : fallback;
+            };
             col.pBF = idx1;
             col.inst = idx2 - idx1 >= 2 ? idx1 + 1 : -1;
             col.pPaid = idx2;
-            col.interest = idx2 + 1;
-            col.debtPay = idx2 + 2;
-            col.pCF = idx2 + 3;
+            col.interest = findAfter(idx2, 3, idx2 + 1);
+            col.debtPay = findAfter(col.interest, 4, col.interest + 1);
+            col.pCF = findAfter(col.debtPay, 5, col.debtPay + 1);
             col.sBF = idx6;
             col.sPaid = idx7;
-            col.sCF = idx7 + 1;
-            col.statusNet = idx7 + 2;
-            col.netPayable = idx7 + 3;
+            col.sCF = findAfter(idx7, 8, idx7 + 1);
+            col.statusNet = findAfter(col.sCF, 9, col.sCF + 1);
+            col.netPayable = findAfter(col.statusNet, 10, col.statusNet + 1);
             col.loanType = idx1 - 1;
             if (idx1 >= 5) {
               col.no = 0; col.prefix = 1; col.firstName = 2; col.lastName = 3;
@@ -521,10 +615,12 @@
             break;
           }
         }
+        detectedColMap = { ...col };
 
         const startRow = headerNumRowIdx >= 0 ? headerNumRowIdx + 1 : 8;
         let guarantorStartRow = -1;
         let inMainTable = true;
+        let lastMember = null;
 
         for (let r = startRow; r < rows.length; r++) {
           const row = rows[r];
@@ -541,67 +637,109 @@
           const rawLast = col.lastName >= 0 ? String(row[col.lastName] ?? '').trim() : '';
           const rawLoanType = String(row[col.loanType] ?? '').trim();
 
-          // หยุดอ่านตารางหลักทันทีเมื่อเจอแถว "รวม / รวมทั้งสิ้น / ผู้ประสงค์กู้ / ลงชื่อ"
-          // ป้องกันไม่ให้ดึงตารางย่อย "ผู้ประสงค์กู้" ใต้แถวรวมมาสร้างเป็นสัญญาปกติซ้ำซ้อน
-          const isEndOfMainTable =
+          const isTotalRow =
             parsedMembers.length > 0 &&
             !numVal(rawNo) &&
             (
-              /รวมทั้งสิ้น|ผู้ประสงค์กู้|ผู้ขอกู้|ผู้ทำบัญชี|ลงชื่อ/.test(joined) ||
+              /รวมทั้งสิ้น/.test(joined) ||
               /^รวม(\s|$)/.test(rawPrefix) ||
               /^รวม(\s|$)/.test(rawFirst) ||
               /^รวม(\s|$)/.test(rawLoanType)
             );
 
-          if (isEndOfMainTable) {
+          if (isTotalRow && inMainTable) {
+            // เก็บยอดรวมจากแถว "รวม" ในไฟล์ Excel เพื่อนำมากระทบยอดเทียบกับระบบเว็บ
+            excelTotalsRow = {
+              pBF: Math.round(numVal(row[col.pBF]) * 100) / 100,
+              pPaid: Math.round(numVal(row[col.pPaid]) * 100) / 100,
+              interest: Math.round(numVal(row[col.interest]) * 100) / 100,
+              debtPay: Math.round(numVal(row[col.debtPay]) * 100) / 100,
+              pCF: Math.round(numVal(row[col.pCF]) * 100) / 100,
+              sBF: Math.round(numVal(row[col.sBF]) * 100) / 100,
+              sPaid: Math.round(numVal(row[col.sPaid]) * 100) / 100,
+              sCF: Math.round(numVal(row[col.sCF]) * 100) / 100,
+              statusNet: Math.round(numVal(row[col.statusNet]) * 100) / 100,
+              netPayable: Math.round(numVal(row[col.netPayable]) * 100) / 100
+            };
+            inMainTable = false;
+            continue;
+          }
+
+          // หยุดอ่านตารางหลักทันทีเมื่อเจอหัวข้อตารางย่อย "ผู้ประสงค์กู้ / ผู้ขอกู้ / ลงชื่อ"
+          const isSubTableBoundary =
+            parsedMembers.length > 0 &&
+            !numVal(rawNo) &&
+            /ผู้ประสงค์กู้|ผู้ขอกู้|ผู้ทำบัญชี|ลงชื่อ/.test(joined);
+
+          if (isSubTableBoundary) {
             inMainTable = false;
             continue;
           }
           if (!inMainTable) continue;
 
           const rawName = [rawFirst, rawLast].filter(Boolean).join(' ').trim();
-          const pBF = numVal(row[col.pBF]);
-          const pPaid = numVal(row[col.pPaid]);
-          let interest = numVal(row[col.interest]);
+          const pBF = Math.round(numVal(row[col.pBF]) * 100) / 100;
+          const pPaid = Math.round(numVal(row[col.pPaid]) * 100) / 100;
+          let interest = Math.round(numVal(row[col.interest]) * 100) / 100;
           if (interest === 0 && pBF > 0) interest = Math.round(pBF * 0.01 * 100) / 100;
-          let pCF = numVal(row[col.pCF]);
+          let pCF = Math.round(numVal(row[col.pCF]) * 100) / 100;
           if (pCF === 0 && pBF > 0 && pPaid >= 0 && pBF > pPaid) {
-            pCF = Math.max(0, pBF - pPaid);
+            pCF = Math.max(0, Math.round((pBF - pPaid) * 100) / 100);
           }
 
-          const sBF = numVal(row[col.sBF]);
-          const sPaid = numVal(row[col.sPaid]);
-          let sCF = numVal(row[col.sCF]);
+          const sBF = Math.round(numVal(row[col.sBF]) * 100) / 100;
+          const sPaid = Math.round(numVal(row[col.sPaid]) * 100) / 100;
+          let sCF = Math.round(numVal(row[col.sCF]) * 100) / 100;
           if (sCF === 0 && (sBF > 0 || sPaid > 0)) {
-            sCF = sBF + sPaid;
+            sCF = Math.round((sBF + sPaid) * 100) / 100;
           }
           const netPayable = Math.round((pPaid + interest + sPaid) * 100) / 100;
           const rawInst = col.inst >= 0 ? String(row[col.inst] ?? '').trim() : '';
 
-          if (!rawName && !rawLoanType && pBF === 0 && pCF === 0 && sCF === 0) continue;
+          if (!rawName && !rawLoanType && pBF === 0 && pCF === 0 && sBF === 0 && sPaid === 0 && sCF === 0) continue;
 
           const parsedNameObj = splitPrefixAndName(rawPrefix, rawName);
-          if (!parsedNameObj.fullNameOnly || /^รวม/.test(parsedNameObj.fullNameOnly)) continue;
+          if (/^รวม/.test(parsedNameObj.fullNameOnly)) continue;
 
-          let targetMember = parsedMembers.find(m => m.fullNameOnly === parsedNameObj.fullNameOnly) || null;
-          if (!targetMember) {
-            const idx = parsedMembers.length;
-            const role = detectRoleFromName(parsedNameObj.fullNameOnly);
-            targetMember = {
-              id: 'm' + String(idx + 1).padStart(2, '0'),
-              memberCode: 'PDC-' + String(idx + 1).padStart(3, '0'),
-              prefix: parsedNameObj.prefix,
-              fullNameOnly: parsedNameObj.fullNameOnly,
-              username: makeDefaultUsername(idx, role),
-              role,
-              position: role === 'chairman' ? 'ประธานสวัสดิการครู' : (role === 'admin' ? 'เหรัญญิก / ผู้ทำบัญชี' : 'ครูผู้สอน'),
-              savings: Math.round(sCF * 100) / 100,
-              monthlySaving: Math.round(sPaid * 100) / 100
-            };
-            parsedMembers.push(targetMember);
-          } else if (sCF > 0 && targetMember.savings === 0) {
-            targetMember.savings = Math.round(sCF * 100) / 100;
-            targetMember.monthlySaving = Math.round(sPaid * 100) / 100;
+          let targetMember = null;
+          const hasLoanData = pBF > 0 || pCF > 0 || pPaid > 0 || /ฉุกเฉิน|ปกติ|ฉ\.ฉ/.test(rawLoanType);
+
+          // รองรับแถวสัญญาที่ 2 (เช่น กู้ฉุกเฉิน) ที่เว้นว่างชื่อหรือ Merge Cell ใน Excel
+          if (!parsedNameObj.fullNameOnly) {
+            if (lastMember && hasLoanData) {
+              targetMember = lastMember;
+            } else {
+              continue;
+            }
+          } else {
+            const normName = parsedNameObj.fullNameOnly.replace(/\s+/g, ' ');
+            targetMember = parsedMembers.find(m => m.fullNameOnly.replace(/\s+/g, ' ') === normName) || null;
+            if (!targetMember) {
+              const idx = parsedMembers.length;
+              const role = detectRoleFromName(normName);
+              const initSavings = balanceSource === 'exact_sheet'
+                ? (sBF === 0 && sPaid === 0 && sCF > 0 ? sCF : sBF)
+                : sCF;
+              targetMember = {
+                id: 'm' + String(idx + 1).padStart(2, '0'),
+                memberCode: 'PDC-' + String(idx + 1).padStart(3, '0'),
+                prefix: parsedNameObj.prefix,
+                fullNameOnly: normName,
+                username: makeDefaultUsername(idx, role),
+                role,
+                position: role === 'chairman' ? 'ประธานสวัสดิการครู' : (role === 'admin' ? 'เหรัญญิก / ผู้ทำบัญชี' : 'ครูผู้สอน'),
+                savings: Math.round(initSavings * 100) / 100,
+                monthlySaving: Math.round(sPaid * 100) / 100
+              };
+              parsedMembers.push(targetMember);
+            } else if ((sBF > 0 || sPaid > 0 || sCF > 0) && targetMember.savings === 0 && targetMember.monthlySaving === 0) {
+              const initSavings = balanceSource === 'exact_sheet'
+                ? (sBF === 0 && sPaid === 0 && sCF > 0 ? sCF : sBF)
+                : sCF;
+              targetMember.savings = Math.round(initSavings * 100) / 100;
+              targetMember.monthlySaving = Math.round(sPaid * 100) / 100;
+            }
+            lastMember = targetMember;
           }
 
           parsedSnapshotRows.push({
@@ -616,10 +754,12 @@
           parsedTotals.sPaid = Math.round((parsedTotals.sPaid + sPaid) * 100) / 100;
           parsedTotals.netPayable = Math.round((parsedTotals.netPayable + netPayable) * 100) / 100;
 
-          if (targetMember && pCF > 0) {
+          // สร้างรายการสัญญาเงินกู้ตามจุดตั้งต้นยอดที่เลือก (exact_sheet ใช้ ช่อง 1 / carry_forward ใช้ ช่อง 5)
+          const loanStartingPrincipal = balanceSource === 'exact_sheet' ? pBF : pCF;
+          if (targetMember && loanStartingPrincipal > 0) {
             const isEmergency = /ฉุกเฉิน|ฉ\.ฉ/.test(rawLoanType);
             let paidInst = 1;
-            let totalInst = isEmergency ? 4 : Math.max(1, Math.ceil(pCF / Math.max(100, pPaid || 1000)));
+            let totalInst = isEmergency ? 4 : Math.max(1, Math.ceil(loanStartingPrincipal / Math.max(100, pPaid || 1000)));
             let nextInst = 1;
 
             const mInst = rawInst.match(/(\d+)\s*\/\s*(\d+)/);
@@ -629,27 +769,32 @@
               nextInst = Math.min(totalInst, paidInst + 1);
 
               const estOrig = totalInst * (pPaid || 1000);
-              if (!isEmergency && paidInst > totalInst * 0.5 && pCF > estOrig * 0.75) {
+              if (!isEmergency && paidInst > totalInst * 0.5 && loanStartingPrincipal > estOrig * 0.75) {
                 anomalies.push(
-                  `พบเลขงวดที่อาจพิมพ์ผิดของ "${targetMember.prefix}${targetMember.fullNameOnly}" (${rawInst} แต่เงินต้นคงเหลือ ${fmt(pCF)} บาท ส่งต้น ${fmt(pPaid)}/ด.) — แนะนำตรวจสอบและปรับงวดถัดไปในตารางด้านล่าง`
+                  `พบเลขงวดที่อาจพิมพ์ผิดของ "${targetMember.prefix}${targetMember.fullNameOnly}" (${rawInst} แต่เงินต้น ${fmt(loanStartingPrincipal)} บาท ส่งต้น ${fmt(pPaid)}/ด.) — ตรวจสอบและแก้ไขได้ในตารางด้านล่าง`
                 );
               }
             } else {
               anomalies.push(
-                `แถวสัญญาของ "${targetMember.prefix}${targetMember.fullNameOnly}" (ยอด ${fmt(pCF)} บาท) ไม่มีรูปแบบงวด X/Y ใน Excel — กรุณาตรวจสอบว่าเป็นสัญญาจริงหรือไม่ (ลบออกได้ในตารางข้อ 3)`
+                `แถวสัญญาของ "${targetMember.prefix}${targetMember.fullNameOnly}" (ยอด ${fmt(loanStartingPrincipal)} บาท) ไม่มีรูปแบบงวด X/Y ใน Excel — กรุณาตรวจสอบว่าเป็นสัญญาจริงหรือไม่ (ลบออกได้ในตารางข้อ 3)`
               );
             }
+
+            // ในโหมด exact_sheet คงค่า pPaid ตาม Excel เป๊ะแม้จะเป็น 0 เพื่อไม่ให้ยอดรวมคลาดเคลื่อน
+            const monthlyPay = balanceSource === 'exact_sheet'
+              ? pPaid
+              : Math.round((pPaid > 0 ? pPaid : Math.ceil(pCF / Math.max(1, totalInst - paidInst))) * 100) / 100;
 
             parsedLoans.push({
               id: 'l' + String(parsedLoans.length + 1).padStart(2, '0'),
               contractNo: `CT-${parsedSheetMeta.year}-${String(parsedLoans.length + 1).padStart(3, '0')}`,
               memberId: targetMember.id,
               type: isEmergency ? 'emergency' : 'normal',
-              principal: Math.round(pCF * 100) / 100,
-              remaining: Math.round(pCF * 100) / 100,
-              paidInstallments: nextInst,
+              principal: Math.round(loanStartingPrincipal * 100) / 100,
+              remaining: Math.round(loanStartingPrincipal * 100) / 100,
+              paidInstallments: balanceSource === 'exact_sheet' ? paidInst : nextInst,
               totalInstallments: totalInst,
-              monthlyPrincipal: Math.round((pPaid || Math.ceil(pCF / totalInst)) * 100) / 100,
+              monthlyPrincipal: monthlyPay,
               guarantorName: ''
             });
           }
@@ -692,9 +837,130 @@
       }
 
       // -----------------------------------------------------------------------
-      // RENDER EDITABLE TABLES & SQL OUTPUT
+      // RENDER EDITABLE TABLES, RECONCILIATION CHECK & SQL OUTPUT
       // -----------------------------------------------------------------------
+      function computeSimulatedWebTotals() {
+        const t = { pBF: 0, pPaid: 0, interest: 0, debtPay: 0, pCF: 0, sBF: 0, sPaid: 0, sCF: 0, statusNet: 0, netPayable: 0 };
+        parsedMembers.forEach(m => {
+          const sBF = Number(m.savings) || 0;
+          const sPaid = Number(m.monthlySaving) || 0;
+          t.sBF += sBF;
+          t.sPaid += sPaid;
+          t.sCF += (sBF + sPaid);
+        });
+        parsedLoans.forEach(l => {
+          const pBF = Number(l.remaining) || 0;
+          const pPaid = Math.min(Number(l.monthlyPrincipal) || 0, pBF);
+          const interest = Math.round(pBF * 0.01 * 100) / 100;
+          const debtPay = Math.round((pPaid + interest) * 100) / 100;
+          const pCF = Math.max(0, Math.round((pBF - pPaid) * 100) / 100);
+          t.pBF += pBF;
+          t.pPaid += pPaid;
+          t.interest += interest;
+          t.debtPay += debtPay;
+          t.pCF += pCF;
+        });
+        t.statusNet = t.sCF - t.pCF;
+        t.netPayable = t.debtPay + t.sPaid;
+        Object.keys(t).forEach(k => { t[k] = Math.round(t[k] * 100) / 100; });
+        return t;
+      }
+
+      function renderReconciliationBox() {
+        const box = document.getElementById('reconcile-box');
+        const balanceSource = getBalanceSource();
+        const sim = computeSimulatedWebTotals();
+
+        if (!excelTotalsRow) {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+
+        if (detectedColMap) {
+          const c = detectedColMap;
+          document.getElementById('reconcile-col-map').textContent =
+            `คอลัมน์ที่ตรวจจับได้: ช่อง1=${colIdxToLetter(c.pBF)} | ช่อง2=${colIdxToLetter(c.pPaid)} | ช่อง3=${colIdxToLetter(c.interest)} | ช่อง5=${colIdxToLetter(c.pCF)} | ช่อง6=${colIdxToLetter(c.sBF)} | ช่อง7=${colIdxToLetter(c.sPaid)} | ช่อง8=${colIdxToLetter(c.sCF)} | ช่อง10=${colIdxToLetter(c.netPayable)}`;
+        }
+
+        const keys = ['pBF', 'pPaid', 'interest', 'debtPay', 'pCF', 'sBF', 'sPaid', 'sCF', 'statusNet', 'netPayable'];
+        const badge = document.getElementById('reconcile-status-badge');
+        const tbody = document.getElementById('reconcile-tbody');
+
+        if (balanceSource === 'exact_sheet') {
+          const diffs = {};
+          let mismatchCount = 0;
+          keys.forEach(k => {
+            const d = Math.round((sim[k] - excelTotalsRow[k]) * 100) / 100;
+            diffs[k] = d;
+            if (Math.abs(d) > 0.01) mismatchCount++;
+          });
+
+          if (mismatchCount === 0) {
+            badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+            badge.textContent = 'ตรงกับ Excel 100% ทุกช่อง!';
+          } else {
+            badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300';
+            badge.textContent = `พบส่วนต่าง ${mismatchCount} ช่อง (ตรวจดูแถวสีแดงด้านล่าง)`;
+          }
+
+          tbody.innerHTML = `
+            <tr class="bg-slate-50/70">
+              <td class="p-2.5 text-left font-bold text-slate-700">ยอดรวมใน Excel ต้นฉบับ</td>
+              ${keys.map(k => `<td class="p-2.5 font-semibold text-slate-700">${fmt(excelTotalsRow[k])}</td>`).join('')}
+            </tr>
+            <tr class="bg-white">
+              <td class="p-2.5 text-left font-bold text-bankBlue-700">ยอดที่จะแสดงบนหน้าเว็บ</td>
+              ${keys.map(k => `<td class="p-2.5 font-bold text-bankBlue-700">${fmt(sim[k])}</td>`).join('')}
+            </tr>
+            <tr class="${mismatchCount === 0 ? 'bg-emerald-50/60' : 'bg-rose-50/60'}">
+              <td class="p-2.5 text-left font-bold ${mismatchCount === 0 ? 'text-emerald-700' : 'text-rose-700'}">ผลต่าง (เว็บ - Excel)</td>
+              ${keys.map(k => {
+                const d = diffs[k];
+                const isOk = Math.abs(d) <= 0.01;
+                return `<td class="p-2.5 font-bold ${isOk ? 'text-emerald-700' : 'text-rose-600'}">${isOk ? 'ตรงเป๊ะ' : (d > 0 ? '+' : '') + fmt(d)}</td>`;
+              }).join('')}
+            </tr>
+          `;
+        } else {
+          // โหมดยกยอดไปเดือนถัดไป: เทียบว่า ช่อง 1 (ต้นยกมาใหม่) == ช่อง 5 (ต้นยกไปของชีต) และ ช่อง 6 (สะสมยกมาใหม่) == ช่อง 8 (สะสมยกไปของชีต)
+          const diffDebt = Math.round((sim.pBF - excelTotalsRow.pCF) * 100) / 100;
+          const diffSav = Math.round((sim.sBF - excelTotalsRow.sCF) * 100) / 100;
+          const allOk = Math.abs(diffDebt) <= 0.01 && Math.abs(diffSav) <= 0.01;
+
+          badge.className = allOk
+            ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300'
+            : 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300';
+          badge.textContent = allOk
+            ? 'ยอดยกไป (ช่อง 5 & ช่อง 8) ตรงกับ Excel 100% พร้อมเริ่มงวดใหม่!'
+            : `โหมดยกยอดเดือนถัดไป: ต่างต้นยกไป ${fmt(diffDebt)} / ต่างสะสมยกไป ${fmt(diffSav)}`;
+
+          tbody.innerHTML = `
+            <tr class="bg-slate-50/70">
+              <td class="p-2.5 text-left font-bold text-slate-700">ยอดรวมชีต Excel เดือนก่อน</td>
+              ${keys.map(k => `<td class="p-2.5 font-semibold text-slate-700">${fmt(excelTotalsRow[k])}</td>`).join('')}
+            </tr>
+            <tr class="bg-white">
+              <td class="p-2.5 text-left font-bold text-indigo-700">ยอดคาดการณ์งวดเดือนถัดไปบนเว็บ</td>
+              ${keys.map(k => `<td class="p-2.5 font-bold text-indigo-700">${fmt(sim[k])}</td>`).join('')}
+            </tr>
+          `;
+        }
+      }
+
       function renderAllTables() {
+        const balanceSource = getBalanceSource();
+        const isExact = balanceSource === 'exact_sheet';
+
+        document.getElementById('stat-savings-label').textContent = isExact ? 'รวมเงินสะสมยกมา (ช่อง 6)' : 'รวมเงินสะสมยกไป (ช่อง 8)';
+        document.getElementById('stat-debt-label').textContent = isExact ? 'รวมเงินต้นยกมา (ช่อง 1)' : 'รวมเงินต้นคงเหลือยกไป (ช่อง 5)';
+        document.getElementById('th-mem-savings').textContent = isExact ? 'สะสมยกมา (ช่อง 6)' : 'สะสมยกไป (ช่อง 8)';
+        document.getElementById('th-loan-remaining').textContent = isExact ? 'ต้นยกมา (ช่อง 1)' : 'ต้นยกไป (ช่อง 5)';
+        document.getElementById('th-loan-inst').textContent = isExact ? 'งวดปัจจุบัน' : 'งวดถัดไป';
+        document.getElementById('h2-loans-title').textContent = isExact
+          ? 'ตรวจสอบสัญญาเงินกู้ (ใช้ยอดยกมา ช่อง 1 และงวดปัจจุบันตรงตามชีต Excel)'
+          : 'ตรวจสอบสัญญาเงินกู้คงเหลือ (ใช้ยอดยกไป ช่อง 5 และปรับงวดถัดไปสำหรับเริ่มงวดใหม่)';
+
         const totSavings = parsedMembers.reduce((s, m) => s + Number(m.savings || 0), 0);
         const totDebt = parsedLoans.reduce((s, l) => s + Number(l.remaining || 0), 0);
 
@@ -702,6 +968,8 @@
         document.getElementById('stat-loans').textContent = `${parsedLoans.length} สัญญา`;
         document.getElementById('stat-savings').textContent = `฿${fmt(totSavings)}`;
         document.getElementById('stat-debt').textContent = `฿${fmt(totDebt)}`;
+
+        renderReconciliationBox();
 
         const ab = document.getElementById('anomaly-box');
         ab.classList.toggle('hidden', anomalies.length === 0);
@@ -1016,6 +1284,8 @@
 
       function updateImportModeUI() {
         const mode = getImportMode();
+        const balanceSource = getBalanceSource();
+
         document.querySelectorAll('.mode-card').forEach(card => {
           const val = card.querySelector('input[name="import-mode"]').value;
           const active = val === mode;
@@ -1024,26 +1294,26 @@
             : 'mode-card flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 cursor-pointer transition';
         });
 
+        document.querySelectorAll('.source-card').forEach(card => {
+          const val = card.querySelector('input[name="balance-source"]').value;
+          const active = val === balanceSource;
+          card.className = active
+            ? 'source-card flex items-start gap-2.5 p-3 rounded-xl border-2 border-indigo-500 bg-white cursor-pointer transition shadow-xs'
+            : 'source-card flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-white/80 hover:border-indigo-300 cursor-pointer transition';
+        });
+
         const isInitial = mode === 'initial';
+        const isArchive = mode === 'archive_only';
         document.getElementById('wrap-clear-demo').classList.toggle('hidden', !isInitial);
         document.getElementById('mode-safe-badge').classList.toggle('hidden', isInitial);
+        document.getElementById('balance-source-box').classList.toggle('hidden', isArchive);
 
-        const isArchive = mode === 'archive_only';
         document.getElementById('lbl-debtor-month').textContent = isArchive ? 'งวดประวัติ (รอบลูกหนี้)' : 'งวดระบบ (รอบลูกหนี้)';
         document.getElementById('lbl-creditor-month').textContent = isArchive ? 'งวดประวัติ (รอบเจ้าหนี้)' : 'งวดระบบ (รอบเจ้าหนี้)';
 
         if (workbook && currentSheetName) {
-          if (isArchive) {
-            document.getElementById('next-debtor-month').value = String(parsedSheetMeta.debtorMonthIdx);
-            document.getElementById('next-creditor-month').value = String(parsedSheetMeta.creditorMonthIdx);
-            document.getElementById('next-year').value = String(parsedSheetMeta.year);
-          } else {
-            const nextCreditorIdx = (parsedSheetMeta.creditorMonthIdx + 1) % 12;
-            const nextYear = nextCreditorIdx === 0 ? parsedSheetMeta.year + 1 : parsedSheetMeta.year;
-            document.getElementById('next-debtor-month').value = String(parsedSheetMeta.creditorMonthIdx);
-            document.getElementById('next-creditor-month').value = String(nextCreditorIdx);
-            document.getElementById('next-year').value = String(nextYear);
-          }
+          parseSheet(currentSheetName);
+          return;
         }
         generateSQL();
         if (window.lucide) window.lucide.createIcons();
@@ -1098,6 +1368,9 @@
 
         document.getElementById('sheet-select').addEventListener('change', (e) => parseSheet(e.target.value));
         document.querySelectorAll('input[name="import-mode"]').forEach(r => {
+          r.addEventListener('change', updateImportModeUI);
+        });
+        document.querySelectorAll('input[name="balance-source"]').forEach(r => {
           r.addEventListener('change', updateImportModeUI);
         });
         ['next-debtor-month', 'next-creditor-month', 'next-year', 'opt-clear-demo'].forEach(id => {
