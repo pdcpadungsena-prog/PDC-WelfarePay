@@ -10,7 +10,7 @@
    4. Template 1B: ใบคำขอกู้ประเภท "ทั่วไป / ฉุกเฉิน" (ตรงต้นฉบับแผ่นที่ 4 100%)
    5. Template 2:  หนังสือสัญญากู้เงิน 7 ข้อ (ตรงต้นฉบับแผ่นที่ 2 100%)
    6. Template 3:  หนังสือสัญญาค้ำประกัน 3 ข้อ (ตรงต้นฉบับแผ่นที่ 3 100%)
-   7. Monthly Report Template: แบบฟอร์มรายงานบัญชีคุม 16 คอลัมน์พร้อมลงนาม 3 ระดับ
+   7. Monthly Report Template: แบบฟอร์มรายงานบัญชีคุม 16 คอลัมน์รองรับงวดคร่อมปีพร้อมลงนาม 3 ระดับ
    8. Zoom Wrapper, Print/PDF Engine & Reusable HTML5 Digital Signature Pad
    ============================================================================ */
 
@@ -340,7 +340,6 @@
 
     function readInteger(intStr) {
       if (!intStr || /^0+$/.test(intStr)) return '';
-      // แบ่งกลุ่มละ 6 หลัก (กรณีเกินล้าน)
       if (intStr.length > 6) {
         const head = intStr.slice(0, intStr.length - 6);
         const tail = intStr.slice(intStr.length - 6);
@@ -458,7 +457,7 @@
     const monthlyPrincipal = Math.max(0, Number(f.monthlyPrincipal) || Math.ceil(effectiveTotal / installments));
 
     return {
-      loanType: f.loanType || 'additional', // 'additional' | 'general' | 'emergency'
+      loanType: f.loanType || 'additional',
       location: f.location || DEFAULT_COLLEGE_NAME,
       day: f.day || '',
       month: f.month || '',
@@ -1038,16 +1037,19 @@
   }
 
   // ==========================================================================
-  // 7. MONTHLY 16-COLUMN LEDGER REPORT TEMPLATE (พิมพ์แบบรายงาน Excel เดิม ฟอนต์ทางการ)
+  // 7. MONTHLY 16-COLUMN LEDGER REPORT TEMPLATE (รองรับงวดคร่อมปีอัตโนมัติ)
   // ==========================================================================
   function buildMonthlyLedgerReportHTML(rows, totals, period, activeLoans = [], members = []) {
     const months = (global.PDC && global.PDC.THAI_MONTHS) || [
       'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
       'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
     ];
-    const debtorMonth = period ? months[period.debtorMonthIndex] : '-';
-    const creditorMonth = period ? months[period.creditorMonthIndex] : '-';
-    const year = period ? period.year : 2569;
+    const debtorMonth = period ? months[Number(period.debtorMonthIndex)] : '-';
+    const creditorMonth = period ? months[Number(period.creditorMonthIndex)] : '-';
+    const creditorYear = Number(period?.year) || 2569;
+    const debtorYear = period && Number(period.debtorMonthIndex) > Number(period.creditorMonthIndex)
+      ? creditorYear - 1
+      : creditorYear;
 
     const guarantorLoans = (activeLoans || []).filter(l => l.status === 'active' && l.guarantorName);
     const getBorrowerName = (memberId) => {
@@ -1059,8 +1061,8 @@
     <div class="a4-sheet" style="padding:10mm 10mm 12mm 10mm;font-size:11.5px;line-height:1.32;">
       <div style="text-align:center;font-weight:700;font-size:14px;">สวัสดิการครู “วท. ผดุงเสนาบริหารธุรกิจ”</div>
       <div style="text-align:center;font-weight:700;font-size:13px;">รายการชำระหนี้เงินกู้และเงินฝากสะสมทรัพย์ วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
-      <div style="text-align:center;font-size:12px;">ประจำเดือน ${esc(debtorMonth)} พ.ศ. ${esc(year)} (กรณีลูกหนี้)</div>
-      <div style="text-align:center;font-size:12px;margin-bottom:8px;">ประจำเดือน ${esc(creditorMonth)} พ.ศ. ${esc(year)} (กรณีเจ้าหนี้)</div>
+      <div style="text-align:center;font-size:12px;">ประจำเดือน ${esc(debtorMonth)} พ.ศ. ${esc(debtorYear)} (กรณีลูกหนี้)</div>
+      <div style="text-align:center;font-size:12px;margin-bottom:8px;">ประจำเดือน ${esc(creditorMonth)} พ.ศ. ${esc(creditorYear)} (กรณีเจ้าหนี้)</div>
 
       <table style="width:100%;border-collapse:collapse;font-size:10px;text-align:right;" border="1">
         <thead>
@@ -1125,7 +1127,7 @@
 
       ${guarantorLoans.length ? `
       <div style="margin-top:10px;font-size:11px;">
-        <div style="font-weight:700;margin-bottom:3px;">รายการค้ำประกันที่ยังมีผลจนถึงเดือน ${esc(creditorMonth)} พ.ศ. ${esc(year)}</div>
+        <div style="font-weight:700;margin-bottom:3px;">รายการค้ำประกันที่ยังมีผลจนถึงเดือน ${esc(creditorMonth)} พ.ศ. ${esc(creditorYear)}</div>
         ${guarantorLoans.map((l, i) => `
           <div>${i + 1}. ${esc(l.guarantorName)} ค้ำประกัน ${esc(getBorrowerName(l.memberId))} จำนวน ${fmt(l.guaranteedAmount || l.remaining)} บาท (${l.type === 'emergency' ? 'ฉุกเฉิน' : 'ปกติ'})</div>
         `).join('')}
@@ -1224,7 +1226,7 @@
 
   /**
    * สร้างกระดานวาดลายเซ็นดิจิทัลบน HTML5 Canvas รองรับทั้งเมาส์และหน้าจอสัมผัส (HiDPI)
-   * คืนค่า Controller: { clear(), isEmpty(), toDataURL(), loadDataURL(url), destroy() }
+   * คืนค่า Controller: { clear(), isEmpty(), toDataURL(), loadDataURL(url), resize(), destroy() }
    */
   function createSignaturePad(canvas, options = {}) {
     if (!canvas || typeof canvas.getContext !== 'function') return null;
@@ -1247,7 +1249,6 @@
       const cssW = Math.max(240, rect.width || canvas.clientWidth || 320);
       const cssH = Math.max(100, rect.height || canvas.clientHeight || 120);
 
-      // เก็บภาพเดิมไว้หากมีการ Resize
       const prevData = hasStrokes ? canvas.toDataURL('image/png') : '';
 
       canvas.width = Math.round(cssW * dpr);
