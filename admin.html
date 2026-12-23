@@ -116,45 +116,45 @@
       </div>
     </div>
 
-    <!-- Admin Navigation Tabs (ครบทั้ง 9 โมดูลจัดการระบบ) -->
+    <!-- Admin Navigation Tabs (ครบทั้ง 9 โมดูล — บนคอมฯ ขึ้นบรรทัดใหม่อัตโนมัติไม่ตกขอบ / บนมือถือเลื่อนได้) -->
     <div class="border-t border-slate-200/80 bg-slate-50/70">
-      <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <button type="button" data-tab="overview" class="admin-nav-tab nav-tab-btn active">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+      <div id="admin-nav-scroll" class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto md:overflow-visible md:flex-wrap custom-scrollbar">
+        <button type="button" data-tab="overview" class="admin-nav-tab nav-tab-btn !px-3 !py-2 !text-[13px] active">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
           <span>ภาพรวมกองทุน</span>
         </button>
-        <button type="button" data-tab="requests" class="admin-nav-tab nav-tab-btn">
-          <i data-lucide="file-check" class="w-4 h-4"></i>
+        <button type="button" data-tab="requests" class="admin-nav-tab nav-tab-btn !px-3 !py-2 !text-[13px]">
+          <i data-lucide="file-check" class="w-4 h-4 shrink-0"></i>
           <span>ตรวจคำขอกู้</span>
           <span id="badge-pending-admin" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-xs font-bold leading-none">0</span>
         </button>
-        <button type="button" data-tab="a4forms" class="admin-nav-tab nav-tab-btn">
-          <i data-lucide="file-signature" class="w-4 h-4"></i>
+        <button type="button" data-tab="a4forms" class="admin-nav-tab nav-tab-btn !px-3 !py-2 !text-[13px]">
+          <i data-lucide="file-signature" class="w-4 h-4 shrink-0"></i>
           <span>แบบฟอร์ม A4</span>
         </button>
-        <button type="button" data-tab="ledger" class="admin-nav-tab nav-tab-btn">
-          <i data-lucide="table-2" class="w-4 h-4"></i>
-          <span>บัญชีคุม 16 คอลัมน์ &amp; ปิดงวด</span>
+        <button type="button" data-tab="ledger" class="admin-nav-tab nav-tab-btn !px-3 !py-2 !text-[13px]">
+          <i data-lucide="table-2" class="w-4 h-4 shrink-0"></i>
+          <span>บัญชีคุม 16 ช่อง &amp; ปิดงวด</span>
         </button>
-        <button type="button" data-tab="members" class="admin-nav-tab nav-tab-btn">
-          <i data-lucide="users" class="w-4 h-4"></i>
+        <button type="button" data-tab="members" class="admin-nav-tab nav-tab-btn !px-3 !py-2 !text-[13px]">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
           <span>สมาชิก &amp; เงินสะสม</span>
           <span id="badge-pending-members" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-bold leading-none">0</span>
         </button>
-        <button type="button" data-tab="loans" class="admin-nav-tab nav-tab-btn">
-          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-          <span>จัดการสัญญาเงินกู้</span>
+        <button type="button" data-tab="loans" class="admin-nav-tab nav-tab-btn !px-3 !py-2 !text-[13px]">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
+          <span>สัญญาเงินกู้</span>
         </button>
-        <button type="button" data-tab="history" class="admin-nav-tab nav-tab-btn">
-          <i data-lucide="archive" class="w-4 h-4"></i>
-          <span>ประวัติงวดที่ปิดแล้ว</span>
+        <button type="button" data-tab="history" class="admin-nav-tab nav-tab-btn !px-3 !py-2 !text-[13px]">
+          <i data-lucide="archive" class="w-4 h-4 shrink-0"></i>
+          <span>ประวัติงวดปิดแล้ว</span>
         </button>
-        <button type="button" data-tab="settings" class="admin-nav-tab nav-tab-btn">
-          <i data-lucide="settings" class="w-4 h-4"></i>
-          <span>ตั้งค่าระบบ &amp; รหัสเริ่มต้น</span>
+        <button type="button" data-tab="settings" class="admin-nav-tab nav-tab-btn !px-3 !py-2 !text-[13px]">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+          <span>ตั้งค่าระบบ</span>
         </button>
-        <button type="button" data-tab="audit" class="admin-nav-tab nav-tab-btn">
-          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+        <button type="button" data-tab="audit" class="admin-nav-tab nav-tab-btn !px-3 !py-2 !text-[13px]">
+          <i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i>
           <span>Audit Logs</span>
         </button>
       </div>
@@ -2510,6 +2510,17 @@
         document.querySelectorAll('[data-goto-tab]').forEach(btn => {
           btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
         });
+
+        // รองรับการเลื่อนแถบเมนูซ้าย-ขวาด้วยลูกกลิ้งเมาส์เมื่อย่อหน้าต่างขนาดเล็ก
+        const navScroll = document.getElementById('admin-nav-scroll');
+        if (navScroll) {
+          navScroll.addEventListener('wheel', (e) => {
+            if (navScroll.scrollWidth > navScroll.clientWidth && Math.abs(e.deltaY) > 0) {
+              e.preventDefault();
+              navScroll.scrollLeft += e.deltaY;
+            }
+          }, { passive: false });
+        }
 
         // Requests Filters
         document.getElementById('req-search-input').addEventListener('input', (e) => {
