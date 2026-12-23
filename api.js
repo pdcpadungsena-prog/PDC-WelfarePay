@@ -1,15 +1,18 @@
 /* ============================================================================
-   PDC WelfarePay — ไฟล์ที่ 3/8: SECURE SUPABASE API CLIENT & SHARED UTILITIES
+   PDC WelfarePay — ไฟล์ที่ 2/4: SECURE SUPABASE API CLIENT & SHARED UTILITIES
    ระบบสวัสดิการออมทรัพย์และสินเชื่อครู วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ
    ตำแหน่งไฟล์: วางไว้ในโฟลเดอร์เดียวกับ index.html, member.html, admin.html, chairman.html
 
    ส่วนประกอบภายในไฟล์:
    1. Supabase Configuration & Client Initialization (Publishable Key Only)
    2. Secure Session Token Management (sessionStorage + Auto-Logout 30 นาที)
-   3. Secure RPC Caller & Error Interceptor (รองรับครบทั้ง 28 RPCs ใน supabase_schema.sql)
+   3. Secure RPC Caller & Error Interceptor (รองรับครบทั้ง 29 RPCs ใน supabase_schema.sql)
+      - อัปเกรด adminUpdateLedger รองรับโหมดเฉพาะเดือนนี้ / เปลี่ยนถาวร / คืนค่ายอดประจำ
+      - เพิ่ม adminUndoRollover (ย้อนกลับการปิดงวดล่าสุด 1-Click Undo)
+      - อัปเกรด chairmanDecideRequest รองรับเลือกงวดเริ่มหักชำระ (งวดนี้ / งวดเดือนหน้า)
    4. Role-Based Route Guard (ป้องกันการเปิดหน้าข้ามบทบาท member / admin / chairman)
-   5. Shared Domain Formatters (รองรับงวดคร่อมปีอัตโนมัติ) & 16-Column Ledger Engine + CSV Exporter
-   6. Reusable Banking UI Helpers, First-Login Setup, PWA Installer & Notification Center
+   5. Shared Domain Formatters (รองรับงวดคร่อมปีอัตโนมัติ) & 16-Column Ledger Engine (รองรับ Override & Scheduled)
+   6. Reusable Banking UI Helpers, First-Login Setup, Auto-Update PWA & Notification Center
    ============================================================================ */
 
 (function (global) {
@@ -131,7 +134,7 @@
   }
 
   // ==========================================================================
-  // 3. SECURE RPC CALLER (เชื่อมตรงกับฟังก์ชันทั้ง 28 ตัวใน supabase_schema.sql)
+  // 3. SECURE RPC CALLER (เชื่อมตรงกับฟังก์ชันทั้ง 29 ตัวใน supabase_schema.sql)
   // ==========================================================================
   async function callRpc(fnName, params = {}, options = {}) {
     const { requireToken = true, silentAuthError = false } = options;
@@ -326,11 +329,20 @@
     });
   }
 
-  async function adminUpdateLedger(targetType, targetId, amount) {
+  /**
+   * ปรับยอดชำระเงินต้น (loan) หรือยอดส่งเงินสะสม (member) บนตาราง 16 คอลัมน์
+   * scope:
+   *  - 'this_month' (ค่าเริ่มต้น): ปรับเฉพาะงวดเดือนนี้ และรีเซ็ตกลับเป็นยอดประจำอัตโนมัติหลังปิดงวด
+   *  - 'permanent': เปลี่ยนยอดส่งประจำถาวร
+   *  - 'reset': คืนค่ากลับเป็นยอดส่งประจำเดิมทันที
+   */
+  async function adminUpdateLedger(targetType, targetId, amount, scope = 'this_month') {
+    const validScope = ['this_month', 'permanent', 'reset'].includes(scope) ? scope : 'this_month';
     return callRpc('rpc_admin_update_ledger', {
       p_target_type: targetType,
       p_target_id: targetId,
-      p_amount: Number(amount) || 0
+      p_amount: Number(amount) || 0,
+      p_scope: validScope
     });
   }
 
@@ -341,6 +353,12 @@
   async function adminRolloverPeriod(snapshotRows) {
     return callRpc('rpc_admin_rollover_period', {
       p_snapshot: Array.isArray(snapshotRows) ? snapshotRows : []
+    });
+  }
+
+  async function adminUndoRollover(historyId = null) {
+    return callRpc('rpc_admin_undo_rollover', {
+      p_history_id: historyId !== null && historyId !== undefined ? Number(historyId) : null
     });
   }
 
@@ -373,13 +391,21 @@
   }
 
   // --- 3.4 Chairman RPCs ---
-  async function chairmanDecideRequest(reqId, decision, note, sigData, decidedAt) {
+  /**
+   * ประธานพิจารณาอนุมัติ/ไม่อนุมัติคำขอกู้
+   * startMode:
+   *  - 'current' (ค่าเริ่มต้น): เริ่มหักชำระในงวดปัจจุบันทันที (active)
+   *  - 'next': พักสัญญาไว้เริ่มหักในงวดเดือนถัดไป (scheduled) และเปิดใช้งานอัตโนมัติตอนปิดงวด
+   */
+  async function chairmanDecideRequest(reqId, decision, note, sigData, decidedAt, startMode = 'current') {
+    const mode = startMode === 'next' ? 'next' : 'current';
     return callRpc('rpc_chairman_decide_request', {
       p_req_id: reqId,
       p_decision: decision,
       p_note: note || '',
       p_sig_data: sigData || '',
-      p_decided_at: decidedAt || ''
+      p_decided_at: decidedAt || '',
+      p_start_mode: mode
     });
   }
 
@@ -460,7 +486,7 @@
   }
 
   // ==========================================================================
-  // 5. SHARED DOMAIN UTILITIES & 16-COLUMN LEDGER ENGINE
+  // 5. SHARED DOMAIN UTILITIES & 16-COLUMN LEDGER ENGINE (รองรับ Override & Scheduled)
   // ==========================================================================
   function esc(str) {
     return String(str ?? '')
@@ -527,6 +553,17 @@
     return map[type] || type || '-';
   }
 
+  function getLoanStatusBadgeHTML(status) {
+    const map = {
+      active: ['กำลังผ่อน', 'badge-pill badge-emerald'],
+      scheduled: ['รอเริ่มหักงวดหน้า', 'badge-pill badge-amber'],
+      closed: ['ปิดยอดแล้ว', 'badge-pill badge-slate'],
+      refinanced: ['ทบยอดแล้ว', 'badge-pill badge-indigo']
+    };
+    const [label, cls] = map[status] || [status || '-', 'badge-pill badge-slate'];
+    return `<span class="${cls}">${esc(label)}</span>`;
+  }
+
   function getStatusBadgeHTML(status) {
     const map = {
       pending_admin: ['รอแอดมินตรวจบัญชี', 'badge-pill badge-amber'],
@@ -561,18 +598,15 @@
     return map[txType] || { label: txType || '-', cls: 'badge-slate', sign: '' };
   }
 
+  function hasNumericOverride(val) {
+    return val !== null && val !== undefined && val !== '' && Number.isFinite(Number(val));
+  }
+
   /**
    * คำนวณตารางบัญชีคุม 16 คอลัมน์ ตรงตามโครงสร้างไฟล์ Excel สวัสดิการครู 100%
-   * - ช่อง 1 (pBF): เงินต้นคงค้างยกมา
-   * - ช่อง 2 (pPaid): ชำระเงินต้น
-   * - ช่อง 3 (interest): ชำระดอกเบี้ย = pBF * 1% (ปัดทศนิยม 2 ตำแหน่ง)
-   * - ช่อง 4 (debtPay): รวมชำระหนี้ = 2 + 3
-   * - ช่อง 5 (pCF): เงินต้นคงเหลือยกไป = 1 - 2
-   * - ช่อง 6 (sBF): เงินสะสมยกมา (แสดงเฉพาะแถวหลักของสมาชิก ไม่เบิ้ลแถวฉุกเฉิน)
-   * - ช่อง 7 (sPaid): ส่งเงินสะสมเดือนนี้
-   * - ช่อง 8 (sCF): เงินสะสมยกไป = 6 + 7
-   * - ช่อง 9 (statusNet): สถานะสุทธิ = 8 - 5
-   * - ช่อง 10 (netPayable): รวมชำระสุทธิ = 4 + 7
+   * รองรับระบบป้องกันปิดงวด 3 ชั้น:
+   * - หากมีการปรับยอดเฉพาะเดือนนี้ (overrideMonthlyPrincipal / overrideMonthlySaving) จะนำมาคำนวณเฉพาะงวดปัจจุบัน
+   * - สัญญาสถานะ 'scheduled' (รอเริ่มหักงวดเดือนหน้า) จะยังไม่ถูกดึงมารวมในตารางงวดนี้
    */
   function computeLedger(members, loans) {
     const activeMembers = (members || []).filter(m => m.status === 'active');
@@ -585,10 +619,14 @@
         .filter(l => l.memberId === m.id)
         .sort((a, b) => (a.type === 'normal' ? -1 : 1));
 
+      const baseSPaid = Number(m.monthlySaving) || 0;
+      const hasSavingOverride = hasNumericOverride(m.overrideMonthlySaving);
+      const effSPaid = hasSavingOverride ? Math.max(0, Number(m.overrideMonthlySaving)) : baseSPaid;
+
       if (mLoans.length === 0) {
         const sBF = Number(m.savings) || 0;
-        const sPaid = Number(m.monthlySaving) || 0;
-        const sCF = sBF + sPaid;
+        const sPaid = effSPaid;
+        const sCF = Math.round((sBF + sPaid) * 100) / 100;
         rows.push({
           no: runningNo++,
           isPrimary: true,
@@ -597,11 +635,15 @@
           loanType: '—',
           pBF: 0,
           inst: '—',
+          basePPaid: 0,
+          hasPrincipalOverride: false,
           pPaid: 0,
           interest: 0,
           debtPay: 0,
           pCF: 0,
           sBF,
+          baseSPaid,
+          hasSavingOverride,
           sPaid,
           sCF,
           statusNet: sCF,
@@ -611,13 +653,16 @@
         mLoans.forEach((l, idx) => {
           const isPrimary = idx === 0;
           const pBF = Number(l.remaining) || 0;
-          const pPaid = Math.min(Number(l.monthlyPrincipal) || 0, pBF);
+          const basePPaid = Number(l.monthlyPrincipal) || 0;
+          const hasPrincipalOverride = hasNumericOverride(l.overrideMonthlyPrincipal);
+          const effPPaid = hasPrincipalOverride ? Math.max(0, Number(l.overrideMonthlyPrincipal)) : basePPaid;
+          const pPaid = Math.min(effPPaid, pBF);
           const interest = Math.round(pBF * 0.01 * 100) / 100;
           const debtPay = Math.round((pPaid + interest) * 100) / 100;
           const pCF = Math.max(0, Math.round((pBF - pPaid) * 100) / 100);
           const sBF = isPrimary ? (Number(m.savings) || 0) : 0;
-          const sPaid = isPrimary ? (Number(m.monthlySaving) || 0) : 0;
-          const sCF = sBF + sPaid;
+          const sPaid = isPrimary ? effSPaid : 0;
+          const sCF = Math.round((sBF + sPaid) * 100) / 100;
           const statusNet = Math.round((sCF - pCF) * 100) / 100;
           const netPayable = Math.round((debtPay + sPaid) * 100) / 100;
 
@@ -629,11 +674,15 @@
             loanType: l.type === 'emergency' ? 'ฉุกเฉิน' : 'ปกติ',
             pBF,
             inst: `${l.paidInstallments}/${l.totalInstallments}`,
+            basePPaid,
+            hasPrincipalOverride,
             pPaid,
             interest,
             debtPay,
             pCF,
             sBF,
+            baseSPaid: isPrimary ? baseSPaid : 0,
+            hasSavingOverride: isPrimary ? hasSavingOverride : false,
             sPaid,
             sCF,
             statusNet,
@@ -670,7 +719,8 @@
     return { rows, totals };
   }
 
-  function exportLedgerCSV(rows, totals, period) {
+  function exportLedgerCSV(rows, totals, period, options = {}) {
+    const { prefixName = 'บัญชีคุมสวัสดิการ', silent = false } = options || {};
     const header = [
       'ที่', 'คำนำหน้า', 'ชื่อ-สกุล', 'ประเภทการกู้',
       '1_เงินต้นยกมา', 'งวดที่', '2_ชำระเงินต้น', '3_ชำระดอกเบี้ย(1%)',
@@ -716,12 +766,14 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `บัญชีคุมสวัสดิการ_${monthName}_${yearLabel}.csv`;
+    a.download = `${prefixName}_${monthName}_${yearLabel}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('ส่งออกไฟล์ Excel/CSV ตาราง 16 คอลัมน์เรียบร้อยแล้ว', 'success');
+    if (!silent) {
+      showToast('ส่งออกไฟล์ Excel/CSV ตาราง 16 คอลัมน์เรียบร้อยแล้ว', 'success');
+    }
   }
 
   function exportAuditLogsCSV(auditLogs) {
@@ -1041,7 +1093,7 @@
   }
 
   // ==========================================================================
-  // 6.5 PWA INSTALLER, SERVICE WORKER & REAL-TIME NOTIFICATION CENTER
+  // 6.5 PWA INSTALLER, AUTO-UPDATE SERVICE WORKER & NOTIFICATION CENTER
   // ==========================================================================
   function isStandaloneMode() {
     return (
@@ -1080,7 +1132,6 @@
       // ลงทะเบียนโดยปิด HTTP Cache ของไฟล์ sw.js เอง เพื่อให้ตรวจเจอเวอร์ชันใหม่ทันที
       _swRegistration = await swContainer.register('./sw.js', { updateViaCache: 'none' });
 
-      // หากมีเวอร์ชันใหม่รอติดตั้งอยู่ ให้สั่งเปิดใช้งานทันที
       const activateWaiting = (reg) => {
         if (reg && reg.waiting) {
           reg.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -1098,7 +1149,6 @@
         });
       });
 
-      // ตรวจสอบอัปเดตทันที 1 ครั้ง, ทุกครั้งที่ผู้ใช้สลับกลับมาเปิดแอป และทุก 15 นาที
       const checkForSwUpdate = () => {
         if (_swRegistration && typeof _swRegistration.update === 'function') {
           _swRegistration.update().catch(() => {});
@@ -1135,7 +1185,6 @@
       btn.innerHTML = '<i data-lucide="smartphone" class="w-4 h-4"></i><span class="hidden xl:inline">ติดตั้งแอป</span>';
       refreshBtn.parentElement.insertBefore(btn, refreshBtn);
     } else {
-      // หน้า index.html: แสดงปุ่มลอยมุมขวาล่าง
       btn.className = 'no-print fixed bottom-4 right-4 z-40 btn-primary py-2.5 px-4 text-xs shadow-xl';
       btn.innerHTML = '<i data-lucide="download" class="w-4 h-4"></i><span>ติดตั้งเป็นแอป (PWA)</span>';
       document.body.appendChild(btn);
@@ -1158,7 +1207,6 @@
       return;
     }
 
-    // คำแนะนำติดตั้งสำหรับ iPhone/iPad (Safari) หรือเบราว์เซอร์ที่ต้องกดผ่านเมนู
     const desc = isIOSDevice()
       ? 'สำหรับ iPhone / iPad (Safari): แตะปุ่ม "แชร์" (สี่เหลี่ยมมีลูกศรชี้ขึ้นด้านล่าง) แล้วเลือก "เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)" เพื่อใช้งานแบบแอปเต็มหน้าจอ'
       : 'คุณสามารถติดตั้งแอปได้จากไอคอนรูปหน้าจอ/เครื่องหมาย (+) ที่มุมขวาของแถบที่อยู่เว็บ หรือกดเมนูเบราว์เซอร์แล้วเลือก "ติดตั้งแอป / เพิ่มลงหน้าจอหลัก"';
@@ -1318,7 +1366,6 @@
       badge.classList.toggle('hidden', _notifUnread <= 0);
     }
 
-    // อัปเดตตัวเลขมุมไอคอนแอป PWA (รองรับ Android / Desktop Chrome / Edge)
     if (global.navigator && typeof global.navigator.setAppBadge === 'function') {
       if (_notifUnread > 0) global.navigator.setAppBadge(_notifUnread).catch(() => {});
       else if (typeof global.navigator.clearAppBadge === 'function') global.navigator.clearAppBadge().catch(() => {});
@@ -1378,7 +1425,6 @@
       const items = Array.isArray(res.items) ? res.items : [];
       const newestId = items.length ? Number(items[0].id || 0) : 0;
 
-      // หากมีแจ้งเตือนใหม่เข้ามาหลังจากโหลดครั้งแรก ให้แสดง Toast + เสียงเตือน + แจ้งเตือนบนอุปกรณ์
       if (!silent && _lastSeenNotifId > 0 && newestId > _lastSeenNotifId) {
         const freshList = items.filter(n => Number(n.id) > _lastSeenNotifId && !n.isRead);
         if (freshList.length) {
@@ -1427,7 +1473,6 @@
     }
   }
 
-  // เริ่มต้น PWA Service Worker และจับเหตุการณ์ปุ่มติดตั้งแอปอัตโนมัติในทุกหน้า
   global.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     _deferredInstallPrompt = e;
@@ -1458,7 +1503,7 @@
     getRolePage,
     requireAuth,
 
-    // RPC API Methods (ครบทั้ง 28 ฟังก์ชัน)
+    // RPC API Methods (ครบทั้ง 29 ฟังก์ชัน)
     api: {
       healthCheck,
       getPublicConfig,
@@ -1480,6 +1525,7 @@
       adminUpdateLedger,
       adminSubmitPeriod,
       adminRolloverPeriod,
+      adminUndoRollover,
       adminUpsertLoan,
       adminDeleteLoan,
       adminManageRequest,
@@ -1498,6 +1544,7 @@
     getPeriodLabel,
     getNowThaiLabel,
     getLoanTypeLabel,
+    getLoanStatusBadgeHTML,
     getStatusBadgeHTML,
     getPeriodStatusBadgeHTML,
     getTxTypeMeta,
