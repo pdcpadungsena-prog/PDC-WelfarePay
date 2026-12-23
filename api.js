@@ -261,6 +261,10 @@
       return await callRpc('rpc_validate_session', {}, { requireToken: true, silentAuthError: true });
     } catch (err) {
       clearSession();
+      return { ok: false };
+    }
+  }
+
   async function changePassword(oldPassword, newPassword, newUsername = null) {
     const cleanUser = newUsername && String(newUsername).trim()
       ? String(newUsername).trim().toLowerCase()
