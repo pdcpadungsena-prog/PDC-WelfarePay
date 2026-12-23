@@ -1,9 +1,10 @@
 /* ============================================================================
-   PDC WelfarePay — Service Worker (PWA Shell Caching & Native Notifications)
+   PDC WelfarePay — Service Worker (Auto-Update PWA Caching & Notifications)
    ตำแหน่งไฟล์: วางไว้ในโฟลเดอร์หลักชั้นเดียวกับ index.html และ manifest.json
+   เวอร์ชันแคช: v12 (รองรับ Auto-Update ตรวจสอบไฟล์ใหม่จากโฮสต์อัตโนมัติทุกครั้งที่ออนไลน์)
    ============================================================================ */
 
-const CACHE_NAME = 'pdc-welfarepay-v9';
+const CACHE_NAME = 'pdc-welfarepay-v12';
 const APP_SHELL_FILES = [
   './',
   './index.html',
@@ -20,16 +21,21 @@ const APP_SHELL_FILES = [
   './icon.svg'
 ];
 
-// 1. ติดตั้ง Service Worker และเก็บแคชโครงสร้างแอปหลัก (แยกแคชทีละไฟล์เพื่อไม่ให้ล้มเหลวหากยังไม่ได้วางไฟล์ PNG)
+// 1. ติดตั้ง Service Worker โดยบังคับดึงไฟล์ใหม่จากเซิร์ฟเวอร์ (ไม่ใช้ HTTP Cache เก่า) แล้วเปิดใช้งานทันที
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.allSettled(APP_SHELL_FILES.map((url) => cache.add(url))))
+      .then((cache) => Promise.allSettled(
+        APP_SHELL_FILES.map((url) =>
+          fetch(url, { cache: 'no-cache', credentials: 'same-origin' })
+            .then((res) => (res && res.ok ? cache.put(url, res) : null))
+        )
+      ))
       .then(() => self.skipWaiting())
   );
 });
 
-// 2. ล้างแคชเวอร์ชันเก่าทั้งหมดทันทีเมื่อมีการอัปเดต
+// 2. ล้างแคชเวอร์ชันเก่าทั้งหมดทันที และเข้าควบคุมทุกแท็บที่เปิดอยู่โดยอัตโนมัติ
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
@@ -38,10 +44,11 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// 3. กลยุทธ์ Network-First (ดึงไฟล์ใหม่ล่าสุดจากเซิร์ฟเวอร์เสมอ และข้าม API ของ Supabase)
+// 3. กลยุทธ์ Network-First + Revalidate (เช็กไฟล์ใหม่กับโฮสต์เสมอ แม้ไม่ได้เปลี่ยนเลขเวอร์ชันใน sw.js)
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+  if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') return;
 
   const url = new URL(req.url);
   // ห้ามแคชคำขอฐานข้อมูล Supabase หรือ API ภายนอก
@@ -49,8 +56,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // ใช้ cache: 'no-cache' กับไฟล์หน้าเว็บ/สคริปต์/สไตล์ เพื่อเช็กไฟล์อัปเดตล่าสุดกับโฮสต์เสมอ
+  const isAssetFile = /\.(png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname);
+  const networkFetch = isAssetFile
+    ? fetch(req)
+    : fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
+
   event.respondWith(
-    fetch(req)
+    networkFetch
       .then((res) => {
         if (res && res.status === 200) {
           const cloned = res.clone();
@@ -106,4 +119,11 @@ self.addEventListener('push', (event) => {
       data: { url: payload.url }
     })
   );
+});
+
+// 6. รองรับคำสั่งบังคับอัปเดตทันทีจากหน้าเว็บ (api.js)
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
