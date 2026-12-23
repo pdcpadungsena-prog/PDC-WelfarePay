@@ -51,6 +51,8 @@
   let _pwModalState = { forced: false, minLength: 6, currentUsername: '', onSuccess: null };
   let _deferredInstallPrompt = null;
   let _swRegistration = null;
+  let _swUpdateTimer = null;
+  let _reloadingForUpdate = false;
   let _notifPollTimer = null;
   let _notifItems = [];
   let _notifUnread = 0;
@@ -1057,7 +1059,62 @@
       const proto = String(global.location.protocol || '');
       if (proto !== 'https:' && proto !== 'http:') return;
       if (!('serviceWorker' in global.navigator)) return;
-      _swRegistration = await global.navigator.serviceWorker.register('./sw.js');
+
+      const swContainer = global.navigator.serviceWorker;
+      let hadController = Boolean(swContainer.controller);
+
+      // เมื่อมี Service Worker เวอร์ชันใหม่เข้าควบคุมแทนเวอร์ชันเก่า ให้รีโหลดหน้าอัตโนมัติ 1 ครั้ง
+      swContainer.addEventListener('controllerchange', () => {
+        if (!hadController) {
+          hadController = true;
+          return;
+        }
+        if (_reloadingForUpdate) return;
+        _reloadingForUpdate = true;
+        showToast('พบระบบเวอร์ชันใหม่ กำลังอัปเดตอัตโนมัติ...', 'info', 2500);
+        setTimeout(() => {
+          global.location.reload();
+        }, 700);
+      });
+
+      // ลงทะเบียนโดยปิด HTTP Cache ของไฟล์ sw.js เอง เพื่อให้ตรวจเจอเวอร์ชันใหม่ทันที
+      _swRegistration = await swContainer.register('./sw.js', { updateViaCache: 'none' });
+
+      // หากมีเวอร์ชันใหม่รอติดตั้งอยู่ ให้สั่งเปิดใช้งานทันที
+      const activateWaiting = (reg) => {
+        if (reg && reg.waiting) {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+      };
+      activateWaiting(_swRegistration);
+
+      _swRegistration.addEventListener('updatefound', () => {
+        const installing = _swRegistration.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => {
+          if (installing.state === 'installed' && swContainer.controller) {
+            installing.postMessage({ type: 'SKIP_WAITING' });
+          }
+        });
+      });
+
+      // ตรวจสอบอัปเดตทันที 1 ครั้ง, ทุกครั้งที่ผู้ใช้สลับกลับมาเปิดแอป และทุก 15 นาที
+      const checkForSwUpdate = () => {
+        if (_swRegistration && typeof _swRegistration.update === 'function') {
+          _swRegistration.update().catch(() => {});
+        }
+      };
+      checkForSwUpdate();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkForSwUpdate();
+        }
+      });
+
+      if (!_swUpdateTimer) {
+        _swUpdateTimer = setInterval(checkForSwUpdate, 15 * 60 * 1000);
+      }
     } catch (err) {
       // ข้ามเงียบๆ หากเปิดผ่านไฟล์เครื่องตรงๆ (file://)
     }
