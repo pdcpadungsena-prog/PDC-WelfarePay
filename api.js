@@ -47,7 +47,8 @@
   let _inactivityTimer = null;
   let _inactivityBound = false;
   let _confirmCallback = null;
-  let _pwModalState = { forced: false, minLength: 6, onSuccess: null };
+  let _currentUsername = '';
+  let _pwModalState = { forced: false, minLength: 6, currentUsername: '', onSuccess: null };
   let _deferredInstallPrompt = null;
   let _swRegistration = null;
   let _notifPollTimer = null;
@@ -233,6 +234,7 @@
     );
     if (res && res.ok && res.token && res.user) {
       setToken(res.token, res.user.role);
+      _currentUsername = res.user.username || '';
       startInactivityMonitor();
     }
     return res;
@@ -259,14 +261,14 @@
       return await callRpc('rpc_validate_session', {}, { requireToken: true, silentAuthError: true });
     } catch (err) {
       clearSession();
-      return { ok: false, error: err.message };
-    }
-  }
-
-  async function changePassword(oldPassword, newPassword) {
+  async function changePassword(oldPassword, newPassword, newUsername = null) {
+    const cleanUser = newUsername && String(newUsername).trim()
+      ? String(newUsername).trim().toLowerCase()
+      : null;
     return callRpc('rpc_change_password', {
       p_old_password: oldPassword,
-      p_new_password: newPassword
+      p_new_password: newPassword,
+      p_new_username: cleanUser
     });
   }
 
@@ -423,16 +425,21 @@
 
       startInactivityMonitor();
       initNotificationCenter();
+      _currentUsername = res.currentUser.username || '';
 
-      // บังคับเปลี่ยนรหัสผ่านทันทีหากเป็นบัญชีที่ยังใช้รหัสผ่านเริ่มต้น (ใช้ได้ครบทุกหน้า member/admin/chairman)
+      // บังคับตั้งค่าชื่อผู้ใช้งาน (แก้ไขได้ครั้งแรก) และเปลี่ยนรหัสผ่านเริ่มต้นทันที (ครบทุกหน้า member/admin/chairman)
       if (res.currentUser.mustChangePassword) {
         const minLen = Number(res.systemSettings?.minPasswordLength) || 6;
         setTimeout(() => {
           openChangePasswordModal({
             forced: true,
             minLength: minLen,
-            onSuccess: () => {
-              if (res.currentUser) res.currentUser.mustChangePassword = false;
+            currentUsername: res.currentUser.username || '',
+            onSuccess: (updatedUsername) => {
+              if (res.currentUser) {
+                res.currentUser.mustChangePassword = false;
+                if (updatedUsername) res.currentUser.username = updatedUsername;
+              }
             }
           });
         }, 120);
@@ -853,7 +860,7 @@
           <div class="px-6 py-4 hero-gradient text-white flex items-center justify-between">
             <h3 id="pdc-pw-title" class="font-bold text-base flex items-center gap-2">
               <i data-lucide="key-round" class="w-5 h-5"></i>
-              <span>เปลี่ยนรหัสผ่านบัญชี</span>
+              <span id="pdc-pw-title-text">เปลี่ยนรหัสผ่านบัญชี</span>
             </h3>
             <button type="button" id="pdc-pw-close" class="p-1.5 rounded-xl hover:bg-white/20">
               <i data-lucide="x" class="w-5 h-5"></i>
@@ -861,11 +868,16 @@
           </div>
           <form id="pdc-pw-form" class="p-6 space-y-4">
             <div id="pdc-pw-forced-alert" class="hidden p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 text-xs font-semibold text-amber-950 leading-relaxed">
-              <strong>บังคับตั้งรหัสผ่านใหม่ (เข้าสู่ระบบครั้งแรก / หลังรีเซ็ตรหัส):</strong><br/>
-              เพื่อความปลอดภัยของบัญชี กรุณาเปลี่ยนจากรหัสผ่านเริ่มต้นเป็นรหัสผ่านส่วนตัวของคุณก่อนเข้าใช้งานระบบ
+              <strong>ตั้งค่าบัญชีผู้ใช้งานครั้งแรก:</strong><br/>
+              คุณสามารถเปลี่ยน <strong>ชื่อผู้ใช้งาน (Username)</strong> เป็นชื่อที่จำง่าย (หรือใช้ชื่อเดิมก็ได้) และต้องตั้ง <strong>รหัสผ่านใหม่</strong> เพื่อความปลอดภัยก่อนเข้าใช้งานระบบ
             </div>
             <div id="pdc-pw-normal-info" class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-medium text-sky-900">
               เมื่อเปลี่ยนรหัสผ่านสำเร็จ ระบบจะยกเลิกการเข้าสู่ระบบในอุปกรณ์อื่นทั้งหมดโดยอัตโนมัติ
+            </div>
+            <div id="pdc-pw-username-wrap" class="hidden p-3.5 rounded-xl bg-bankBlue-50/80 border border-bankBlue-200 space-y-1.5">
+              <label for="pdc-pw-username" class="form-label mb-0 text-bankBlue-800">ชื่อผู้ใช้งาน (Username) — แก้ไขให้จำง่ายได้ *</label>
+              <input id="pdc-pw-username" type="text" autocomplete="username" pattern="[a-zA-Z0-9._-]{3,32}" class="form-input font-mono font-bold text-bankBlue-700" placeholder="เช่น somchai หรือชื่อเล่นภาษาอังกฤษ" />
+              <div class="text-[11px] text-slate-600">ใช้ภาษาอังกฤษพิมพ์เล็ก ตัวเลข จุด (.) หรือขีดล่าง (_) ความยาว 3-32 ตัวอักษร (ไม่เว้นวรรค)</div>
             </div>
             <div>
               <label class="form-label">รหัสผ่านเดิม (หรือรหัสผ่านเริ่มต้น) *</label>
@@ -886,7 +898,7 @@
               </button>
               <div class="flex items-center gap-2 ml-auto">
                 <button type="button" id="pdc-pw-cancel" class="btn-outline">ยกเลิก</button>
-                <button type="submit" id="pdc-pw-submit" class="btn-primary">บันทึกรหัสผ่านใหม่</button>
+                <button type="submit" id="pdc-pw-submit" class="btn-primary">บันทึกและเข้าใช้งาน</button>
               </div>
             </div>
           </form>
@@ -905,8 +917,17 @@
         const oldP = document.getElementById('pdc-pw-old').value;
         const newP = document.getElementById('pdc-pw-new').value;
         const cfmP = document.getElementById('pdc-pw-confirm').value;
+        const newU = _pwModalState.forced
+          ? document.getElementById('pdc-pw-username').value.trim().toLowerCase()
+          : null;
         const minLen = _pwModalState.minLength || 6;
 
+        if (_pwModalState.forced) {
+          if (!newU || !/^[a-z0-9._-]{3,32}$/.test(newU)) {
+            showToast('ชื่อผู้ใช้งานต้องเป็นภาษาอังกฤษพิมพ์เล็กหรือตัวเลข 3-32 ตัวอักษร (ห้ามเว้นวรรค)', 'error');
+            return;
+          }
+        }
         if (newP !== cfmP) {
           showToast('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน', 'error');
           return;
@@ -924,23 +945,32 @@
         btn.disabled = true;
         btn.textContent = 'กำลังบันทึก...';
         try {
-          const res = await changePassword(oldP, newP);
+          const res = await changePassword(oldP, newP, newU);
           if (!res || !res.ok) {
-            showToast(res?.error || 'เปลี่ยนรหัสผ่านไม่สำเร็จ', 'error');
+            showToast(res?.error || 'บันทึกข้อมูลไม่สำเร็จ', 'error');
             return;
           }
+          const finalUsername = res.username || _pwModalState.currentUsername || _currentUsername;
+          if (finalUsername) _currentUsername = finalUsername;
+
           const cb = _pwModalState.onSuccess;
           _pwModalState.forced = false;
           closeChangePasswordModal();
           const banner = document.getElementById('must-change-pwd-banner');
           if (banner) banner.classList.add('hidden');
-          showToast('เปลี่ยนรหัสผ่านใหม่เรียบร้อยแล้ว พร้อมเข้าใช้งานระบบ!', 'success');
-          if (typeof cb === 'function') await cb();
+          showToast(
+            res.usernameChanged
+              ? `บันทึกสำเร็จ! ชื่อผู้ใช้งานใหม่ของคุณคือ "@${finalUsername}" และเปลี่ยนรหัสผ่านแล้ว`
+              : 'เปลี่ยนรหัสผ่านใหม่เรียบร้อยแล้ว พร้อมเข้าใช้งานระบบ!',
+            'success',
+            5000
+          );
+          if (typeof cb === 'function') await cb(finalUsername);
         } catch (err) {
-          showToast(err.message || 'เกิดข้อผิดพลาดในการเปลี่ยนรหัสผ่าน', 'error');
+          showToast(err.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'error');
         } finally {
           btn.disabled = false;
-          btn.textContent = 'บันทึกรหัสผ่านใหม่';
+          btn.textContent = _pwModalState.forced ? 'บันทึกและเข้าใช้งาน' : 'บันทึกรหัสผ่านใหม่';
         }
       });
     }
@@ -951,7 +981,21 @@
     const el = ensureChangePasswordModal();
     const forced = Boolean(options && options.forced);
     const minLength = Math.max(4, Number(options?.minLength) || 6);
-    _pwModalState = { forced, minLength, onSuccess: options?.onSuccess || null };
+    const curUser = String(options?.currentUsername || _currentUsername || '').trim();
+    _pwModalState = { forced, minLength, currentUsername: curUser, onSuccess: options?.onSuccess || null };
+
+    document.getElementById('pdc-pw-title-text').textContent = forced
+      ? 'ตั้งค่าชื่อผู้ใช้ & รหัสผ่านครั้งแรก'
+      : 'เปลี่ยนรหัสผ่านบัญชี';
+    document.getElementById('pdc-pw-submit').textContent = forced
+      ? 'บันทึกและเข้าใช้งาน'
+      : 'บันทึกรหัสผ่านใหม่';
+
+    const userWrap = document.getElementById('pdc-pw-username-wrap');
+    const userInput = document.getElementById('pdc-pw-username');
+    userWrap.classList.toggle('hidden', !forced);
+    userInput.required = forced;
+    userInput.value = curUser;
 
     document.getElementById('pdc-pw-old').value = '';
     document.getElementById('pdc-pw-new').value = '';
