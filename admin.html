@@ -822,7 +822,7 @@
             </div>
 
             <div class="p-4 rounded-2xl bg-bankBlue-50/70 border border-bankBlue-200 space-y-3">
-              <div class="font-bold text-slate-900">ปรับงวดบัญชีปัจจุบันโดยตรง (สำหรับตั้งต้นหรือแก้ไขงวด)</div>
+              <div class="font-bold text-slate-900">ปรับงวดบัญชีปัจจุบันโดยตรง (รองรับงวดคร่อมปีอัตโนมัติ)</div>
               <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                 <div>
                   <label for="set-debtor-month" class="form-label">เดือนลูกหนี้</label>
@@ -833,7 +833,7 @@
                   <select id="set-creditor-month" class="form-select"></select>
                 </div>
                 <div>
-                  <label for="set-period-year" class="form-label">ปี พ.ศ.</label>
+                  <label for="set-period-year" class="form-label">ปี พ.ศ. (ฝั่งเจ้าหนี้)</label>
                   <input id="set-period-year" type="number" min="2560" max="2600" class="form-input font-bold" />
                 </div>
                 <div>
@@ -844,6 +844,9 @@
                     <option value="locked">ประธานรับรองแล้ว</option>
                   </select>
                 </div>
+              </div>
+              <div id="set-period-preview" class="text-xs font-semibold text-bankBlue-700 bg-white/85 px-3.5 py-2.5 rounded-xl border border-bankBlue-200">
+                ตัวอย่างแสดงผลงวดบัญชี: -
               </div>
             </div>
 
@@ -1386,7 +1389,7 @@
         state.ledgerHistory = boot.ledgerHistory || [];
         state.auditLogs = boot.auditLogs || [];
 
-        // Header info
+        // Header info (รองรับงวดคร่อมปีอัตโนมัติผ่าน PDC.getPeriodLabel)
         document.getElementById('header-period-label').textContent = PDC.getPeriodLabel(state.period);
         document.getElementById('header-user-name').textContent = PDC.memberFullName(state.user);
         document.getElementById('header-user-pos').textContent = state.user.position || 'เหรัญญิก / ผู้ทำบัญชี';
@@ -2173,7 +2176,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // 7. TAB 7: CLOSED PERIOD HISTORY RENDERER
+      // 7. TAB 7: CLOSED PERIOD HISTORY RENDERER (รองรับงวดคร่อมปี)
       // -----------------------------------------------------------------------
       function renderHistoryTab() {
         const tbody = document.getElementById('admin-history-tbody');
@@ -2181,22 +2184,38 @@
           tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500">ยังไม่มีประวัติงวดบัญชีที่ปิดแล้ว</td></tr>`;
           return;
         }
-        tbody.innerHTML = state.ledgerHistory.map(h => `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3.5 font-bold text-bankBlue-700">${PDC.esc(h.periodLabel)}</td>
-            <td class="p-3.5 text-slate-700">ลูกหนี้: ${PDC.esc(h.debtorMonth)} / เจ้าหนี้: ${PDC.esc(h.creditorMonth)} ${PDC.esc(h.year)}</td>
-            <td class="p-3.5 text-right font-semibold text-slate-900">฿${PDC.fmt(h.totalPrincipalPaid, 2)}</td>
-            <td class="p-3.5 text-right font-semibold text-bankPink-700">฿${PDC.fmt(h.totalInterestPaid, 2)}</td>
-            <td class="p-3.5 text-right font-semibold text-bankBlue-700">฿${PDC.fmt(h.totalSavingsPaid, 2)}</td>
-            <td class="p-3.5 text-right font-bold text-emerald-700">฿${PDC.fmt(h.totalNetPayable, 2)}</td>
-            <td class="p-3.5 text-slate-600 text-xs">${PDC.esc(h.closedBy || '-')} • ${PDC.esc(h.closedAt)}</td>
-          </tr>
-        `).join('');
+        tbody.innerHTML = state.ledgerHistory.map(h => {
+          const dIdx = PDC.THAI_MONTHS.indexOf(h.debtorMonth);
+          const cIdx = PDC.THAI_MONTHS.indexOf(h.creditorMonth);
+          const dYr = dIdx > cIdx && cIdx >= 0 ? Number(h.year) - 1 : Number(h.year);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-3.5 font-bold text-bankBlue-700">${PDC.esc(h.periodLabel)}</td>
+              <td class="p-3.5 text-slate-700">ลูกหนี้: ${PDC.esc(h.debtorMonth)} ${dYr} / เจ้าหนี้: ${PDC.esc(h.creditorMonth)} ${PDC.esc(h.year)}</td>
+              <td class="p-3.5 text-right font-semibold text-slate-900">฿${PDC.fmt(h.totalPrincipalPaid, 2)}</td>
+              <td class="p-3.5 text-right font-semibold text-bankPink-700">฿${PDC.fmt(h.totalInterestPaid, 2)}</td>
+              <td class="p-3.5 text-right font-semibold text-bankBlue-700">฿${PDC.fmt(h.totalSavingsPaid, 2)}</td>
+              <td class="p-3.5 text-right font-bold text-emerald-700">฿${PDC.fmt(h.totalNetPayable, 2)}</td>
+              <td class="p-3.5 text-slate-600 text-xs">${PDC.esc(h.closedBy || '-')} • ${PDC.esc(h.closedAt)}</td>
+            </tr>
+          `;
+        }).join('');
       }
 
       // -----------------------------------------------------------------------
       // 8. TAB 8: SYSTEM SETTINGS RENDERER
       // -----------------------------------------------------------------------
+      function updateSettingsPeriodPreview() {
+        const previewEl = document.getElementById('set-period-preview');
+        if (!previewEl) return;
+        const dIdx = Number(document.getElementById('set-debtor-month').value);
+        const cIdx = Number(document.getElementById('set-creditor-month').value);
+        const yr = Number(document.getElementById('set-period-year').value) || 2569;
+        const label = PDC.getPeriodLabel({ debtorMonthIndex: dIdx, creditorMonthIndex: cIdx, year: yr });
+        const note = dIdx > cIdx ? ' (งวดคร่อมปีอัตโนมัติ)' : '';
+        previewEl.textContent = `ตัวอย่างแสดงผลงวดบัญชี: ${label}${note}`;
+      }
+
       function renderSettingsTab() {
         const s = state.systemSettings || {};
         const p = state.period || { debtorMonthIndex: 10, creditorMonthIndex: 11, year: 2569, status: 'open' };
@@ -2221,6 +2240,7 @@
         cSel.value = String(p.creditorMonthIndex ?? 11);
         document.getElementById('set-period-year').value = Number(p.year) || 2569;
         document.getElementById('set-period-status').value = p.status || 'open';
+        updateSettingsPeriodPreview();
       }
 
       // -----------------------------------------------------------------------
@@ -2610,7 +2630,8 @@
           });
         });
         document.getElementById('btn-rollover-period').addEventListener('click', () => {
-          const nextCM = PDC.THAI_MONTHS[(state.period.creditorMonthIndex + 1) % 12];
+          if (!state.period) return;
+          const nextCM = PDC.THAI_MONTHS[(Number(state.period.creditorMonthIndex) + 1) % 12];
           PDC.openConfirmDialog({
             title: `ยืนยันปิดงวดและยกยอดไปเดือน ${nextCM}?`,
             desc: 'ระบบจะเก็บประวัติ 16 คอลัมน์ บวกเงินสะสมเข้าบัญชีสมาชิกทุกคน ตัดชำระเงินต้น รันงวดถัดไป และปิดสัญญาพร้อมปลดค้ำประกันอัตโนมัติสำหรับสัญญาที่ยอดเป็น 0',
@@ -2811,6 +2832,14 @@
         });
 
         // System Settings & Bulk Security Actions
+        ['set-debtor-month', 'set-creditor-month', 'set-period-year'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('change', updateSettingsPeriodPreview);
+            el.addEventListener('input', updateSettingsPeriodPreview);
+          }
+        });
+
         document.getElementById('system-settings-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const payload = {
