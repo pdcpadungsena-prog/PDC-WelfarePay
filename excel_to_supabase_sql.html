@@ -51,7 +51,7 @@
           <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">
             PDC <span class="text-bankBlue-600">Excel</span> &rarr; <span class="text-bankPink-600">Supabase SQL</span>
           </h1>
-          <p class="text-[11px] text-slate-500">เครื่องมือดึงข้อมูลสมาชิกจริงจากชีต Excel เพื่อนำเข้าฐานข้อมูล Supabase (ประมวลผลในเครื่อง 100%)</p>
+          <p class="text-[11px] text-slate-500">เครื่องมือดึงข้อมูลสมาชิกจริงจากชีต Excel เพื่อนำเข้าฐานข้อมูล Supabase (รองรับงวดคร่อมปีอัตโนมัติ)</p>
         </div>
       </div>
 
@@ -118,23 +118,38 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">เลือกชีตจากไฟล์ Excel</label>
+            <label for="sheet-select" class="block font-semibold text-slate-600 mb-1">เลือกชีตจากไฟล์ Excel</label>
             <select id="sheet-select" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold"></select>
           </div>
           <div>
-            <label id="lbl-debtor-month" class="block font-semibold text-slate-600 mb-1">งวดถัดไป (รอบลูกหนี้)</label>
+            <label id="lbl-debtor-month" for="next-debtor-month" class="block font-semibold text-slate-600 mb-1">งวดระบบ (รอบลูกหนี้)</label>
             <select id="next-debtor-month" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"></select>
           </div>
           <div>
-            <label id="lbl-creditor-month" class="block font-semibold text-slate-600 mb-1">งวดถัดไป (รอบเจ้าหนี้)</label>
+            <label for="debtor-year-auto" class="block font-semibold text-slate-600 mb-1">ปี พ.ศ. (ลูกหนี้ อัตโนมัติ)</label>
+            <input id="debtor-year-auto" type="text" readonly value="2569" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-700 font-bold text-center" />
+          </div>
+          <div>
+            <label id="lbl-creditor-month" for="next-creditor-month" class="block font-semibold text-slate-600 mb-1">งวดระบบ (รอบเจ้าหนี้)</label>
             <select id="next-creditor-month" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"></select>
           </div>
           <div>
-            <label id="lbl-year" class="block font-semibold text-slate-600 mb-1">ปี พ.ศ.</label>
-            <input id="next-year" type="number" value="2570" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold" />
+            <label id="lbl-year" for="next-year" class="block font-semibold text-slate-600 mb-1">ปี พ.ศ. (ฝั่งเจ้าหนี้)</label>
+            <input id="next-year" type="number" min="2560" max="2620" value="2570" class="w-full px-3 py-2 rounded-xl border border-bankBlue-300 bg-bankBlue-50/40 font-bold text-bankBlue-700 text-center" />
           </div>
+        </div>
+
+        <!-- แถบแสดงตัวอย่างงวดจริงที่จะบันทึก (คำนวณคร่อมปีให้อัตโนมัติ เช่น ธ.ค. 2569 / ม.ค. 2570) -->
+        <div id="period-preview-banner" class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-950 font-semibold flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="calendar-check-2" class="w-4 h-4 text-sky-700 shrink-0"></i>
+            <span id="period-preview-text">งวดที่จะบันทึก: ลูกหนี้: ธันวาคม 2569 | เจ้าหนี้: มกราคม 2570 (งวดคร่อมปีอัตโนมัติ)</span>
+          </div>
+          <span class="text-[11px] font-normal text-sky-800">
+            กรณีคร่อมปี (เช่น ธ.ค. 69 / ม.ค. 70): เลือก <strong>ลูกหนี้ = ธันวาคม</strong>, <strong>เจ้าหนี้ = มกราคม</strong>, <strong>ปี พ.ศ. (เจ้าหนี้) = 2570</strong> ระบบจะคำนวณปีลูกหนี้เป็น 2569 อัตโนมัติ
+          </span>
         </div>
       </div>
     </section>
@@ -354,34 +369,91 @@
         return 'teacher' + String(idx + 1).padStart(2, '0');
       }
 
+      function getDebtorYear(dIdx, cIdx, creditorYear) {
+        return dIdx > cIdx ? creditorYear - 1 : creditorYear;
+      }
+
+      function formatCrossYearLabel(dIdx, cIdx, creditorYear) {
+        const dYr = getDebtorYear(dIdx, cIdx, creditorYear);
+        return `ลูกหนี้: ${THAI_MONTHS[dIdx]} ${dYr} | เจ้าหนี้: ${THAI_MONTHS[cIdx]} ${creditorYear}`;
+      }
+
+      function updatePeriodPreviewUI() {
+        const dIdx = Number(document.getElementById('next-debtor-month').value);
+        const cIdx = Number(document.getElementById('next-creditor-month').value);
+        const yr = Number(document.getElementById('next-year').value) || 2570;
+        const dYr = getDebtorYear(dIdx, cIdx, yr);
+
+        const debtorYrInput = document.getElementById('debtor-year-auto');
+        if (debtorYrInput) debtorYrInput.value = String(dYr);
+
+        const prevText = document.getElementById('period-preview-text');
+        if (prevText) {
+          const crossBadge = dIdx > cIdx ? ' (งวดคร่อมปีอัตโนมัติ)' : '';
+          prevText.textContent = `งวดที่จะบันทึก: ${formatCrossYearLabel(dIdx, cIdx, yr)}${crossBadge}`;
+        }
+      }
+
       // -----------------------------------------------------------------------
-      // SMART 16-COLUMN PARSER (หยุดที่แถวรวม ไม่ดึงตารางผู้ประสงค์กู้ด้านล่างมาซ้ำ)
+      // SMART 16-COLUMN PARSER (รองรับชีตคร่อมปี เช่น ธ.ค.69-ม.ค.70 และหยุดที่แถวรวม)
       // -----------------------------------------------------------------------
       function detectSheetMonthYear(sheetName, rows) {
         let creditorIdx = 11;
+        let detectedDebtorIdx = -1;
         let year = 2569;
+        let hasCreditorYear = false;
+
         const cleanName = String(sheetName || '').trim();
+
+        // 1. อ่านจากชื่อชีต (กรณีชื่อชีตมี 2 เดือน เช่น "ธ.ค.69-ม.ค.70" ให้ยึดเดือนและปีตัวหลังสุดเป็นฝั่งเจ้าหนี้)
+        let lastMonthPos = -1;
         for (let i = 0; i < THAI_MONTH_ABBR.length; i++) {
-          if (cleanName.includes(THAI_MONTH_ABBR[i])) {
+          const posAbbr = cleanName.lastIndexOf(THAI_MONTH_ABBR[i]);
+          const posFull = cleanName.lastIndexOf(THAI_MONTHS[i]);
+          const pos = Math.max(posAbbr, posFull);
+          if (pos > lastMonthPos) {
+            lastMonthPos = pos;
             creditorIdx = i;
-            break;
           }
         }
-        const mYr2 = cleanName.match(/(\d{2})(?!\d)/);
-        if (mYr2) {
-          year = 2500 + parseInt(mYr2[1], 10);
+
+        const yr4All = cleanName.match(/25\d{2}/g);
+        const yr2All = cleanName.match(/(?<!\d)(\d{2})(?!\d)/g);
+        if (yr4All && yr4All.length) {
+          year = parseInt(yr4All[yr4All.length - 1], 10);
+        } else if (yr2All && yr2All.length) {
+          year = 2500 + parseInt(yr2All[yr2All.length - 1], 10);
         }
-        for (let r = 0; r < Math.min(6, rows.length); r++) {
+
+        // 2. อ่านจากหัวตาราง 8 บรรทัดแรก (แม่นยำกว่าชื่อชีต โดยเฉพาะบรรทัด "กรณีเจ้าหนี้" และ "กรณีลูกหนี้")
+        for (let r = 0; r < Math.min(8, rows.length); r++) {
           const line = rows[r].map(c => String(c ?? '')).join(' ');
           const mYr4 = line.match(/25(\d{2})/);
-          if (mYr4) year = parseInt(mYr4[0], 10);
+
           if (line.includes('เจ้าหนี้')) {
-            for (let i = 0; i < THAI_MONTHS.length; i++) {
-              if (line.includes(THAI_MONTHS[i])) { creditorIdx = i; break; }
+            if (mYr4) {
+              year = parseInt(mYr4[0], 10);
+              hasCreditorYear = true;
             }
+            for (let i = 0; i < THAI_MONTHS.length; i++) {
+              if (line.includes(THAI_MONTHS[i]) || line.includes(THAI_MONTH_ABBR[i])) {
+                creditorIdx = i;
+                break;
+              }
+            }
+          } else if (line.includes('ลูกหนี้')) {
+            for (let i = 0; i < THAI_MONTHS.length; i++) {
+              if (line.includes(THAI_MONTHS[i]) || line.includes(THAI_MONTH_ABBR[i])) {
+                detectedDebtorIdx = i;
+                break;
+              }
+            }
+          } else if (mYr4 && !hasCreditorYear) {
+            year = parseInt(mYr4[0], 10);
           }
         }
-        const debtorIdx = (creditorIdx + 11) % 12;
+
+        const debtorIdx = detectedDebtorIdx >= 0 ? detectedDebtorIdx : (creditorIdx + 11) % 12;
         return { debtorMonthIdx: debtorIdx, creditorMonthIdx: creditorIdx, year };
       }
 
@@ -733,15 +805,19 @@
       }
 
       function generateSQL() {
+        updatePeriodPreviewUI();
+
         const mode = getImportMode();
         const clearDemo = document.getElementById('opt-clear-demo').checked;
         const dIdx = Number(document.getElementById('next-debtor-month').value);
         const cIdx = Number(document.getElementById('next-creditor-month').value);
         const yr = Number(document.getElementById('next-year').value) || 2570;
+        const periodSummary = formatCrossYearLabel(dIdx, cIdx, yr);
 
         const sheetDebtorName = THAI_MONTHS[parsedSheetMeta.debtorMonthIdx] || THAI_MONTHS[dIdx];
         const sheetCreditorName = THAI_MONTHS[parsedSheetMeta.creditorMonthIdx] || THAI_MONTHS[cIdx];
         const sheetPeriodLabel = `${sheetCreditorName} ${parsedSheetMeta.year}`;
+        const sheetSummary = formatCrossYearLabel(parsedSheetMeta.debtorMonthIdx, parsedSheetMeta.creditorMonthIdx, parsedSheetMeta.year);
         const snapshotJson = JSON.stringify(parsedSnapshotRows);
 
         const lines = [];
@@ -753,7 +829,7 @@
           const arcLabel = `${arcCreditor} ${yr}`;
 
           lines.push('-- PDC WelfarePay — โหมดที่ 3: นำเข้าประวัติงวดย้อนหลัง (Archive Only)');
-          lines.push(`-- ชีตต้นทาง: ${currentSheetName || '-'} | งวด: ${arcLabel}`);
+          lines.push(`-- ชีตต้นทาง: ${currentSheetName || '-'} | งวด: ${periodSummary}`);
           lines.push('-- ปลอดภัย 100%: เพิ่มเฉพาะข้อมูลประวัติลงตาราง monthly_ledger_history ไม่กระทบยอดปัจจุบัน');
           lines.push('-- ============================================================================');
           lines.push('BEGIN;');
@@ -775,7 +851,7 @@
 
         if (mode === 'monthly_sync') {
           lines.push('-- PDC WelfarePay — โหมดที่ 2: อัปเดตยอดประจำเดือนจาก Excel (Monthly Sync)');
-          lines.push(`-- ชีตที่นำเข้า: ${sheetPeriodLabel} -> เลื่อนงวดระบบไปที่: ลูกหนี้ ${THAI_MONTHS[dIdx]} / เจ้าหนี้ ${THAI_MONTHS[cIdx]} พ.ศ. ${yr}`);
+          lines.push(`-- ชีตที่นำเข้า: ${sheetSummary} -> เลื่อนงวดระบบไปที่: ${periodSummary}`);
           lines.push('-- ปลอดภัย 100%: ไม่ทับรหัสผ่านสมาชิกเดิม ไม่ลบคำขอกู้ (loan_requests) และไม่ลบประวัติเก่า');
           lines.push('-- ============================================================================');
           lines.push('BEGIN;');
@@ -835,7 +911,7 @@
           lines.push(`  ${sqlStr(snapshotJson)}::jsonb, 'นำเข้ารายเดือนจาก Excel'`);
           lines.push(');');
           lines.push('');
-          lines.push('-- 4. เลื่อนงวดบัญชีระบบไปเดือนถัดไป');
+          lines.push('-- 4. เลื่อนงวดบัญชีระบบไปเดือนถัดไป (รองรับงวดคร่อมปีอัตโนมัติ)');
           lines.push(`INSERT INTO public.system_periods (id, debtor_month_index, creditor_month_index, year, status)`);
           lines.push(`VALUES ('current', ${dIdx}, ${cIdx}, ${yr}, 'open')`);
           lines.push(`ON CONFLICT (id) DO UPDATE SET debtor_month_index = EXCLUDED.debtor_month_index, creditor_month_index = EXCLUDED.creditor_month_index, year = EXCLUDED.year, status = 'open', prepared_by = '', approved_by = '', approved_at = '', updated_at = NOW();`);
@@ -846,7 +922,7 @@
         }
 
         lines.push('-- PDC WelfarePay — โหมดที่ 1: นำเข้าข้อมูลสมาชิกและยอดตั้งต้นครั้งแรก (Opening Balance)');
-        lines.push(`-- งวดตั้งต้นใหม่: ลูกหนี้ ${THAI_MONTHS[dIdx]} / เจ้าหนี้ ${THAI_MONTHS[cIdx]} พ.ศ. ${yr}`);
+        lines.push(`-- งวดตั้งต้นใหม่: ${periodSummary}`);
         lines.push(`-- จำนวนสมาชิก: ${parsedMembers.length} ท่าน | สัญญาเงินกู้คงเหลือ: ${parsedLoans.length} สัญญา`);
         lines.push('-- วิธีใช้งาน: คัดลอกทั้งหมดไปวางใน Supabase Dashboard > SQL Editor แล้วกด Run');
         lines.push('-- ============================================================================');
@@ -863,7 +939,7 @@
           lines.push('');
         }
 
-        lines.push('-- 2. ตั้งค่างวดบัญชีตั้งต้นในตาราง system_periods');
+        lines.push('-- 2. ตั้งค่างวดบัญชีตั้งต้นในตาราง system_periods (รองรับงวดคร่อมปีอัตโนมัติ)');
         lines.push(`INSERT INTO public.system_periods (id, debtor_month_index, creditor_month_index, year, status)`);
         lines.push(`VALUES ('current', ${dIdx}, ${cIdx}, ${yr}, 'open')`);
         lines.push(`ON CONFLICT (id) DO UPDATE SET debtor_month_index = EXCLUDED.debtor_month_index, creditor_month_index = EXCLUDED.creditor_month_index, year = EXCLUDED.year, status = 'open', prepared_by = '', approved_by = '', approved_at = '';`);
@@ -921,7 +997,10 @@
 
             let defaultSheet = workbook.SheetNames[0];
             if (names.length) {
-              const extractYr = (s) => { const m = String(s).match(/(\d{2})(?!\d)/); return m ? parseInt(m[1], 10) : 0; };
+              const extractYr = (s) => {
+                const m = String(s).match(/(\d{2})(?!\d)/g);
+                return m && m.length ? parseInt(m[m.length - 1], 10) : 0;
+              };
               defaultSheet = extractYr(names[0]) >= extractYr(names[names.length - 1]) ? names[0] : names[names.length - 1];
             }
             sel.value = defaultSheet;
@@ -950,8 +1029,8 @@
         document.getElementById('mode-safe-badge').classList.toggle('hidden', isInitial);
 
         const isArchive = mode === 'archive_only';
-        document.getElementById('lbl-debtor-month').textContent = isArchive ? 'งวดประวัติ (รอบลูกหนี้)' : 'งวดถัดไป (รอบลูกหนี้)';
-        document.getElementById('lbl-creditor-month').textContent = isArchive ? 'งวดประวัติ (รอบเจ้าหนี้)' : 'งวดถัดไป (รอบเจ้าหนี้)';
+        document.getElementById('lbl-debtor-month').textContent = isArchive ? 'งวดประวัติ (รอบลูกหนี้)' : 'งวดระบบ (รอบลูกหนี้)';
+        document.getElementById('lbl-creditor-month').textContent = isArchive ? 'งวดประวัติ (รอบเจ้าหนี้)' : 'งวดระบบ (รอบเจ้าหนี้)';
 
         if (workbook && currentSheetName) {
           if (isArchive) {
@@ -980,7 +1059,11 @@
           { id: 'l01', contractNo: 'CT-2569-001', memberId: 'm02', type: 'normal', principal: 84000, remaining: 84000, paidInstallments: 4, totalInstallments: 86, monthlyPrincipal: 1000, guarantorName: '' },
           { id: 'l02', contractNo: 'CT-2569-002', memberId: 'm03', type: 'normal', principal: 82400, remaining: 82400, paidInstallments: 1, totalInstallments: 42, monthlyPrincipal: 2000, guarantorName: 'นายธิภัทร สุวานิช' }
         ];
-        anomalies = ['โหมดตัวอย่าง — กรุณาลากไฟล์ "สวัสดิการ ปี66-67-68-69.xlsx" ของคุณมาวางด้านบนเพื่อดึงรายชื่อจริงครบทั้งหมด'];
+        parsedSheetMeta = { debtorMonthIdx: 10, creditorMonthIdx: 11, year: 2569 };
+        document.getElementById('next-debtor-month').value = '11';
+        document.getElementById('next-creditor-month').value = '0';
+        document.getElementById('next-year').value = '2570';
+        anomalies = ['โหมดตัวอย่าง (ตั้งค่างวดคร่อมปี ลูกหนี้ ธ.ค. 2569 / เจ้าหนี้ ม.ค. 2570) — กรุณาลากไฟล์ Excel จริงมาวางด้านบน'];
         document.getElementById('sheet-controls').classList.remove('hidden');
         document.getElementById('review-section').classList.remove('hidden');
         renderAllTables();
@@ -998,6 +1081,8 @@
         cSel.innerHTML = opts;
         dSel.value = '11';
         cSel.value = '0';
+        document.getElementById('next-year').value = '2570';
+        updatePeriodPreviewUI();
 
         const dz = document.getElementById('drop-zone');
         const fi = document.getElementById('file-input');
@@ -1016,7 +1101,9 @@
           r.addEventListener('change', updateImportModeUI);
         });
         ['next-debtor-month', 'next-creditor-month', 'next-year', 'opt-clear-demo'].forEach(id => {
-          document.getElementById(id).addEventListener('change', generateSQL);
+          const el = document.getElementById(id);
+          el.addEventListener('change', generateSQL);
+          el.addEventListener('input', generateSQL);
         });
 
         document.getElementById('btn-load-sample').addEventListener('click', loadSampleDemo);
