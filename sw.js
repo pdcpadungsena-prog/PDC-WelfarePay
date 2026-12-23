@@ -1,7 +1,9 @@
 /* ============================================================================
    PDC WelfarePay — Service Worker (PWA Shell Caching & Native Notifications)
    ตำแหน่งไฟล์: วางไว้ในโฟลเดอร์หลักชั้นเดียวกับ index.html และ manifest.json
-const CACHE_NAME = 'pdc-welfarepay-v7';
+   ============================================================================ */
+
+const CACHE_NAME = 'pdc-welfarepay-v8';
 const APP_SHELL_FILES = [
   './',
   './index.html',
@@ -27,7 +29,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// 2. ล้างแคชเวอร์ชันเก่าเมื่อมีการอัปเดต
+// 2. ล้างแคชเวอร์ชันเก่าทั้งหมดทันทีเมื่อมีการอัปเดต
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
@@ -98,8 +100,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: './icon.svg',
-      badge: './icon.svg',
+      icon: './icon-192.png',
+      badge: './icon-192.png',
       vibrate: [150, 80, 150],
       data: { url: payload.url }
     })
