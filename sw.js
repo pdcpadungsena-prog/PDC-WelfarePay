@@ -1,9 +1,7 @@
 /* ============================================================================
    PDC WelfarePay — Service Worker (PWA Shell Caching & Native Notifications)
    ตำแหน่งไฟล์: วางไว้ในโฟลเดอร์หลักชั้นเดียวกับ index.html และ manifest.json
-   ============================================================================ */
-
-const CACHE_NAME = 'pdc-welfarepay-v6';
+const CACHE_NAME = 'pdc-welfarepay-v7';
 const APP_SHELL_FILES = [
   './',
   './index.html',
@@ -14,15 +12,17 @@ const APP_SHELL_FILES = [
   './api.js',
   './a4-templates.js',
   './manifest.json',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png',
   './icon.svg'
 ];
 
-// 1. ติดตั้ง Service Worker และเก็บแคชโครงสร้างแอปหลัก
+// 1. ติดตั้ง Service Worker และเก็บแคชโครงสร้างแอปหลัก (แยกแคชทีละไฟล์เพื่อไม่ให้ล้มเหลวหากยังไม่ได้วางไฟล์ PNG)
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL_FILES))
-      .catch(() => {})
+      .then((cache) => Promise.allSettled(APP_SHELL_FILES.map((url) => cache.add(url))))
       .then(() => self.skipWaiting())
   );
 });
