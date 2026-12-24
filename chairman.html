@@ -878,14 +878,10 @@
                     <h3 class="text-base font-bold text-slate-900">${PDC.esc(m ? PDC.memberFullName(m) : `${f.prefix || ''}${f.fullNameOnly || ''}`)}</h3>
                     <div class="text-xs text-slate-500">ตำแหน่ง: ${PDC.esc(f.position || '-')} • ยื่นเมื่อ ${PDC.esc(req.createdAt)} • เพื่อ: ${PDC.esc(f.purpose || '-')}</div>
                   </div>
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-                    <div class="text-[10px] text-slate-400">ผู้ค้ำประกันตามคำขอ</div>
-                    <div class="font-bold text-slate-800">${PDC.esc(f.includeGuarantor ? (f.guarantorName || '-') : 'ไม่แนบผู้ค้ำ')}</div>
-                    ${hasOnlineG ? `
-                      <div class="text-[10px] ${gStatus === 'consented' ? 'text-emerald-700 font-semibold' : (gStatus === 'declined' ? 'text-rose-700 font-bold' : 'text-amber-700 font-semibold')}">
-                        ${gStatus === 'consented' ? `ลงนามออนไลน์แล้ว (${PDC.esc(req.guarantorDecidedAt || '-')})` : (gStatus === 'declined' ? 'ผู้ค้ำปฏิเสธการค้ำประกัน' : 'รอผู้ค้ำลงนามออนไลน์')}
-                      </div>
-                    ` : ''}
+                  <div class="text-right shrink-0">
+                    <div class="text-[11px] text-slate-400">วงเงินที่ขอกู้ (ยอดรวมสัญญา)</div>
+                    <div class="text-lg font-bold text-slate-900 tabular-nums">฿${PDC.fmt(f.loanAmount)} <span class="text-xs font-semibold text-bankBlue-700">(฿${PDC.fmt(eff)})</span></div>
+                    <div class="text-[11px] text-slate-500">ผ่อนต้น ฿${PDC.fmt(f.monthlyPrincipal)}/ด. • ${f.installments || '-'} งวด</div>
                   </div>
                 </div>
 
@@ -895,9 +891,14 @@
                     <div class="text-[10px] text-slate-400">เงินสะสมจริง / หนี้คงค้างเดิม</div>
                     <div class="font-bold text-slate-800 mt-0.5 tabular-nums">฿${PDC.fmt(liveSavings)} / ฿${PDC.fmt(liveDebt)}</div>
                   </div>
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-0.5">
                     <div class="text-[10px] text-slate-400">ผู้ค้ำประกันตามคำขอ</div>
-                    <div class="font-bold text-slate-800 mt-0.5">${PDC.esc(f.includeGuarantor ? (f.guarantorName || '-') : 'ไม่แนบผู้ค้ำ')}</div>
+                    <div class="font-bold text-slate-800">${PDC.esc(f.includeGuarantor ? (f.guarantorName || '-') : 'ไม่แนบผู้ค้ำ')}</div>
+                    ${hasOnlineG ? `
+                      <div class="text-[10px] ${gStatus === 'consented' ? 'text-emerald-700 font-semibold' : (gStatus === 'declined' ? 'text-rose-700 font-bold' : 'text-amber-700 font-semibold')}">
+                        ${gStatus === 'consented' ? `ลงนามออนไลน์แล้ว (${PDC.esc(req.guarantorDecidedAt || '-')})` : (gStatus === 'declined' ? 'ผู้ค้ำปฏิเสธการค้ำประกัน' : 'รอผู้ค้ำลงนามออนไลน์')}
+                      </div>
+                    ` : ''}
                   </div>
                   <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80">
                     <div class="text-[10px] text-amber-700 font-semibold">ผู้ตรวจบัญชี (${PDC.esc(req.adminVerifiedBy || 'เหรัญญิก')})</div>
@@ -928,50 +929,29 @@
               if (req) PDC_DOCS.printDocumentSet(mergeRequestFormData(req), req);
             });
           });
-        const gStatus = req.guarantorConsentStatus || 'not_required';
-        const hasOnlineG = gStatus !== 'not_required';
-        let guarantorAlertHTML = '';
-        if (gStatus === 'pending_guarantor') {
-          guarantorAlertHTML = `
-            <div class="mt-2 p-2.5 rounded-xl bg-amber-100/80 border border-amber-300 text-amber-950 text-[11px] leading-relaxed">
-              <strong>รอผู้ค้ำประกันลงนามออนไลน์:</strong> ${PDC.esc(f.guarantorName || '-')} ยังไม่ได้ยืนยันและลงลายมือชื่อผ่านบัญชีตนเอง
-            </div>
-          `;
-        } else if (gStatus === 'declined') {
-          guarantorAlertHTML = `
-            <div class="mt-2 p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-950 text-[11px] leading-relaxed">
-              <strong>ผู้ค้ำประกันปฏิเสธการค้ำประกัน:</strong> ${PDC.esc(f.guarantorName || '-')} ปฏิเสธเมื่อ ${PDC.esc(req.guarantorDecidedAt || '-')}
-              ${req.guarantorNote ? `<br/>เหตุผล: ${PDC.esc(req.guarantorNote)}` : ''}
-            </div>
-          `;
-        } else if (gStatus === 'consented') {
-          guarantorAlertHTML = `
-            <div class="mt-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-[11px] leading-relaxed">
-              <strong>ผู้ค้ำประกันลงนามยินยอมออนไลน์แล้ว</strong> เมื่อ ${PDC.esc(req.guarantorDecidedAt || '-')} (ลายเซ็นประทับบนแผ่น 3 อัตโนมัติ)
-              ${req.guarantorNote ? `<br/>หมายเหตุผู้ค้ำ: ${PDC.esc(req.guarantorNote)}` : ''}
-            </div>
-          `;
         }
 
-        document.getElementById('dm-financial-summary').innerHTML = `
-          <div class="font-bold text-slate-900 flex items-center justify-between">
-            <span>สรุปบัญชีจริงของผู้กู้</span>
-            ${PDC.getStatusBadgeHTML(req.status)}
-          </div>
-          <div class="space-y-1.5 pt-1 text-xs">
-            <div class="flex justify-between"><span class="text-slate-600">เงินสะสมจริงปัจจุบัน</span><strong class="text-bankBlue-700 tabular-nums">฿${PDC.fmt(liveSavings)}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-600">หนี้คงค้างเดิม (${liveLoans.length} สัญญา)</span><strong class="text-slate-800 tabular-nums">฿${PDC.fmt(liveDebt)}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-600">วงเงินที่ขอกู้รอบนี้</span><strong class="text-bankPink-700 tabular-nums">+฿${PDC.fmt(f.loanAmount)}</strong></div>
-            <div class="flex justify-between pt-1.5 border-t border-bankBlue-200"><span class="font-semibold text-slate-800">เงินต้นสัญญาใหม่ (${f.installments} งวด)</span><strong class="text-slate-900 tabular-nums">฿${PDC.fmt(eff)}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-600">สถานะสุทธิหลังอนุมัติ</span><strong class="${projectedNet >= 0 ? 'text-emerald-700' : 'text-rose-600'} tabular-nums">${projectedNet >= 0 ? '+' : ''}฿${PDC.fmt(projectedNet)}</strong></div>
-            <div class="flex flex-wrap items-center justify-between gap-1 pt-1 border-t border-bankBlue-200">
-              <span class="text-slate-600">ผู้ค้ำประกัน</span>
-              <strong class="text-slate-800">${PDC.esc(f.includeGuarantor ? (f.guarantorName || '-') : 'ไม่แนบผู้ค้ำ')}</strong>
-            </div>
-            ${hasOnlineG ? `<div class="flex items-center justify-between"><span class="text-slate-600">สถานะผู้ค้ำออนไลน์</span>${PDC.getGuarantorConsentBadgeHTML(gStatus)}</div>` : ''}
-          </div>
-          ${guarantorAlertHTML}
-        `;
+        // แสดงรายการที่อยู่ระหว่างเหรัญญิกตรวจสอบบัญชี (ยังไม่ถึงขั้นประธาน)
+        const waitingAdmin = state.requests.filter(r => r.status === 'pending_admin');
+        const waitBox = document.getElementById('waiting-admin-box');
+        waitBox.classList.toggle('hidden', waitingAdmin.length === 0);
+        if (waitingAdmin.length) {
+          document.getElementById('waiting-admin-count').textContent = `${waitingAdmin.length} รายการ`;
+          document.getElementById('waiting-admin-list').innerHTML = waitingAdmin.map(req => {
+            const f = req.formData || {};
+            const m = state.members.find(x => x.id === req.memberId);
+            const hasOnlineG = req.guarantorConsentStatus && req.guarantorConsentStatus !== 'not_required';
+            return `
+              <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono font-bold text-bankBlue-700">${PDC.esc(req.id)}</span>
+                  <strong class="text-slate-800">${PDC.esc(m ? PDC.memberFullName(m) : `${f.prefix || ''}${f.fullNameOnly || ''}`)}</strong>
+                  <span class="badge-pill badge-pink text-[10px]">${PDC.esc(PDC.getLoanTypeLabel(f.loanType))}</span>
+                  ${hasOnlineG ? PDC.getGuarantorConsentBadgeHTML(req.guarantorConsentStatus) : ''}
+                </div>
+                <div class="font-bold text-slate-800 tabular-nums">฿${PDC.fmt(f.loanAmount)} <span class="font-normal text-slate-500">(${f.installments || '-'} งวด)</span></div>
+              </div>
+            `;
           }).join('');
         }
       }
@@ -1039,6 +1019,31 @@
         }
         updateStartModeCardsUI();
 
+        const gStatus = req.guarantorConsentStatus || 'not_required';
+        const hasOnlineG = gStatus !== 'not_required';
+        let guarantorAlertHTML = '';
+        if (gStatus === 'pending_guarantor') {
+          guarantorAlertHTML = `
+            <div class="mt-2 p-2.5 rounded-xl bg-amber-100/80 border border-amber-300 text-amber-950 text-[11px] leading-relaxed">
+              <strong>รอผู้ค้ำประกันลงนามออนไลน์:</strong> ${PDC.esc(f.guarantorName || '-')} ยังไม่ได้ยืนยันและลงลายมือชื่อผ่านบัญชีตนเอง
+            </div>
+          `;
+        } else if (gStatus === 'declined') {
+          guarantorAlertHTML = `
+            <div class="mt-2 p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-950 text-[11px] leading-relaxed">
+              <strong>ผู้ค้ำประกันปฏิเสธการค้ำประกัน:</strong> ${PDC.esc(f.guarantorName || '-')} ปฏิเสธเมื่อ ${PDC.esc(req.guarantorDecidedAt || '-')}
+              ${req.guarantorNote ? `<br/>เหตุผล: ${PDC.esc(req.guarantorNote)}` : ''}
+            </div>
+          `;
+        } else if (gStatus === 'consented') {
+          guarantorAlertHTML = `
+            <div class="mt-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-[11px] leading-relaxed">
+              <strong>ผู้ค้ำประกันลงนามยินยอมออนไลน์แล้ว</strong> เมื่อ ${PDC.esc(req.guarantorDecidedAt || '-')} (ลายเซ็นประทับบนแผ่น 3 อัตโนมัติ)
+              ${req.guarantorNote ? `<br/>หมายเหตุผู้ค้ำ: ${PDC.esc(req.guarantorNote)}` : ''}
+            </div>
+          `;
+        }
+
         document.getElementById('dm-financial-summary').innerHTML = `
           <div class="font-bold text-slate-900 flex items-center justify-between">
             <span>สรุปบัญชีจริงของผู้กู้</span>
@@ -1050,7 +1055,13 @@
             <div class="flex justify-between"><span class="text-slate-600">วงเงินที่ขอกู้รอบนี้</span><strong class="text-bankPink-700 tabular-nums">+฿${PDC.fmt(f.loanAmount)}</strong></div>
             <div class="flex justify-between pt-1.5 border-t border-bankBlue-200"><span class="font-semibold text-slate-800">เงินต้นสัญญาใหม่ (${f.installments} งวด)</span><strong class="text-slate-900 tabular-nums">฿${PDC.fmt(eff)}</strong></div>
             <div class="flex justify-between"><span class="text-slate-600">สถานะสุทธิหลังอนุมัติ</span><strong class="${projectedNet >= 0 ? 'text-emerald-700' : 'text-rose-600'} tabular-nums">${projectedNet >= 0 ? '+' : ''}฿${PDC.fmt(projectedNet)}</strong></div>
+            <div class="flex flex-wrap items-center justify-between gap-1 pt-1 border-t border-bankBlue-200">
+              <span class="text-slate-600">ผู้ค้ำประกัน</span>
+              <strong class="text-slate-800">${PDC.esc(f.includeGuarantor ? (f.guarantorName || '-') : 'ไม่แนบผู้ค้ำ')}</strong>
+            </div>
+            ${hasOnlineG ? `<div class="flex items-center justify-between"><span class="text-slate-600">สถานะผู้ค้ำออนไลน์</span>${PDC.getGuarantorConsentBadgeHTML(gStatus)}</div>` : ''}
           </div>
+          ${guarantorAlertHTML}
         `;
 
         document.getElementById('dm-admin-opinion').innerHTML = `
