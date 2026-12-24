@@ -522,7 +522,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-print-ledger" class="btn-outline text-xs">
               <i data-lucide="printer" class="w-4 h-4"></i>
-              <span>พิมพ์รายงาน 16 ช่อง</span>
+              <span>พิมพ์รายงาน 16 ช่อง (A4 แนวนอน)</span>
             </button>
             <button type="button" id="btn-export-csv" class="btn-outline text-xs">
               <i data-lucide="download" class="w-4 h-4"></i>
@@ -762,7 +762,7 @@
     </section>
 
     <!-- =======================================================================
-         TAB 7: CLOSED PERIOD HISTORY & 1-CLICK UNDO (ประวัติงวดที่ปิดแล้ว)
+         TAB 7: CLOSED PERIOD HISTORY, ARCHIVE VIEWER & 1-CLICK UNDO (ประวัติงวดที่ปิดแล้ว)
     ======================================================================= -->
     <section id="tab-history" class="admin-tab-panel hidden space-y-4">
       <div class="kpi-card p-5 sm:p-6 space-y-4">
@@ -770,9 +770,9 @@
           <div>
             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="archive" class="w-5 h-5 text-bankBlue-600"></i>
-              <span>ประวัติงวดบัญชีที่ปิดงวดแล้ว &amp; ระบบย้อนกลับ (1-Click Undo)</span>
+              <span>ประวัติงวดบัญชีที่ปิดงวดแล้ว — ดูตารางย้อนหลัง / พิมพ์ซ้ำ / ย้อนกลับ (Undo)</span>
             </h2>
-            <p class="text-xs text-slate-600 mt-0.5">สรุปยอดรับชำระเงินต้น ดอกเบี้ยรับ 1% และยอดส่งเงินสะสมย้อนหลัง พร้อมปุ่มย้อนกลับสำหรับงวดล่าสุดกรณีเผลอกดปิดงวดพลาด</p>
+            <p class="text-xs text-slate-600 mt-0.5">เรียกดูตาราง 16 คอลัมน์รายบุคคล สั่งพิมพ์รายงาน A4 แนวนอนซ้ำ หรือส่งออก Excel/CSV ย้อนหลังได้ทุกงวดที่ปิดแล้ว</p>
           </div>
         </div>
 
@@ -792,7 +792,7 @@
         </div>
 
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
-          <table class="w-full text-xs text-left min-w-[880px]">
+          <table class="w-full text-xs text-left min-w-[1020px]">
             <thead class="bg-slate-100 text-slate-800 border-b border-slate-200">
               <tr>
                 <th class="p-3.5">งวดประจำเดือน</th>
@@ -802,7 +802,7 @@
                 <th class="p-3.5 text-right">รับเงินสะสม</th>
                 <th class="p-3.5 text-right">รวมรับชำระสุทธิ</th>
                 <th class="p-3.5">ผู้ปิดงวด / วัน-เวลา</th>
-                <th class="p-3.5 text-center">สถานะ / ย้อนกลับ</th>
+                <th class="p-3.5 text-center">เรียกดู / พิมพ์ซ้ำ / ย้อนกลับ</th>
               </tr>
             </thead>
             <tbody id="admin-history-tbody" class="divide-y divide-slate-200 tabular-nums bg-white"></tbody>
@@ -1436,6 +1436,75 @@
     </div>
   </div>
 
+  <!-- =========================================================================
+       MODAL 8: ดูตารางบัญชีคุม 16 คอลัมน์ย้อนหลัง (Closed Period Snapshot Viewer)
+  ========================================================================= -->
+  <div id="history-snapshot-modal" class="modal-overlay hidden no-print">
+    <div class="modal-panel max-w-6xl">
+      <div class="px-5 py-4 hero-gradient text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="archive" class="w-5 h-5"></i>
+          <div>
+            <h3 id="hsm-title" class="font-bold text-base">สำเนาตารางบัญชีคุม 16 คอลัมน์ย้อนหลัง</h3>
+            <div id="hsm-sub" class="text-xs text-sky-100">-</div>
+          </div>
+        </div>
+        <button type="button" id="btn-close-hsm" class="p-1.5 rounded-xl hover:bg-white/20">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 custom-scrollbar">
+        <!-- แถบปุ่มพิมพ์ซ้ำ / ส่งออก CSV + สรุปยอด 4 ช่อง -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="hsm-status-pill"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-hsm-csv" class="btn-outline py-1.5 px-3.5 text-xs">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>ส่งออก Excel / CSV</span>
+            </button>
+            <button type="button" id="btn-hsm-print" class="btn-blue py-1.5 px-3.5 text-xs">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>พิมพ์รายงาน 16 ช่อง (A4 แนวนอน)</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="hsm-summary-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+
+        <!-- ตาราง 16 คอลัมน์ย้อนหลัง -->
+        <div class="ledger-scroll-box max-h-[55vh] custom-scrollbar">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th rowspan="2" class="ledger-sticky-col-1 bg-slate-100 text-slate-800">ที่</th>
+                <th rowspan="2" class="ledger-sticky-col-2 bg-slate-100 text-slate-800 text-left min-w-[165px]">ชื่อ - สกุล</th>
+                <th colspan="7" class="bg-sky-100 text-sky-950">ลูกหนี้ (เงินกู้สวัสดิการ)</th>
+                <th colspan="3" class="bg-pink-100 text-pink-950">เจ้าหนี้ (เงินสะสม)</th>
+                <th rowspan="2" class="bg-indigo-100 text-indigo-950">สถานะสุทธิ<br/>9=(8-5)</th>
+                <th rowspan="2" class="bg-emerald-100 text-emerald-950">รวมชำระสุทธิ<br/>10=(4+7)</th>
+              </tr>
+              <tr>
+                <th class="bg-sky-50 text-sky-900">ประเภท</th>
+                <th class="bg-sky-50 text-sky-900">ต้นยกมา (1)</th>
+                <th class="bg-sky-50 text-sky-900">งวดที่</th>
+                <th class="bg-sky-50 text-sky-900">ชำระต้น (2)</th>
+                <th class="bg-sky-50 text-sky-900">ดอก 1% (3)</th>
+                <th class="bg-sky-50 text-sky-900">รวมหนี้ (4)</th>
+                <th class="bg-sky-50 text-sky-900">ต้นยกไป (5)</th>
+                <th class="bg-pink-50 text-pink-900">สะสมยกมา (6)</th>
+                <th class="bg-pink-50 text-pink-900">ส่งเดือนนี้ (7)</th>
+                <th class="bg-pink-50 text-pink-900">สะสมยกไป (8)</th>
+              </tr>
+            </thead>
+            <tbody id="hsm-tbody"></tbody>
+            <tfoot id="hsm-tfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- พื้นที่สั่งพิมพ์ A4 แยกหน้าพอดีอัตโนมัติ -->
   <div id="print-root"></div>
 
@@ -1444,7 +1513,7 @@
   <script src="a4-templates.js"></script>
 
   <!-- =========================================================================
-       SUPER ADMIN / TREASURER PORTAL CONTROLLER (COMPLETE 100% + 3-LAYER SAFEGUARDS)
+       SUPER ADMIN / TREASURER PORTAL CONTROLLER (COMPLETE 100% + ARCHIVE VIEWER)
   ========================================================================= -->
   <script>
     (function () {
@@ -1472,11 +1541,31 @@
         auditSearch: '',
         reviewReqId: null,
         reviewDocTab: '1',
+        historyModalId: null,
         a4DocTab: '1',
         a4Zoom: 0.74,
         a4Initialized: false,
         a4Form: {}
       };
+
+      function getReportPrintOptions() {
+        return {
+          collegeName: state.systemSettings?.collegeName || PDC_DOCS.DEFAULT_COLLEGE_NAME,
+          chairmanName: state.systemSettings?.chairmanDisplayName || PDC_DOCS.DEFAULT_CHAIRMAN_NAME,
+          treasurerName: state.user ? PDC.memberFullName(state.user) : ''
+        };
+      }
+
+      // ผสานลายมือชื่อที่ผู้ค้ำประกันลงนามออนไลน์เข้ากับข้อมูลเอกสาร A4 อัตโนมัติ
+      function mergeRequestFormData(req) {
+        const base = req?.formData || {};
+        const gSig = req?.guarantorSigData || base.guarantorSigData || '';
+        return {
+          ...base,
+          guarantorSigData: gSig,
+          showDigitalSig: gSig ? true : (base.showDigitalSig !== false)
+        };
+      }
 
       // -----------------------------------------------------------------------
       // 1. INITIALIZATION & AUTH GUARD
@@ -1617,12 +1706,14 @@
           pendEl.innerHTML = pendingReqs.slice(0, 5).map(req => {
             const f = req.formData || {};
             const m = state.members.find(x => x.id === req.memberId);
+            const hasOnlineG = req.guarantorConsentStatus && req.guarantorConsentStatus !== 'not_required';
             return `
               <div class="p-4 rounded-2xl border border-amber-200 bg-amber-50/40 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <span class="font-mono font-bold text-xs text-bankBlue-700">${PDC.esc(req.id)}</span>
                     <span class="badge-pill badge-pink">${PDC.esc(PDC.getLoanTypeLabel(f.loanType))}</span>
+                    ${hasOnlineG ? PDC.getGuarantorConsentBadgeHTML(req.guarantorConsentStatus) : ''}
                   </div>
                   <div class="text-sm font-bold text-slate-900 mt-0.5">${PDC.esc(m ? PDC.memberFullName(m) : f.fullNameOnly)}</div>
                   <div class="text-xs text-slate-600">ขอกู้ ฿${PDC.fmt(f.loanAmount)} • ผ่อน ${f.installments} งวด • ยื่นเมื่อ ${PDC.esc(req.createdAt)}</div>
@@ -1694,6 +1785,8 @@
           const isPendingAdmin = req.status === 'pending_admin';
           const canReopen = req.status === 'pending_chairman' || req.status === 'rejected' || req.status === 'cancelled';
           const canCancel = req.status === 'pending_admin' || req.status === 'pending_chairman';
+          const hasOnlineG = req.guarantorConsentStatus && req.guarantorConsentStatus !== 'not_required';
+          const gStatus = req.guarantorConsentStatus || 'not_required';
 
           return `
             <div class="p-4 sm:p-5 rounded-2xl border ${isPendingAdmin ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-white'} space-y-3">
@@ -1703,9 +1796,17 @@
                     <span class="font-mono font-bold text-sm text-bankBlue-700">${PDC.esc(req.id)}</span>
                     <span class="badge-pill badge-pink">${PDC.esc(PDC.getLoanTypeLabel(f.loanType))}</span>
                     ${PDC.getStatusBadgeHTML(req.status)}
+                    ${hasOnlineG ? PDC.getGuarantorConsentBadgeHTML(gStatus) : ''}
                   </div>
                   <div class="text-base font-bold text-slate-900">${PDC.esc(m ? PDC.memberFullName(m) : `${f.prefix || ''}${f.fullNameOnly || ''}`)}</div>
                   <div class="text-xs text-slate-600">ยื่นเมื่อ: ${PDC.esc(req.createdAt)} • เพื่อ: ${PDC.esc(f.purpose || '-')}</div>
+                  ${f.includeGuarantor && f.guarantorName ? `
+                    <div class="text-xs text-slate-600">
+                      ผู้ค้ำประกัน: <strong>${PDC.esc(f.guarantorName)}</strong>
+                      ${req.guarantorDecidedAt ? ` (${gStatus === 'consented' ? 'ลงนามยินยอมเมื่อ' : 'ปฏิเสธเมื่อ'} ${PDC.esc(req.guarantorDecidedAt)})` : ''}
+                    </div>
+                  ` : ''}
+                  ${req.guarantorNote ? `<div class="text-xs ${gStatus === 'declined' ? 'text-rose-700' : 'text-emerald-700'}"><strong>ข้อความจากผู้ค้ำประกัน:</strong> ${PDC.esc(req.guarantorNote)}</div>` : ''}
                   ${req.adminNote ? `<div class="text-xs text-slate-700"><strong>บันทึกเหรัญญิก:</strong> ${PDC.esc(req.adminNote)}</div>` : ''}
                   ${req.chairmanNote ? `<div class="text-xs text-bankBlue-700"><strong>ความเห็นประธาน:</strong> ${PDC.esc(req.chairmanNote)}</div>` : ''}
                 </div>
@@ -1751,7 +1852,7 @@
         listEl.querySelectorAll('[data-req-print]').forEach(btn => {
           btn.addEventListener('click', () => {
             const req = state.requests.find(r => r.id === btn.dataset.reqPrint);
-            if (req) PDC_DOCS.printDocumentSet(req.formData, req);
+            if (req) PDC_DOCS.printDocumentSet(mergeRequestFormData(req), req);
           });
         });
         listEl.querySelectorAll('[data-req-manage]').forEach(btn => {
@@ -1806,6 +1907,31 @@
         document.getElementById('rm-sub').textContent = `${m ? PDC.memberFullName(m) : f.fullNameOnly} • ${PDC.getLoanTypeLabel(f.loanType)} • ยื่นเมื่อ ${req.createdAt}`;
         document.getElementById('rm-doc-tab-3').classList.toggle('hidden', !f.includeGuarantor);
 
+        const gStatus = req.guarantorConsentStatus || 'not_required';
+        const hasOnlineG = gStatus !== 'not_required';
+        let guarantorAlertHTML = '';
+        if (gStatus === 'pending_guarantor') {
+          guarantorAlertHTML = `
+            <div class="mt-2.5 p-2.5 rounded-xl bg-amber-100/80 border border-amber-300 text-amber-950 text-[11px] leading-relaxed">
+              <strong>รอผู้ค้ำประกันยืนยันออนไลน์:</strong> ${PDC.esc(f.guarantorName || '-')} ยังไม่ได้เข้าสู่ระบบเพื่อลงลายเซ็นยินยอมบนหนังสือสัญญาค้ำประกัน (แผ่น 3)
+            </div>
+          `;
+        } else if (gStatus === 'declined') {
+          guarantorAlertHTML = `
+            <div class="mt-2.5 p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-950 text-[11px] leading-relaxed">
+              <strong>ผู้ค้ำประกันปฏิเสธการค้ำประกัน:</strong> ${PDC.esc(f.guarantorName || '-')} ปฏิเสธเมื่อ ${PDC.esc(req.guarantorDecidedAt || '-')}
+              ${req.guarantorNote ? `<br/>เหตุผล: ${PDC.esc(req.guarantorNote)}` : ''}
+            </div>
+          `;
+        } else if (gStatus === 'consented') {
+          guarantorAlertHTML = `
+            <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-[11px] leading-relaxed">
+              <strong>ผู้ค้ำประกันลงนามยินยอมออนไลน์แล้ว</strong> เมื่อ ${PDC.esc(req.guarantorDecidedAt || '-')} (ลายเซ็นปรากฏบนแผ่นที่ 3 อัตโนมัติ)
+              ${req.guarantorNote ? `<br/>หมายเหตุ: ${PDC.esc(req.guarantorNote)}` : ''}
+            </div>
+          `;
+        }
+
         document.getElementById('rm-account-check').innerHTML = `
           <div class="font-bold text-slate-900 flex items-center justify-between">
             <span>เทียบยอดบัญชีจริงในระบบ</span>
@@ -1816,8 +1942,13 @@
             <div class="flex justify-between"><span class="text-slate-600">หนี้คงค้างเดิม (${liveLoans.length} สัญญา)</span><strong class="text-slate-900 tabular-nums">฿${PDC.fmt(liveDebt)}</strong></div>
             <div class="flex justify-between"><span class="text-slate-600">วงเงินที่ขอกู้รอบนี้</span><strong class="text-bankPink-700 tabular-nums">+฿${PDC.fmt(f.loanAmount)}</strong></div>
             <div class="flex justify-between pt-1.5 border-t border-bankBlue-200"><span class="font-bold text-slate-800">ยอดรวมตามสัญญาใหม่</span><strong class="text-slate-900 tabular-nums">฿${PDC.fmt(eff)} (${f.installments} งวด)</strong></div>
-            <div class="flex justify-between"><span class="text-slate-600">ผู้ค้ำประกัน</span><strong class="text-slate-800">${PDC.esc(f.includeGuarantor ? (f.guarantorName || '-') : 'ไม่แนบผู้ค้ำ')}</strong></div>
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="text-slate-600">ผู้ค้ำประกัน</span>
+              <strong class="text-slate-800">${PDC.esc(f.includeGuarantor ? (f.guarantorName || '-') : 'ไม่แนบผู้ค้ำ')}</strong>
+            </div>
+            ${hasOnlineG ? `<div class="flex items-center justify-between"><span class="text-slate-600">การยินยอมออนไลน์</span>${PDC.getGuarantorConsentBadgeHTML(gStatus)}</div>` : ''}
           </div>
+          ${guarantorAlertHTML}
         `;
 
         const canVerify = req.status === 'pending_admin';
@@ -1861,11 +1992,11 @@
           previewMeta.committeeDecision = document.getElementById('rm-decision').value;
           previewMeta.adminVerifiedBy = PDC.memberFullName(state.user);
         }
-
+        const mergedForm = mergeRequestFormData(req);
         let html = '';
-        if (state.reviewDocTab === '1') html = PDC_DOCS.buildDoc1HTML(req.formData, previewMeta);
-        else if (state.reviewDocTab === '2') html = PDC_DOCS.buildDoc2HTML(req.formData, previewMeta);
-        else html = PDC_DOCS.buildDoc3HTML(req.formData, previewMeta);
+        if (state.reviewDocTab === '1') html = PDC_DOCS.buildDoc1HTML(mergedForm, previewMeta);
+        else if (state.reviewDocTab === '2') html = PDC_DOCS.buildDoc2HTML(mergedForm, previewMeta);
+        else html = PDC_DOCS.buildDoc3HTML(mergedForm, previewMeta);
 
         document.getElementById('rm-a4-viewport').innerHTML = PDC_DOCS.wrapScaledA4(html, 0.70);
       }
@@ -2195,9 +2326,9 @@
         PDC.showGlobalLoader(true, 'กำลังสร้างจุดสำรอง ปิดงวด และยกยอดข้ามเดือน...');
         try {
           const snapshot = rows.map(r => ({
-            no: r.no, name: PDC.memberFullName(r.member), type: r.loanType,
-            pBF: r.pBF, inst: r.inst, pPaid: r.pPaid, interest: r.interest,
-            pCF: r.pCF, sBF: r.sBF, sPaid: r.sPaid, sCF: r.sCF, netPayable: r.netPayable
+            no: r.no, isPrimary: r.isPrimary, name: PDC.memberFullName(r.member), type: r.loanType,
+            pBF: r.pBF, inst: r.inst, pPaid: r.pPaid, interest: r.interest, debtPay: r.debtPay,
+            pCF: r.pCF, sBF: r.sBF, sPaid: r.sPaid, sCF: r.sCF, statusNet: r.statusNet, netPayable: r.netPayable
           }));
           const res = await PDC.api.adminRolloverPeriod(snapshot);
           if (!res || !res.ok) {
@@ -2542,7 +2673,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // 7. TAB 7: CLOSED PERIOD HISTORY & 1-CLICK UNDO RENDERER
+      // 7. TAB 7: CLOSED PERIOD HISTORY, ARCHIVE MODAL & 1-CLICK UNDO RENDERER
       // -----------------------------------------------------------------------
       function promptUndoRollover(historyItem) {
         if (!historyItem) return;
@@ -2570,6 +2701,93 @@
         });
       }
 
+      function openHistorySnapshotModal(historyId) {
+        const h = state.ledgerHistory.find(x => String(x.id) === String(historyId));
+        if (!h) return;
+        state.historyModalId = h.id;
+
+        const { rows, totals } = PDC_DOCS.normalizeHistorySnapshot(h);
+        const dIdx = PDC.THAI_MONTHS.indexOf(h.debtorMonth);
+        const cIdx = PDC.THAI_MONTHS.indexOf(h.creditorMonth);
+        const dYr = dIdx > cIdx && cIdx >= 0 ? Number(h.year) - 1 : Number(h.year);
+
+        document.getElementById('hsm-title').textContent = `สำเนาตารางบัญชีคุม 16 คอลัมน์ — งวด ${h.periodLabel}`;
+        document.getElementById('hsm-sub').textContent =
+          `ลูกหนี้: ${h.debtorMonth} ${dYr} | เจ้าหนี้: ${h.creditorMonth} ${h.year} • ปิดงวดโดย ${h.closedBy || '-'} เมื่อ ${h.closedAt || '-'}`;
+
+        document.getElementById('hsm-status-pill').innerHTML = h.isReverted
+          ? `<span class="badge-pill badge-rose">ย้อนกลับแล้วโดย ${PDC.esc(h.revertedBy || '-')} (${PDC.esc(h.revertedAt || '-')})</span>`
+          : `<span class="badge-pill badge-emerald">ปิดงวดสมบูรณ์ (${rows.length} แถว)</span>`;
+
+        document.getElementById('hsm-summary-strip').innerHTML = `
+          <div class="p-3 rounded-2xl bg-bankBlue-50 border border-bankBlue-200">
+            <div class="text-[11px] text-slate-600">รับชำระเงินต้นรวม (ช่อง 2)</div>
+            <div class="text-base font-bold text-bankBlue-700 tabular-nums">฿${PDC.fmt(totals.pPaid, 2)}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-bankPink-50 border border-bankPink-200">
+            <div class="text-[11px] text-slate-600">รับดอกเบี้ย 1% รวม (ช่อง 3)</div>
+            <div class="text-base font-bold text-bankPink-700 tabular-nums">฿${PDC.fmt(totals.interest, 2)}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
+            <div class="text-[11px] text-slate-600">ส่งเงินสะสมรวม (ช่อง 7)</div>
+            <div class="text-base font-bold text-indigo-700 tabular-nums">฿${PDC.fmt(totals.sPaid, 2)}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[11px] text-emerald-800 font-bold">รวมรับชำระสุทธิ (ช่อง 10)</div>
+            <div class="text-base font-bold text-emerald-700 tabular-nums">฿${PDC.fmt(totals.netPayable, 2)}</div>
+          </div>
+        `;
+
+        const tbody = document.getElementById('hsm-tbody');
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="14" class="p-8 text-center text-slate-500">ไม่พบรายละเอียดรายบุคคลในสำเนางวดนี้ (มีเฉพาะยอดสรุประดับงวด)</td></tr>`;
+        } else {
+          tbody.innerHTML = rows.map(r => {
+            const isEmg = String(r.loanType || '').includes('ฉุกเฉิน');
+            return `
+              <tr class="${isEmg ? 'bg-pink-50/30' : 'bg-white'}">
+                <td class="ledger-sticky-col-1 text-center font-semibold text-slate-600">${PDC.esc(r.no)}</td>
+                <td class="ledger-sticky-col-2 font-bold text-slate-900">${PDC.esc(r.displayName)}</td>
+                <td class="text-center">
+                  ${r.loanType && r.loanType !== '—' ? `<span class="badge-pill ${isEmg ? 'badge-pink' : 'badge-blue'}">${PDC.esc(r.loanType)}</span>` : '<span class="text-slate-400">—</span>'}
+                </td>
+                <td class="text-right text-slate-800">${r.pBF ? PDC.fmt(r.pBF) : '—'}</td>
+                <td class="text-center font-mono text-slate-700">${PDC.esc(r.inst)}</td>
+                <td class="text-right font-semibold text-bankBlue-700">${r.pPaid ? PDC.fmt(r.pPaid) : '—'}</td>
+                <td class="text-right text-slate-800">${r.interest ? PDC.fmt(r.interest, 2) : '—'}</td>
+                <td class="text-right font-bold text-bankBlue-700">${r.debtPay ? PDC.fmt(r.debtPay, 2) : '—'}</td>
+                <td class="text-right text-slate-900">${r.pCF ? PDC.fmt(r.pCF) : '—'}</td>
+                <td class="text-right text-slate-800">${r.isPrimary ? PDC.fmt(r.sBF) : ''}</td>
+                <td class="text-right font-semibold text-bankPink-700">${r.isPrimary ? PDC.fmt(r.sPaid) : ''}</td>
+                <td class="text-right font-bold text-bankPink-700">${r.isPrimary ? PDC.fmt(r.sCF) : ''}</td>
+                <td class="text-right font-bold ${r.statusNet < 0 ? 'text-rose-600' : 'text-emerald-700'}">${PDC.fmt(r.statusNet)}</td>
+                <td class="text-right font-bold text-slate-900 bg-emerald-50/60">${PDC.fmt(r.netPayable, 2)}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        document.getElementById('hsm-tfoot').innerHTML = `
+          <tr>
+            <td colspan="3" class="text-center text-slate-900">รวมทั้งสิ้น (${rows.length} แถว)</td>
+            <td class="text-right">${PDC.fmt(totals.pBF)}</td>
+            <td></td>
+            <td class="text-right text-bankBlue-700">${PDC.fmt(totals.pPaid)}</td>
+            <td class="text-right text-bankPink-700">${PDC.fmt(totals.interest, 2)}</td>
+            <td class="text-right text-bankBlue-700">${PDC.fmt(totals.debtPay, 2)}</td>
+            <td class="text-right">${PDC.fmt(totals.pCF)}</td>
+            <td class="text-right">${PDC.fmt(totals.sBF)}</td>
+            <td class="text-right text-bankPink-700">${PDC.fmt(totals.sPaid)}</td>
+            <td class="text-right text-bankPink-700">${PDC.fmt(totals.sCF)}</td>
+            <td class="text-right ${totals.statusNet < 0 ? 'text-rose-600' : 'text-emerald-700'}">${PDC.fmt(totals.statusNet)}</td>
+            <td class="text-right text-emerald-800 bg-emerald-100/80">${PDC.fmt(totals.netPayable, 2)}</td>
+          </tr>
+        `;
+
+        document.getElementById('history-snapshot-modal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
       function renderHistoryTab() {
         const tbody = document.getElementById('admin-history-tbody');
         const latestUndoable = state.ledgerHistory.find(h => !h.isReverted && h.hasRollbackSnapshot) || null;
@@ -2590,38 +2808,63 @@
           const cIdx = PDC.THAI_MONTHS.indexOf(h.creditorMonth);
           const dYr = dIdx > cIdx && cIdx >= 0 ? Number(h.year) - 1 : Number(h.year);
           const isUndoableRow = latestUndoable && latestUndoable.id === h.id;
-
-          let actionCell = '<span class="badge-pill badge-emerald">ปิดงวดสมบูรณ์</span>';
-          if (h.isReverted) {
-            actionCell = `
-              <div class="inline-flex flex-col items-center gap-0.5">
-                <span class="badge-pill badge-rose">ย้อนกลับแล้ว</span>
-                <span class="text-[10px] text-slate-500">${PDC.esc(h.revertedBy || '')} ${PDC.esc(h.revertedAt || '')}</span>
-              </div>
-            `;
-          } else if (isUndoableRow) {
-            actionCell = `
-              <button type="button" data-undo-history="${h.id}" class="btn-danger py-1 px-2.5 text-xs">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                <span>ย้อนกลับ (Undo)</span>
-              </button>
-            `;
-          }
+          const hasRows = Array.isArray(h.snapshotRows) && h.snapshotRows.length > 0;
 
           return `
-            <tr class="hover:bg-slate-50 ${h.isReverted ? 'opacity-60 bg-slate-50/70' : ''}">
-              <td class="p-3.5 font-bold ${h.isReverted ? 'line-through text-slate-500' : 'text-bankBlue-700'}">${PDC.esc(h.periodLabel)}</td>
+            <tr class="hover:bg-slate-50 ${h.isReverted ? 'opacity-65 bg-slate-50/70' : ''}">
+              <td class="p-3.5">
+                <div class="font-bold ${h.isReverted ? 'line-through text-slate-500' : 'text-bankBlue-700'}">${PDC.esc(h.periodLabel)}</div>
+                ${h.isReverted ? `<div class="text-[10px] text-rose-600 font-semibold">ย้อนกลับแล้ว (${PDC.esc(h.revertedBy || '-')})</div>` : ''}
+              </td>
               <td class="p-3.5 text-slate-700">ลูกหนี้: ${PDC.esc(h.debtorMonth)} ${dYr} / เจ้าหนี้: ${PDC.esc(h.creditorMonth)} ${PDC.esc(h.year)}</td>
               <td class="p-3.5 text-right font-semibold text-slate-900">฿${PDC.fmt(h.totalPrincipalPaid, 2)}</td>
               <td class="p-3.5 text-right font-semibold text-bankPink-700">฿${PDC.fmt(h.totalInterestPaid, 2)}</td>
               <td class="p-3.5 text-right font-semibold text-bankBlue-700">฿${PDC.fmt(h.totalSavingsPaid, 2)}</td>
               <td class="p-3.5 text-right font-bold text-emerald-700">฿${PDC.fmt(h.totalNetPayable, 2)}</td>
               <td class="p-3.5 text-slate-600 text-xs">${PDC.esc(h.closedBy || '-')} • ${PDC.esc(h.closedAt)}</td>
-              <td class="p-3.5 text-center">${actionCell}</td>
+              <td class="p-3.5 text-center">
+                <div class="inline-flex flex-wrap items-center justify-center gap-1.5">
+                  <button type="button" data-hist-view="${h.id}" class="btn-outline py-1 px-2.5 text-xs" title="เปิดดูตาราง 16 คอลัมน์ย้อนหลัง">
+                    <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
+                    <span>ดูตาราง</span>
+                  </button>
+                  <button type="button" data-hist-print="${h.id}" class="btn-blue py-1 px-2.5 text-xs" title="พิมพ์รายงาน 16 ช่อง (A4 แนวนอน)">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                    <span>พิมพ์</span>
+                  </button>
+                  ${hasRows ? `
+                    <button type="button" data-hist-csv="${h.id}" class="btn-outline py-1 px-2 text-xs" title="ส่งออก Excel / CSV ย้อนหลัง">
+                      <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                      <span>CSV</span>
+                    </button>
+                  ` : ''}
+                  ${isUndoableRow ? `
+                    <button type="button" data-undo-history="${h.id}" class="btn-danger py-1 px-2.5 text-xs" title="ย้อนกลับงวดล่าสุดนี้">
+                      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                      <span>Undo</span>
+                    </button>
+                  ` : ''}
+                </div>
+              </td>
             </tr>
           `;
         }).join('');
 
+        tbody.querySelectorAll('[data-hist-view]').forEach(btn => {
+          btn.addEventListener('click', () => openHistorySnapshotModal(btn.dataset.histView));
+        });
+        tbody.querySelectorAll('[data-hist-print]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const h = state.ledgerHistory.find(x => String(x.id) === String(btn.dataset.histPrint));
+            if (h) PDC_DOCS.printHistoricalLedgerReport(h, getReportPrintOptions());
+          });
+        });
+        tbody.querySelectorAll('[data-hist-csv]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const h = state.ledgerHistory.find(x => String(x.id) === String(btn.dataset.histCsv));
+            if (h) PDC_DOCS.exportHistoricalSnapshotCSV(h);
+          });
+        });
         tbody.querySelectorAll('[data-undo-history]').forEach(btn => {
           btn.addEventListener('click', () => {
             const h = state.ledgerHistory.find(x => String(x.id) === String(btn.dataset.undoHistory));
@@ -3009,7 +3252,7 @@
             previewMeta.committeeDecision = document.getElementById('rm-decision').value;
             previewMeta.adminVerifiedBy = PDC.memberFullName(state.user);
           }
-          PDC_DOCS.printDocumentSet(req.formData, previewMeta);
+          PDC_DOCS.printDocumentSet(mergeRequestFormData(req), previewMeta);
         });
         document.getElementById('btn-rm-submit').addEventListener('click', async () => {
           const reqId = state.reviewReqId;
@@ -3040,7 +3283,7 @@
         // Ledger Actions
         document.getElementById('btn-print-ledger').addEventListener('click', () => {
           const { rows, totals } = PDC.computeLedger(state.members, state.loans);
-          PDC_DOCS.printMonthlyLedgerReport(rows, totals, state.period, state.loans, state.members);
+          PDC_DOCS.printMonthlyLedgerReport(rows, totals, state.period, state.loans, state.members, getReportPrintOptions());
         });
         document.getElementById('btn-export-csv').addEventListener('click', () => {
           const { rows, totals } = PDC.computeLedger(state.members, state.loans);
@@ -3073,10 +3316,21 @@
         document.getElementById('btn-cancel-rcm').addEventListener('click', () => document.getElementById('rollover-checklist-modal').classList.add('hidden'));
         document.getElementById('btn-confirm-rcm').addEventListener('click', executeRolloverConfirmed);
 
-        // History Banner Undo Button
+        // History Banner Undo Button & History Snapshot Modal Events
         document.getElementById('btn-banner-undo-rollover').addEventListener('click', () => {
           const latestUndoable = state.ledgerHistory.find(h => !h.isReverted && h.hasRollbackSnapshot);
           if (latestUndoable) promptUndoRollover(latestUndoable);
+        });
+        document.getElementById('btn-close-hsm').addEventListener('click', () => {
+          document.getElementById('history-snapshot-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-hsm-print').addEventListener('click', () => {
+          const h = state.ledgerHistory.find(x => String(x.id) === String(state.historyModalId));
+          if (h) PDC_DOCS.printHistoricalLedgerReport(h, getReportPrintOptions());
+        });
+        document.getElementById('btn-hsm-csv').addEventListener('click', () => {
+          const h = state.ledgerHistory.find(x => String(x.id) === String(state.historyModalId));
+          if (h) PDC_DOCS.exportHistoricalSnapshotCSV(h);
         });
 
         // Member Search & Add/Edit Modal
