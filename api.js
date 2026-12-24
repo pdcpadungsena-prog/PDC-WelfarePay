@@ -6,10 +6,11 @@
    ส่วนประกอบภายในไฟล์:
    1. Supabase Configuration & Client Initialization (Publishable Key Only)
    2. Secure Session Token Management (sessionStorage + Auto-Logout 30 นาที)
-   3. Secure RPC Caller & Error Interceptor (รองรับครบทั้ง 29 RPCs ใน supabase_schema.sql)
+   3. Secure RPC Caller & Error Interceptor (รองรับครบทั้ง 30 RPCs ใน supabase_schema.sql)
       - อัปเกรด adminUpdateLedger รองรับโหมดเฉพาะเดือนนี้ / เปลี่ยนถาวร / คืนค่ายอดประจำ
       - เพิ่ม adminUndoRollover (ย้อนกลับการปิดงวดล่าสุด 1-Click Undo)
       - อัปเกรด chairmanDecideRequest รองรับเลือกงวดเริ่มหักชำระ (งวดนี้ / งวดเดือนหน้า)
+      - เพิ่ม guarantorConsent (ผู้ค้ำประกันยืนยันและลงลายเซ็นออนไลน์ผ่านบัญชีตนเอง)
    4. Role-Based Route Guard (ป้องกันการเปิดหน้าข้ามบทบาท member / admin / chairman)
    5. Shared Domain Formatters (รองรับงวดคร่อมปีอัตโนมัติ) & 16-Column Ledger Engine (รองรับ Override & Scheduled)
    6. Reusable Banking UI Helpers, First-Login Setup, Auto-Update PWA & Notification Center
@@ -134,7 +135,7 @@
   }
 
   // ==========================================================================
-  // 3. SECURE RPC CALLER (เชื่อมตรงกับฟังก์ชันทั้ง 29 ตัวใน supabase_schema.sql)
+  // 3. SECURE RPC CALLER (เชื่อมตรงกับฟังก์ชันทั้ง 30 ตัวใน supabase_schema.sql)
   // ==========================================================================
   async function callRpc(fnName, params = {}, options = {}) {
     const { requireToken = true, silentAuthError = false } = options;
@@ -297,6 +298,19 @@
 
   async function cancelLoanRequest(reqId) {
     return callRpc('rpc_cancel_loan_request', { p_req_id: reqId });
+  }
+
+  /**
+   * ผู้ค้ำประกันกดยืนยันยินยอมพร้อมลงลายเซ็นดิจิทัล หรือปฏิเสธการค้ำประกันผ่านบัญชีตนเอง
+   * decision: 'consent' | 'decline'
+   */
+  async function guarantorConsent(reqId, decision, sigData = '', note = '') {
+    return callRpc('rpc_guarantor_consent', {
+      p_req_id: reqId,
+      p_decision: decision === 'decline' ? 'decline' : 'consent',
+      p_sig_data: sigData || '',
+      p_note: note || ''
+    });
   }
 
   // --- 3.3 Admin / Treasurer RPCs ---
@@ -573,6 +587,17 @@
       cancelled: ['ยกเลิกคำขอแล้ว', 'badge-pill badge-slate']
     };
     const [label, cls] = map[status] || [status || '-', 'badge-pill badge-slate'];
+    return `<span class="${cls}">${esc(label)}</span>`;
+  }
+
+  function getGuarantorConsentBadgeHTML(status) {
+    const map = {
+      pending_guarantor: ['รอผู้ค้ำยืนยันออนไลน์', 'badge-pill badge-amber'],
+      consented: ['ผู้ค้ำลงนามยินยอมแล้ว', 'badge-pill badge-emerald'],
+      declined: ['ผู้ค้ำปฏิเสธการค้ำ', 'badge-pill badge-rose'],
+      not_required: ['ไม่ต้องยืนยันออนไลน์', 'badge-pill badge-slate']
+    };
+    const [label, cls] = map[status] || ['—', 'badge-pill badge-slate'];
     return `<span class="${cls}">${esc(label)}</span>`;
   }
 
@@ -1503,7 +1528,7 @@
     getRolePage,
     requireAuth,
 
-    // RPC API Methods (ครบทั้ง 29 ฟังก์ชัน)
+    // RPC API Methods (ครบทั้ง 30 ฟังก์ชัน รวม Guarantor E-Consent)
     api: {
       healthCheck,
       getPublicConfig,
@@ -1517,6 +1542,7 @@
       updateMemberProfile,
       submitLoanRequest,
       cancelLoanRequest,
+      guarantorConsent,
       adminVerifyRequest,
       adminUpsertMember,
       adminReviewRegistration,
@@ -1546,6 +1572,7 @@
     getLoanTypeLabel,
     getLoanStatusBadgeHTML,
     getStatusBadgeHTML,
+    getGuarantorConsentBadgeHTML,
     getPeriodStatusBadgeHTML,
     getTxTypeMeta,
     computeLedger,
