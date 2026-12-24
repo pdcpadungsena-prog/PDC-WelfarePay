@@ -69,12 +69,12 @@
   <div id="toast-container" class="no-print fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
   <!-- =========================================================================
-       TOP MEMBER PORTAL HEADER (สะอาด ไม่มีแถบเมนูซ้ำซ้อนด้านบน)
+       TOP MEMBER PORTAL HEADER (โครงสร้างเดิม ไม่มีแถบเมนูซ้ำซ้อนด้านบน)
   ========================================================================= -->
   <header class="no-print sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <!-- Brand (คลิกกลับหน้าหลักได้เสมอ) -->
-      <button type="button" id="btn-brand-home" class="flex items-center gap-3 min-w-0 text-left group">
+      <button type="button" id="btn-brand-home" data-tab="dashboard" class="flex items-center gap-3 min-w-0 text-left group">
         <div class="w-11 h-11 rounded-2xl hero-gradient flex items-center justify-center text-white shadow-md shrink-0 group-hover:scale-[1.03] transition">
           <i data-lucide="landmark" class="w-5 h-5"></i>
         </div>
@@ -101,13 +101,20 @@
           <span class="hidden lg:inline">เปลี่ยนรหัสผ่าน</span>
         </button>
 
-        <div class="hidden sm:flex items-center gap-2.5 bg-slate-100 border border-slate-200 rounded-2xl px-3.5 py-1.5">
-          <div id="header-avatar" class="w-8 h-8 rounded-full blue-gradient text-white flex items-center justify-center text-sm font-bold">ส</div>
+        <!-- ปุ่มเปิดข้อมูลส่วนตัวสำหรับจอมือถือ -->
+        <button type="button" data-goto-tab="profile" class="sm:hidden p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50 text-indigo-700 transition" title="ข้อมูลส่วนตัว">
+          <i data-lucide="user-cog" class="w-4 h-4"></i>
+        </button>
+
+        <!-- แถบชื่อสมาชิก (คลิกเข้าหน้าข้อมูลส่วนตัวได้ทันที) -->
+        <button type="button" data-tab="profile" data-goto-tab="profile" class="hidden sm:flex items-center gap-2.5 bg-slate-100 hover:bg-bankBlue-50 border border-slate-200 hover:border-bankBlue-300 rounded-2xl px-3.5 py-1.5 text-left transition" title="คลิกเพื่อแก้ไขข้อมูลส่วนตัวและที่อยู่ตามสัญญา">
+          <div id="header-avatar" class="w-8 h-8 rounded-full blue-gradient text-white flex items-center justify-center text-sm font-bold shrink-0">ส</div>
           <div class="leading-tight">
             <div id="header-user-name" class="text-sm font-bold text-slate-900">-</div>
             <div id="header-user-pos" class="text-xs text-slate-600">ครูผู้สอน</div>
           </div>
-        </div>
+          <i data-lucide="settings-2" class="w-3.5 h-3.5 text-slate-400 ml-0.5"></i>
+        </button>
 
         <button type="button" id="btn-logout" class="px-3.5 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-1.5 transition">
           <i data-lucide="log-out" class="w-4 h-4"></i>
@@ -129,16 +136,16 @@
   </div>
 
   <!-- =========================================================================
-       MAIN MEMBER PORTAL CONTENT (5 VIEWS)
+       MAIN MEMBER PORTAL CONTENT (5 VIEWS — คงดีไซน์หน้าหลักเดิม 100%)
   ========================================================================= -->
   <main class="no-print flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
 
     <!-- =======================================================================
-         TAB 1: MEMBER DASHBOARD (หน้าหลักบัญชีสมาชิก)
+         TAB 1: MEMBER DASHBOARD (หน้าหลักบัญชีสมาชิก — โครงสร้างเดิมเป๊ะ 100%)
     ======================================================================= -->
     <section id="tab-dashboard" class="member-tab-panel space-y-6">
 
-      <!-- กล่องแจ้งเตือนด่วน: คำขอให้ฉันเป็นผู้ค้ำประกัน (รอยืนยัน & ลงนามออนไลน์) -->
+      <!-- กล่องแจ้งเตือนด่วน: คำขอให้ฉันเป็นผู้ค้ำประกัน (ซ่อนอัตโนมัติหากไม่มีรายการรอยืนยัน) -->
       <div id="guarantor-pending-banner" class="hidden kpi-card p-5 border-2 border-bankPink-300 bg-gradient-to-r from-amber-50 via-pink-50/70 to-white space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
@@ -155,33 +162,9 @@
         <div id="guarantor-pending-banner-list" class="space-y-3"></div>
       </div>
 
-      <!-- แบนเนอร์แจ้งระยะเวลาเปิดรับคำขอกู้ประจำเดือน (กำหนดโดยแอดมิน/เหรัญญิก) -->
-      <div id="member-loan-window-banner" class="kpi-card p-4 sm:p-5 border-l-4 border-l-bankBlue-600 bg-white flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-start gap-3">
-          <div id="mw-icon-wrap" class="w-11 h-11 rounded-2xl bg-bankBlue-100 text-bankBlue-700 flex items-center justify-center shrink-0">
-            <i id="mw-icon" data-lucide="calendar-range" class="w-5 h-5"></i>
-          </div>
-          <div class="space-y-0.5 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-sm text-slate-900">ระยะเวลาเปิดรับคำขอกู้ประจำเดือน</span>
-              <span id="mw-status-badge" class="badge-pill badge-emerald">กำลังตรวจสอบ...</span>
-            </div>
-            <div id="mw-range-text" class="font-semibold text-slate-700">-</div>
-            <div id="mw-note-text" class="text-slate-600 leading-relaxed">-</div>
-          </div>
-        </div>
-        <div class="text-right shrink-0 space-y-1">
-          <div id="mw-today-label" class="text-[11px] font-semibold text-slate-500">-</div>
-          <button type="button" id="btn-mw-goto-apply" data-goto-tab="apply" class="btn-blue py-1.5 px-3.5 text-xs">
-            <i data-lucide="file-signature" class="w-3.5 h-3.5"></i>
-            <span id="mw-btn-text">ยื่นคำขอกู้เลย</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Top Row: Credit/Loan Hero Card + Personal Limit (80%) + Monthly Installment Bill -->
+      <!-- ROW 1 (เหมือนหน้าหลักเดิม 100%): ซ้าย 7 คอลัมน์ = การ์ดบัญชี + ปุ่มลัด 4 ช่อง | ขวา 5 คอลัมน์ = บิลชำระประจำเดือน -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Virtual Credit & Savings Account Card + 80% Limit Card + Quick Tiles (7 Cols) -->
+        <!-- Virtual Credit & Savings Account Card + 4 Quick Tiles (7 Cols) -->
         <div class="lg:col-span-7 space-y-4">
           <div class="bank-passbook-card p-6 sm:p-7">
             <div class="relative z-10 flex items-start justify-between gap-3">
@@ -205,14 +188,19 @@
               <div id="card-savings" class="text-3xl sm:text-4xl font-bold text-white tabular-nums tracking-tight mt-0.5">฿0</div>
             </div>
 
-            <div class="relative z-10 grid grid-cols-2 gap-3 mt-5">
+            <!-- 3 ช่องสรุปบนการ์ด: หนี้คงเหลือ | สถานะสุทธิ | วงเงินส่วนตัวที่กู้ได้ (80%) -->
+            <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-5">
               <div class="credit-glass-box p-3.5">
-                <div class="text-[11px] text-sky-100">หนี้เงินกู้คงเหลือทั้งหมด</div>
-                <div id="card-debt" class="text-lg sm:text-xl font-bold text-white tabular-nums mt-0.5">฿0</div>
+                <div class="text-[11px] text-sky-100">หนี้เงินกู้คงเหลือ</div>
+                <div id="card-debt" class="text-lg font-bold text-white tabular-nums mt-0.5">฿0</div>
               </div>
               <div class="credit-glass-box p-3.5">
                 <div class="text-[11px] text-sky-100">สถานะสุทธิ (สะสม &minus; หนี้)</div>
-                <div id="card-net-status" class="text-lg sm:text-xl font-bold text-white tabular-nums mt-0.5">฿0</div>
+                <div id="card-net-status" class="text-lg font-bold text-white tabular-nums mt-0.5">฿0</div>
+              </div>
+              <div class="credit-glass-box p-3.5 !bg-white/15 !border-amber-200/50">
+                <div class="text-[11px] text-amber-100 font-semibold">วงเงินที่กู้ได้ (<span id="card-pl-pct">80</span>%)</div>
+                <div id="card-borrowable-limit" class="text-lg font-bold text-amber-200 tabular-nums mt-0.5">฿0</div>
               </div>
             </div>
 
@@ -222,60 +210,9 @@
             </div>
           </div>
 
-          <!-- การ์ดแสดงวงเงินส่วนตัวที่สามารถกู้ได้ (80% ของเงินสะสมคงเหลือหลังหักหนี้รอบก่อนหน้า) -->
-          <div id="personal-loan-limit-card" class="kpi-card p-5 border-l-4 border-l-indigo-600 bg-gradient-to-r from-indigo-50/75 via-white to-sky-50/70 space-y-3.5">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div class="flex items-start gap-3">
-                <div class="w-11 h-11 rounded-2xl indigo-gradient text-white flex items-center justify-center shadow-sm shrink-0">
-                  <i data-lucide="badge-percent" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <h3 class="font-bold text-sm sm:text-base text-slate-900">
-                      วงเงินส่วนตัวที่สามารถกู้ได้ (<span id="pl-pct-title">80</span>%)
-                    </h3>
-                    <span id="pl-policy-badge" class="badge-pill badge-indigo">คำนวณจากเงินสะสมคงเหลือ</span>
-                  </div>
-                  <p class="text-xs text-slate-600 mt-0.5">
-                    คิดจาก <span id="pl-pct-desc">80</span>% ของยอดเงินสะสมที่เหลือหลังหักยอดหนี้คงค้างจากการกู้รอบก่อนหน้า
-                  </p>
-                </div>
-              </div>
-
-              <div class="text-right">
-                <div class="text-[11px] font-semibold text-slate-500">วงเงินกู้ส่วนตัวคงเหลือ</div>
-                <div id="pl-borrowable-amount" class="text-2xl sm:text-3xl font-bold text-indigo-700 tabular-nums leading-tight">฿0</div>
-              </div>
-            </div>
-
-            <!-- รายละเอียดสูตรคำนวณ 3 ช่อง -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-              <div class="p-3 rounded-xl bg-white border border-slate-200/80">
-                <div class="text-[11px] text-slate-500">1. ยอดเงินสะสมปัจจุบัน</div>
-                <div id="pl-savings-val" class="font-bold text-bankBlue-700 tabular-nums mt-0.5">฿0</div>
-              </div>
-              <div class="p-3 rounded-xl bg-white border border-slate-200/80">
-                <div class="text-[11px] text-slate-500">2. หัก หนี้คงค้างรอบก่อนหน้า</div>
-                <div id="pl-debt-val" class="font-bold text-bankPink-700 tabular-nums mt-0.5">-฿0</div>
-              </div>
-              <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
-                <div class="text-[11px] text-indigo-800 font-semibold">3. เงินสะสมคงเหลือสุทธิ</div>
-                <div id="pl-remaining-val" class="font-bold text-indigo-900 tabular-nums mt-0.5">฿0</div>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-              <div id="pl-formula-note" class="text-slate-600">สูตร: (เงินสะสม &minus; หนี้เดิม) &times; 80%</div>
-              <button type="button" id="btn-use-personal-limit-dash" class="btn-outline py-1.5 px-3.5 text-xs border-indigo-300 text-indigo-700 hover:bg-indigo-50">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span>ใช้วงเงินนี้ยื่นกู้เลย</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Quick Actions (5 Loan App Feature Tiles — รวมทุกเมนูไว้ที่หน้าหลักจุดเดียว) -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            <button type="button" id="btn-quick-topup" class="quick-action-tile">
+          <!-- Quick Actions (4 ช่องขนาดพอดีตาเหมือนหน้าหลักเดิมเป๊ะ) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button type="button" id="btn-quick-topup" data-tab="apply" class="quick-action-tile">
               <div class="w-11 h-11 rounded-2xl hero-gradient text-white flex items-center justify-center shadow-sm">
                 <i data-lucide="file-signature" class="w-5 h-5"></i>
               </div>
@@ -289,7 +226,7 @@
               <span class="text-xs font-bold text-slate-800 text-center">ยื่นกู้ฉุกเฉิน</span>
             </button>
 
-            <button type="button" data-goto-tab="requests" class="quick-action-tile relative">
+            <button type="button" data-tab="requests" data-goto-tab="requests" class="quick-action-tile relative">
               <span id="tile-req-badge" class="hidden absolute top-2 right-2 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">0</span>
               <div class="w-11 h-11 rounded-2xl blue-gradient text-white flex items-center justify-center shadow-sm">
                 <i data-lucide="clock" class="w-5 h-5"></i>
@@ -297,18 +234,11 @@
               <span class="text-xs font-bold text-slate-800 text-center">ติดตามคำขอกู้</span>
             </button>
 
-            <button type="button" data-goto-tab="passbook" class="quick-action-tile">
+            <button type="button" data-tab="passbook" data-goto-tab="passbook" class="quick-action-tile">
               <div class="w-11 h-11 rounded-2xl emerald-gradient text-white flex items-center justify-center shadow-sm">
                 <i data-lucide="book-open" class="w-5 h-5"></i>
               </div>
               <span class="text-xs font-bold text-slate-800 text-center">สมุดเงินสะสม</span>
-            </button>
-
-            <button type="button" data-goto-tab="profile" class="quick-action-tile col-span-2 sm:col-span-1">
-              <div class="w-11 h-11 rounded-2xl indigo-gradient text-white flex items-center justify-center shadow-sm">
-                <i data-lucide="user-cog" class="w-5 h-5"></i>
-              </div>
-              <span class="text-xs font-bold text-slate-800 text-center">ข้อมูลส่วนตัว</span>
             </button>
           </div>
         </div>
@@ -348,7 +278,73 @@
         </div>
       </div>
 
-      <!-- แจ้งเตือนสัญญาใหม่ที่อนุมัติแล้วรอเริ่มหักงวดเดือนถัดไป (Scheduled) -->
+      <!-- ROW 2 (แถบฟีเจอร์ใหม่แบบกะทัดรัด 7:5 ไม่รบกวนสัดส่วนหน้าหลักเดิม): วงเงินส่วนตัว 80% + ระยะเวลายื่นกู้ประจำเดือน -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- ซ้าย (7 Cols): รายละเอียดการคำนวณวงเงินส่วนตัวที่สามารถกู้ได้ (80%) -->
+        <div class="lg:col-span-7 kpi-card p-4 sm:p-5 border-l-4 border-l-indigo-600 bg-white flex flex-col justify-between gap-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                <i data-lucide="badge-percent" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-bold text-sm text-slate-900">
+                    สิทธิ์วงเงินส่วนตัวที่สามารถกู้ได้ (<span id="pl-pct-title">80</span>% ของเงินสะสมคงเหลือ)
+                  </h3>
+                  <span id="pl-policy-badge" class="badge-pill badge-indigo text-[10px]">80%</span>
+                </div>
+                <p id="pl-formula-note" class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                  สูตร: (เงินสะสมปัจจุบัน &minus; หนี้คงค้างรอบก่อนหน้า) &times; 80%
+                </p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] font-semibold text-slate-500">กู้ได้สูงสุด</div>
+              <div id="pl-borrowable-amount" class="text-xl font-bold text-indigo-700 tabular-nums">฿0</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-700 tabular-nums">
+              <span>สะสม: <strong id="pl-savings-val" class="text-bankBlue-700">฿0</strong></span>
+              <span>หักหนี้เดิม: <strong id="pl-debt-val" class="text-bankPink-700">฿0</strong></span>
+              <span>คงเหลือสุทธิ: <strong id="pl-remaining-val" class="text-indigo-800">฿0</strong></span>
+            </div>
+            <button type="button" id="btn-use-personal-limit-dash" class="btn-outline py-1 px-3 text-xs border-indigo-300 text-indigo-700 hover:bg-indigo-50 shrink-0">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>ใช้วงเงินนี้ยื่นกู้</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ขวา (5 Cols): แจ้งระยะเวลาเปิดรับคำขอกู้ประจำเดือน (กำหนดโดยแอดมิน) -->
+        <div id="member-loan-window-banner" class="lg:col-span-5 kpi-card p-4 sm:p-5 border-l-4 border-l-emerald-500 bg-white flex flex-col justify-between gap-2.5">
+          <div class="flex items-start gap-3">
+            <div id="mw-icon-wrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <i id="mw-icon" data-lucide="calendar-check-2" class="w-5 h-5"></i>
+            </div>
+            <div class="space-y-1 min-w-0 flex-1 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="font-bold text-sm text-slate-900">ระยะเวลายื่นกู้ประจำเดือน</span>
+                <span id="mw-status-badge" class="badge-pill badge-emerald text-[10px]">กำลังตรวจสอบ...</span>
+              </div>
+              <div id="mw-range-text" class="font-semibold text-slate-800">-</div>
+              <div id="mw-note-text" class="text-[11px] text-slate-600 leading-relaxed">-</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+            <span id="mw-today-label">-</span>
+            <button type="button" id="btn-mw-goto-apply" data-goto-tab="apply" class="font-bold text-bankBlue-700 hover:underline inline-flex items-center gap-1">
+              <span id="mw-btn-text">ไปหน้ายื่นคำขอกู้</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- แจ้งเตือนสัญญาใหม่ที่อนุมัติแล้วรอเริ่มหักงวดเดือนถัดไป (Scheduled — ซ่อนอัตโนมัติหากไม่มี) -->
       <div id="member-scheduled-box" class="hidden kpi-card p-5 border-l-4 border-l-indigo-500 bg-indigo-50/60 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="font-bold text-sm sm:text-base text-indigo-950 flex items-center gap-2">
@@ -360,7 +356,7 @@
         <div id="member-scheduled-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
       </div>
 
-      <!-- Active Loan Contracts + Active Guarantees -->
+      <!-- ROW ล่าง (เหมือนหน้าหลักเดิม 100%): Active Loan Contracts (7 Cols) + Active Guarantees (5 Cols) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Active Loans (7 Cols) -->
         <div class="lg:col-span-7 kpi-card p-6 space-y-4">
@@ -987,7 +983,7 @@
   <script src="a4-templates.js"></script>
 
   <!-- =========================================================================
-       MEMBER PORTAL CONTROLLER (COMPLETE 100% — ALL FEATURES INTEGRATED)
+       MEMBER PORTAL CONTROLLER (COMPLETE 100% — ALL ORIGINAL + NEW FEATURES)
   ========================================================================= -->
   <script>
     (function () {
@@ -1131,7 +1127,7 @@
         const u = state.user;
         if (!u) return;
 
-        // 1) แบนเนอร์ระยะเวลาเปิดรับคำขอกู้ประจำเดือน
+        // 1) แถบแจ้งระยะเวลาเปิดรับคำขอกู้ประจำเดือน (Row 2 ขวา)
         const winInfo = PDC.getLoanWindowStatus(state.systemSettings);
         const banner = document.getElementById('member-loan-window-banner');
         const iconWrap = document.getElementById('mw-icon-wrap');
@@ -1140,46 +1136,46 @@
         const rangeTxt = document.getElementById('mw-range-text');
         const noteTxt = document.getElementById('mw-note-text');
         const todayLbl = document.getElementById('mw-today-label');
-        const btnApply = document.getElementById('btn-mw-goto-apply');
         const btnText = document.getElementById('mw-btn-text');
 
         if (banner && iconWrap && badge) {
           if (!winInfo.enabled || winInfo.isOpen) {
-            banner.className = 'kpi-card p-4 sm:p-5 border-l-4 border-l-emerald-500 bg-gradient-to-r from-emerald-50/70 via-white to-sky-50/60 flex flex-wrap items-center justify-between gap-3';
-            iconWrap.className = 'w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0';
+            banner.className = 'lg:col-span-5 kpi-card p-4 sm:p-5 border-l-4 border-l-emerald-500 bg-white flex flex-col justify-between gap-2.5';
+            iconWrap.className = 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0';
             if (iconEl) iconEl.setAttribute('data-lucide', 'calendar-check-2');
-            badge.className = 'badge-pill badge-emerald';
-            if (btnApply) btnApply.className = 'btn-blue py-1.5 px-3.5 text-xs';
-            if (btnText) btnText.textContent = 'ยื่นคำขอกู้เลย';
+            badge.className = 'badge-pill badge-emerald text-[10px]';
+            if (btnText) btnText.textContent = 'ไปหน้ายื่นคำขอกู้';
           } else if (winInfo.blockOutside) {
-            banner.className = 'kpi-card p-4 sm:p-5 border-l-4 border-l-rose-500 bg-rose-50/60 flex flex-wrap items-center justify-between gap-3';
-            iconWrap.className = 'w-11 h-11 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0';
+            banner.className = 'lg:col-span-5 kpi-card p-4 sm:p-5 border-l-4 border-l-rose-500 bg-rose-50/40 flex flex-col justify-between gap-2.5';
+            iconWrap.className = 'w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0';
             if (iconEl) iconEl.setAttribute('data-lucide', 'calendar-x-2');
-            badge.className = 'badge-pill badge-rose';
-            if (btnApply) btnApply.className = 'btn-outline py-1.5 px-3.5 text-xs';
+            badge.className = 'badge-pill badge-rose text-[10px]';
             if (btnText) btnText.textContent = 'ทดลองคำนวณ / ดู A4';
           } else {
-            banner.className = 'kpi-card p-4 sm:p-5 border-l-4 border-l-amber-500 bg-amber-50/60 flex flex-wrap items-center justify-between gap-3';
-            iconWrap.className = 'w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
+            banner.className = 'lg:col-span-5 kpi-card p-4 sm:p-5 border-l-4 border-l-amber-500 bg-amber-50/40 flex flex-col justify-between gap-2.5';
+            iconWrap.className = 'w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
             if (iconEl) iconEl.setAttribute('data-lucide', 'calendar-clock');
-            badge.className = 'badge-pill badge-amber';
-            if (btnApply) btnApply.className = 'btn-blue py-1.5 px-3.5 text-xs';
-            if (btnText) btnText.textContent = 'ยื่นคำขอกู้เลย';
+            badge.className = 'badge-pill badge-amber text-[10px]';
+            if (btnText) btnText.textContent = 'ไปหน้ายื่นคำขอกู้';
           }
 
           badge.textContent = winInfo.statusText;
-          if (rangeTxt) rangeTxt.textContent = `กำหนดการยื่นกู้: ${winInfo.rangeLabel}`;
+          if (rangeTxt) rangeTxt.textContent = `กำหนดการ: ${winInfo.rangeLabel}`;
           if (noteTxt) noteTxt.textContent = winInfo.note;
           if (todayLbl) todayLbl.textContent = `วันนี้: ${winInfo.todayLabel}`;
         }
 
-        // 2) การ์ดวงเงินส่วนตัวที่สามารถกู้ได้ (80% ของเงินสะสมคงเหลือหลังหักหนี้รอบก่อนหน้า)
+        // 2) วงเงินส่วนตัวที่สามารถกู้ได้ (80% ของเงินสะสมคงเหลือหลังหักหนี้รอบก่อนหน้า) ทั้งบนการ์ดหลักและแถบสรุป Row 2 ซ้าย
         const lim = PDC.computePersonalLoanLimit(u, state.loans, state.systemSettings);
         const mask = (v) => (state.hideBalance ? '฿ ••••••' : `฿${PDC.fmt(v)}`);
         const maskMinus = (v) => (state.hideBalance ? '-฿ ••••••' : (v > 0 ? `-฿${PDC.fmt(v)}` : '฿0'));
 
+        const cardPlPct = document.getElementById('card-pl-pct');
+        const cardLimitEl = document.getElementById('card-borrowable-limit');
+        if (cardPlPct) cardPlPct.textContent = lim.limitPercent;
+        if (cardLimitEl) cardLimitEl.textContent = mask(lim.borrowableLimit);
+
         const pctTitle = document.getElementById('pl-pct-title');
-        const pctDesc = document.getElementById('pl-pct-desc');
         const policyBadge = document.getElementById('pl-policy-badge');
         const borrowAmtEl = document.getElementById('pl-borrowable-amount');
         const savEl = document.getElementById('pl-savings-val');
@@ -1189,18 +1185,17 @@
         const btnUseLimit = document.getElementById('btn-use-personal-limit-dash');
 
         if (pctTitle) pctTitle.textContent = lim.limitPercent;
-        if (pctDesc) pctDesc.textContent = lim.limitPercent;
         if (policyBadge) {
           policyBadge.textContent = lim.enforceLoanLimit
-            ? `เพดานสูงสุดไม่เกิน ${lim.limitPercent}%`
-            : `วงเงินส่วนตัวแนะนำ (${lim.limitPercent}%)`;
-          policyBadge.className = lim.borrowableLimit > 0 ? 'badge-pill badge-indigo' : 'badge-pill badge-amber';
+            ? `เพดานสูงสุด ${lim.limitPercent}%`
+            : `แนะนำ ${lim.limitPercent}%`;
+          policyBadge.className = lim.borrowableLimit > 0 ? 'badge-pill badge-indigo text-[10px]' : 'badge-pill badge-amber text-[10px]';
         }
         if (borrowAmtEl) {
           borrowAmtEl.textContent = mask(lim.borrowableLimit);
           borrowAmtEl.className = lim.borrowableLimit > 0
-            ? 'text-2xl sm:text-3xl font-bold text-indigo-700 tabular-nums leading-tight'
-            : 'text-2xl sm:text-3xl font-bold text-slate-500 tabular-nums leading-tight';
+            ? 'text-xl font-bold text-indigo-700 tabular-nums'
+            : 'text-xl font-bold text-slate-500 tabular-nums';
         }
         if (savEl) savEl.textContent = mask(lim.savings);
         if (debtEl) {
@@ -1214,11 +1209,11 @@
         if (formulaNote) {
           if (lim.remainingSavings <= 0) {
             formulaNote.innerHTML = lim.enforceLoanLimit
-              ? '<span class="font-semibold text-rose-700">หนี้คงค้างรอบก่อนหน้าเท่ากับหรือมากกว่าเงินสะสมปัจจุบัน จึงยังไม่มีวงเงินกู้ส่วนตัวคงเหลือ</span>'
-              : '<span class="font-semibold text-amber-800">หนี้คงค้างรอบก่อนหน้าเท่ากับหรือมากกว่าเงินสะสม (วงเงินส่วนตัว ฿0 — หากยื่นกู้เพิ่มเติมต้องมีผู้ค้ำประกันตามระเบียบ)</span>';
+              ? '<span class="font-semibold text-rose-700">หนี้คงค้างรอบก่อนหน้าเท่ากับหรือมากกว่าเงินสะสม จึงยังไม่มีวงเงินส่วนตัวคงเหลือ</span>'
+              : '<span class="font-semibold text-amber-800">หนี้คงค้างรอบก่อนหน้าเท่ากับหรือมากกว่าเงินสะสม (วงเงินส่วนตัว ฿0 — หากยื่นกู้เพิ่มต้องมีผู้ค้ำประกัน)</span>';
           } else {
             formulaNote.textContent = state.hideBalance
-              ? `สูตรคำนวณ: (เงินสะสม − หนี้เดิม) × ${lim.limitPercent}%`
+              ? `สูตรคำนวณ: (เงินสะสม − หนี้เดิมรอบก่อนหน้า) × ${lim.limitPercent}%`
               : `สูตร: (฿${PDC.fmt(lim.savings)} − ฿${PDC.fmt(lim.existingDebt)}) = ฿${PDC.fmt(lim.remainingSavings)} × ${lim.limitPercent}% = ฿${PDC.fmt(lim.borrowableLimit)}`;
           }
         }
@@ -1286,7 +1281,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // 3. TAB 1: DASHBOARD RENDERING (Override + Scheduled + Guarantor E-Consent + 80% Limit + Loan Window)
+      // 3. TAB 1: DASHBOARD RENDERING (คงโครงสร้างเดิม 100% + ฟีเจอร์ใหม่ครบ)
       // -----------------------------------------------------------------------
       function renderDashboard() {
         const u = state.user;
@@ -1561,7 +1556,7 @@
           month: curMonth,
           year: curYear,
           loanAmount: defaultAmt,
-          existingDebt: loanType === 'additional' ? oldDebt : oldDebt,
+          existingDebt: oldDebt,
           useCombinedInContract: loanType === 'additional',
           monthlyPrincipal: defaultMonthly,
           installments: defaultInst,
@@ -2058,7 +2053,6 @@
             const gStatus = req.guarantorConsentStatus || 'not_required';
             const hasOnlineG = gStatus !== 'not_required';
 
-            // 4-step tracker state
             const s1Done = true;
             const s2Done = !hasOnlineG || gStatus === 'consented';
             const s2Err = gStatus === 'declined';
@@ -2480,7 +2474,7 @@
           switchTab('apply');
         });
 
-        // ปุ่ม "ใช้วงเงินนี้ยื่นกู้เลย" จากการ์ดวงเงินส่วนตัว 80% บนหน้าหลัก
+        // ปุ่ม "ใช้วงเงินนี้ยื่นกู้" จากแถบวงเงินส่วนตัว 80% บนหน้าหลัก
         document.getElementById('btn-use-personal-limit-dash').addEventListener('click', () => {
           const lim = PDC.computePersonalLoanLimit(state.user, state.loans, state.systemSettings);
           const hasNormalLoan = state.loans.some(l => l.memberId === state.user?.id && l.type === 'normal' && l.status === 'active');
