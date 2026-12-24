@@ -12,7 +12,8 @@
       - อัปเกรด chairmanDecideRequest รองรับเลือกงวดเริ่มหักชำระ (งวดนี้ / งวดเดือนหน้า)
       - เพิ่ม guarantorConsent (ผู้ค้ำประกันยืนยันและลงลายเซ็นออนไลน์ผ่านบัญชีตนเอง)
    4. Role-Based Route Guard (ป้องกันการเปิดหน้าข้ามบทบาท member / admin / chairman)
-   5. Shared Domain Formatters (รองรับงวดคร่อมปีอัตโนมัติ) & 16-Column Ledger Engine (รองรับ Override & Scheduled)
+   5. Shared Domain Formatters, Personal Loan Limit (80%) & Monthly Loan Window Helpers,
+      และ 16-Column Ledger Engine (รองรับ Override & Scheduled)
    6. Reusable Banking UI Helpers, First-Login Setup, Auto-Update PWA & Notification Center
    ============================================================================ */
 
@@ -500,7 +501,7 @@
   }
 
   // ==========================================================================
-  // 5. SHARED DOMAIN UTILITIES & 16-COLUMN LEDGER ENGINE (รองรับ Override & Scheduled)
+  // 5. SHARED DOMAIN UTILITIES, PERSONAL LOAN LIMIT (80%), LOAN WINDOW & LEDGER ENGINE
   // ==========================================================================
   function esc(str) {
     return String(str ?? '')
@@ -625,6 +626,141 @@
 
   function hasNumericOverride(val) {
     return val !== null && val !== undefined && val !== '' && Number.isFinite(Number(val));
+  }
+
+  /**
+   * คำนวณวงเงินส่วนตัวที่สมาชิกสามารถกู้ได้ (ตรงกับสูตรฝั่งเซิร์ฟเวอร์ใน rpc_submit_loan_request 100%)
+   * สูตร: FLOOR( MAX(0, เงินสะสมปัจจุบัน - หนี้เงินกู้คงเหลือรอบก่อนหน้าทั้งหมด) × (สัดส่วน% / 100) )
+   * ค่าเริ่มต้นสัดส่วน = 80% (ปรับเปลี่ยนได้โดยแอดมินในแท็บตั้งค่าระบบ)
+   */
+  function computePersonalLoanLimit(user, loans = [], systemSettings = {}) {
+    const savings = Math.max(0, Number(user?.savings) || 0);
+    const uid = user?.id || '';
+    const myObligationLoans = (loans || []).filter(
+      l => l.memberId === uid && (l.status === 'active' || l.status === 'scheduled') && Number(l.remaining) > 0
+    );
+
+    const activeDebt = myObligationLoans
+      .filter(l => l.status === 'active')
+      .reduce((s, l) => s + (Number(l.remaining) || 0), 0);
+
+    const scheduledDebt = myObligationLoans
+      .filter(l => l.status === 'scheduled')
+      .reduce((s, l) => s + (Number(l.remaining) || 0), 0);
+
+    const existingDebt = Math.round((activeDebt + scheduledDebt) * 100) / 100;
+    const remainingSavings = Math.max(0, Math.round((savings - existingDebt) * 100) / 100);
+
+    const rawPct = systemSettings?.loanLimitPercent;
+    const limitPercent = Math.min(100, Math.max(0, rawPct !== undefined && rawPct !== null && rawPct !== '' ? Number(rawPct) : 80));
+    const borrowableLimit = Math.floor(remainingSavings * (limitPercent / 100));
+    const enforceLoanLimit = Boolean(systemSettings?.enforceLoanLimit);
+
+    return {
+      savings,
+      activeDebt: Math.round(activeDebt * 100) / 100,
+      scheduledDebt: Math.round(scheduledDebt * 100) / 100,
+      existingDebt,
+      remainingSavings,
+      limitPercent,
+      borrowableLimit,
+      enforceLoanLimit
+    };
+  }
+
+  /**
+   * ตรวจสอบสถานะระยะเวลาเปิดรับคำขอกู้ประจำเดือน (อ้างอิงเวลาประเทศไทย Asia/Bangkok)
+   * เพื่อให้แอดมินกำหนดช่วงวันยื่นกู้ในแต่ละเดือน และมีเวลาเตรียมบัญชีเสนอประธาน
+   */
+  function getLoanWindowStatus(systemSettings = {}, nowDate = new Date()) {
+    const enabled = systemSettings?.loanWindowEnabled !== false;
+    const startDay = Math.min(31, Math.max(1, Number(systemSettings?.loanWindowStartDay ?? 1) || 1));
+    const endDay = Math.min(31, Math.max(1, Number(systemSettings?.loanWindowEndDay ?? 20) || 20));
+    const blockOutside = systemSettings?.loanWindowBlockOutside !== false;
+    const defaultNote = `เปิดรับคำขอกู้ทุกวันที่ ${startDay} - ${endDay} ของเดือน เพื่อให้เหรัญญิกตรวจสอบบัญชีและเสนอประธานพิจารณา`;
+    const note = String(systemSettings?.loanWindowNote || '').trim() || defaultNote;
+
+    const d = nowDate instanceof Date ? nowDate : new Date();
+    let todayDay = d.getDate();
+    let currentMonthIdx = d.getMonth();
+    let currentYearAD = d.getFullYear();
+
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Bangkok',
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric'
+      }).formatToParts(d);
+      const pDay = Number(parts.find(p => p.type === 'day')?.value);
+      const pMonth = Number(parts.find(p => p.type === 'month')?.value);
+      const pYear = Number(parts.find(p => p.type === 'year')?.value);
+      if (Number.isFinite(pDay) && pDay >= 1) todayDay = pDay;
+      if (Number.isFinite(pMonth) && pMonth >= 1) currentMonthIdx = pMonth - 1;
+      if (Number.isFinite(pYear) && pYear >= 2000) currentYearAD = pYear;
+    } catch (e) {
+      // Fallback ใช้วันที่ของอุปกรณ์หากเบราว์เซอร์ไม่รองรับ timeZone
+    }
+
+    const currentYearBE = currentYearAD + 543;
+    const daysInCurrentMonth = new Date(currentYearAD, currentMonthIdx + 1, 0).getDate();
+
+    let isOpen = true;
+    if (enabled) {
+      if (startDay <= endDay) {
+        isOpen = todayDay >= startDay && todayDay <= endDay;
+      } else {
+        // กรณีตั้งช่วงวันคร่อมสิ้นเดือน เช่น วันที่ 25 - วันที่ 5 ของเดือนถัดไป
+        isOpen = todayDay >= startDay || todayDay <= endDay;
+      }
+    }
+
+    let daysRemaining = 0;
+    if (enabled && isOpen) {
+      if (startDay <= endDay) {
+        daysRemaining = Math.max(0, Math.min(endDay, daysInCurrentMonth) - todayDay);
+      } else if (todayDay <= endDay) {
+        daysRemaining = Math.max(0, endDay - todayDay);
+      } else {
+        daysRemaining = Math.max(0, (daysInCurrentMonth - todayDay) + endDay);
+      }
+    }
+
+    const canSubmit = !enabled || isOpen || !blockOutside;
+    const rangeLabel = enabled
+      ? `วันที่ ${startDay} - ${endDay} ของทุกเดือน`
+      : 'เปิดรับคำขอกู้ตลอดทั้งเดือน (ไม่จำกัดวัน)';
+    const todayLabel = `วันที่ ${todayDay} ${THAI_MONTHS[currentMonthIdx] || ''} ${currentYearBE}`;
+
+    let statusText = '';
+    if (!enabled) {
+      statusText = 'เปิดรับคำขอกู้ตลอดทั้งเดือน';
+    } else if (isOpen) {
+      statusText = daysRemaining === 0
+        ? 'เปิดรับคำขอกู้ (วันสุดท้ายของรอบเดือนนี้!)'
+        : `เปิดรับคำขอกู้อยู่ (เหลือเวลาอีก ${daysRemaining} วัน)`;
+    } else if (blockOutside) {
+      statusText = 'ปิดรับคำขอกู้ชั่วคราว (อยู่นอกช่วงวันที่กำหนด)';
+    } else {
+      statusText = 'อยู่นอกช่วงวันแนะนำ (ยังยื่นคำขอได้ตามปกติ)';
+    }
+
+    return {
+      enabled,
+      startDay,
+      endDay,
+      blockOutside,
+      note,
+      todayDay,
+      currentMonthIdx,
+      currentYearBE,
+      todayLabel,
+      rangeLabel,
+      isOpen,
+      canSubmit,
+      daysRemaining,
+      statusText
+    };
   }
 
   /**
@@ -1562,7 +1698,7 @@
       markNotificationsRead
     },
 
-    // Utilities & Ledger
+    // Utilities, Personal Loan Limit (80%), Monthly Loan Window & Ledger
     esc,
     fmt,
     memberFullName,
@@ -1575,6 +1711,8 @@
     getGuarantorConsentBadgeHTML,
     getPeriodStatusBadgeHTML,
     getTxTypeMeta,
+    computePersonalLoanLimit,
+    getLoanWindowStatus,
     computeLedger,
     exportLedgerCSV,
     exportAuditLogsCSV,
