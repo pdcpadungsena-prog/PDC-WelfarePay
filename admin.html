@@ -279,6 +279,26 @@
         <button type="button" data-goto-tab="loans" class="btn-outline text-xs py-2 px-3.5">ดูรายการสัญญา</button>
       </div>
 
+      <!-- แถบสถานะระยะเวลาเปิดรับคำขอกู้ประจำเดือน & เกณฑ์วงเงินกู้ส่วนตัว -->
+      <div id="ov-loan-window-banner" class="kpi-card p-4 border-l-4 border-l-bankBlue-600 bg-white flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="ov-loan-window-icon-wrap" class="w-10 h-10 rounded-2xl bg-bankBlue-100 text-bankBlue-700 flex items-center justify-center shrink-0">
+            <i data-lucide="calendar-range" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-sm text-slate-900">รอบระยะเวลายื่นคำขอกู้ประจำเดือน:</span>
+              <span id="ov-loan-window-badge" class="badge-pill badge-emerald">-</span>
+            </div>
+            <div id="ov-loan-window-text" class="text-slate-600">-</div>
+          </div>
+        </div>
+        <button type="button" data-goto-tab="settings" class="btn-outline text-xs py-2 px-3.5 shrink-0">
+          <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+          <span>กำหนดวันยื่นกู้ / วงเงิน</span>
+        </button>
+      </div>
+
       <!-- Bottom Split: Pending Requests Queue + Active Guarantees Summary -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-7 kpi-card p-6 space-y-4">
@@ -876,6 +896,77 @@
                 <div>
                   <label for="set-invite-code" class="form-label">รหัสเชิญของวิทยาลัย (กันคนนอกสมัคร)</label>
                   <input id="set-invite-code" type="text" placeholder="เช่น PDC2569 (เว้นว่าง = ไม่บังคับ)" class="form-input font-mono font-bold uppercase text-emerald-800" />
+                </div>
+              </div>
+            </div>
+
+            <!-- ตั้งค่าวงเงินกู้ส่วนตัว (80% ของเงินสะสมคงเหลือ) & กำหนดระยะวันยื่นกู้ประจำเดือน -->
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3.5">
+              <div class="font-bold text-indigo-950 flex items-center gap-2">
+                <i data-lucide="calendar-range" class="w-4 h-4 text-indigo-700"></i>
+                <span>ตั้งค่าวงเงินกู้ส่วนตัว (80% ของเงินสะสมคงเหลือ) &amp; กำหนดระยะวันยื่นกู้ประจำเดือน</span>
+              </div>
+
+              <!-- ส่วนที่ 1: สัดส่วนวงเงินส่วนตัวที่กู้ได้ -->
+              <div class="p-3.5 rounded-xl bg-white border border-indigo-200/80 space-y-2.5">
+                <div class="font-bold text-slate-900">1. เกณฑ์คำนวณวงเงินส่วนตัวที่สมาชิกสามารถกู้ได้</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
+                  <div>
+                    <label for="set-loan-limit-pct" class="form-label">สัดส่วนวงเงินกู้ (%) *</label>
+                    <input id="set-loan-limit-pct" type="number" min="0" max="100" step="1" value="80" class="form-input font-bold text-base text-indigo-700 text-center" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-indigo-50/60 border border-indigo-200 cursor-pointer mt-0 sm:mt-5">
+                      <input id="set-enforce-loan-limit" type="checkbox" class="mt-0.5 w-4 h-4 accent-indigo-600 rounded" />
+                      <span class="text-xs text-slate-800 leading-snug">
+                        <strong>บังคับล็อกไม่ให้ยื่นกู้เกินวงเงินส่วนตัวที่คำนวณได้</strong><br />
+                        <span class="text-slate-600">หากไม่ติ๊ก = แสดงวงเงินกู้ส่วนตัว 80% ให้สมาชิกเห็นชัดเจน แต่ยังยื่นกู้เกินได้ (กรณีแนบผู้ค้ำประกัน)</span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+                <div class="text-[11px] text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/80">
+                  สูตรคำนวณ: <strong>(เงินสะสมปัจจุบัน &minus; หนี้เงินกู้คงเหลือรอบก่อนหน้าทั้งหมด) &times; สัดส่วน %</strong> (ปัดเศษลงเป็นจำนวนเต็มบาท)
+                </div>
+              </div>
+
+              <!-- ส่วนที่ 2: ระยะเวลาเปิดรับคำขอกู้ประจำเดือน -->
+              <div class="p-3.5 rounded-xl bg-white border border-indigo-200/80 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="font-bold text-slate-900">2. กำหนดช่วงวันเปิดรับคำขอกู้ในแต่ละเดือน (เพื่อให้แอดมินมีเวลาทำระบบเสนอประธาน)</div>
+                  <label class="inline-flex items-center gap-2 text-xs font-bold text-indigo-800 cursor-pointer">
+                    <input id="set-loan-window-enabled" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+                    <span>เปิดใช้งาน</span>
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="set-loan-window-start" class="form-label">วันเริ่มเปิดรับคำขอกู้ของเดือน (วันที่ 1 - 31) *</label>
+                    <input id="set-loan-window-start" type="number" min="1" max="31" value="1" class="form-input font-bold text-bankBlue-700 text-center" />
+                  </div>
+                  <div>
+                    <label for="set-loan-window-end" class="form-label">วันสิ้นสุดรับคำขอกู้ของเดือน (วันที่ 1 - 31) *</label>
+                    <input id="set-loan-window-end" type="number" min="1" max="31" value="20" class="form-input font-bold text-bankPink-700 text-center" />
+                  </div>
+                </div>
+
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer">
+                  <input id="set-loan-window-block" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-amber-600 rounded" />
+                  <span class="text-xs text-slate-800 leading-snug">
+                    <strong>ล็อกปุ่มยื่นคำขอกู้อัตโนมัติเมื่ออยู่นอกช่วงวันที่กำหนด (ตรวจสอบทั้งหน้าเว็บและฝั่งฐานข้อมูล)</strong><br />
+                    <span class="text-slate-600">สมาชิกจะยังเข้าดูยอดเงิน วงเงินกู้ 80% และทดลองคำนวณ/ดูแบบฟอร์ม A4 ได้ แต่จะกดส่งคำขอกู้ได้เฉพาะในช่วงวันที่แอดมินกำหนด</span>
+                  </span>
+                </label>
+
+                <div>
+                  <label for="set-loan-window-note" class="form-label">ข้อความประกาศแจ้งระยะเวลายื่นกู้ให้สมาชิกทราบ</label>
+                  <textarea id="set-loan-window-note" rows="2" class="form-textarea" placeholder="เช่น เปิดรับคำขอกู้ทุกวันที่ 1 - 20 ของเดือน เพื่อให้เหรัญญิกตรวจสอบบัญชีและเสนอประธานพิจารณา"></textarea>
+                </div>
+
+                <!-- พรีวิวสถานะจริงของวันนี้แบบ Real-time -->
+                <div id="set-loan-window-preview" class="p-3 rounded-xl border text-xs font-semibold">
+                  กำลังคำนวณสถานะระยะเวลายื่นกู้วันนี้...
                 </div>
               </div>
             </div>
@@ -1593,7 +1684,14 @@
           registrationInviteCode: 'PDC2569',
           requireChairmanCertBeforeRollover: false,
           collegeName: PDC_DOCS.DEFAULT_COLLEGE_NAME,
-          chairmanDisplayName: PDC_DOCS.DEFAULT_CHAIRMAN_NAME
+          chairmanDisplayName: PDC_DOCS.DEFAULT_CHAIRMAN_NAME,
+          loanLimitPercent: 80,
+          enforceLoanLimit: false,
+          loanWindowEnabled: true,
+          loanWindowStartDay: 1,
+          loanWindowEndDay: 20,
+          loanWindowBlockOutside: true,
+          loanWindowNote: 'เปิดรับคำขอกู้ทุกวันที่ 1 - 20 ของเดือน เพื่อให้เหรัญญิกตรวจสอบบัญชีและเสนอประธานพิจารณา'
         };
         state.period = boot.period;
         state.members = boot.members || [];
@@ -1693,6 +1791,32 @@
         const schedBanner = document.getElementById('ov-scheduled-banner');
         schedBanner.classList.toggle('hidden', scheduledLoans.length === 0);
         document.getElementById('ov-scheduled-cnt').textContent = scheduledLoans.length;
+
+        // แถบสรุประยะเวลายื่นกู้ประจำเดือน & เกณฑ์วงเงินกู้ส่วนตัว
+        const winInfo = PDC.getLoanWindowStatus(state.systemSettings);
+        const pctVal = state.systemSettings?.loanLimitPercent ?? 80;
+        const winBanner = document.getElementById('ov-loan-window-banner');
+        const winBadge = document.getElementById('ov-loan-window-badge');
+        const winIconWrap = document.getElementById('ov-loan-window-icon-wrap');
+        const winText = document.getElementById('ov-loan-window-text');
+
+        if (winBanner && winBadge && winIconWrap && winText) {
+          if (!winInfo.enabled || winInfo.isOpen) {
+            winBanner.className = 'kpi-card p-4 border-l-4 border-l-emerald-500 bg-white flex flex-wrap items-center justify-between gap-3';
+            winIconWrap.className = 'w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0';
+            winBadge.className = 'badge-pill badge-emerald';
+          } else if (winInfo.blockOutside) {
+            winBanner.className = 'kpi-card p-4 border-l-4 border-l-rose-500 bg-rose-50/40 flex flex-wrap items-center justify-between gap-3';
+            winIconWrap.className = 'w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0';
+            winBadge.className = 'badge-pill badge-rose';
+          } else {
+            winBanner.className = 'kpi-card p-4 border-l-4 border-l-amber-500 bg-amber-50/40 flex flex-wrap items-center justify-between gap-3';
+            winIconWrap.className = 'w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
+            winBadge.className = 'badge-pill badge-amber';
+          }
+          winBadge.textContent = winInfo.statusText;
+          winText.textContent = `กำหนดการ: ${winInfo.rangeLabel} • วงเงินกู้ส่วนตัว ${pctVal}% ของเงินสะสมคงเหลือ${state.systemSettings?.enforceLoanLimit ? ' (ล็อกห้ามยื่นเกิน)' : ' (แสดงยอดแนะนำ)'}`;
+        }
 
         // รายการคำขอกู้รอตรวจบัญชีล่าสุด
         const pendEl = document.getElementById('ov-pending-list');
@@ -2887,6 +3011,46 @@
         previewEl.textContent = `ตัวอย่างแสดงผลงวดบัญชี: ${label}${note}`;
       }
 
+      function updateSettingsLoanWindowPreview() {
+        const previewEl = document.getElementById('set-loan-window-preview');
+        if (!previewEl) return;
+
+        const enabled = document.getElementById('set-loan-window-enabled').checked;
+        const startInput = document.getElementById('set-loan-window-start');
+        const endInput = document.getElementById('set-loan-window-end');
+        const blockInput = document.getElementById('set-loan-window-block');
+
+        startInput.disabled = !enabled;
+        endInput.disabled = !enabled;
+        blockInput.disabled = !enabled;
+
+        const rawPct = document.getElementById('set-loan-limit-pct').value;
+        const pct = Math.min(100, Math.max(0, rawPct === '' ? 80 : Number(rawPct)));
+        const enforce = document.getElementById('set-enforce-loan-limit').checked;
+
+        const draftSettings = {
+          loanWindowEnabled: enabled,
+          loanWindowStartDay: Number(startInput.value) || 1,
+          loanWindowEndDay: Number(endInput.value) || 20,
+          loanWindowBlockOutside: blockInput.checked,
+          loanWindowNote: document.getElementById('set-loan-window-note').value
+        };
+        const info = PDC.getLoanWindowStatus(draftSettings);
+
+        if (!info.enabled || info.isOpen) {
+          previewEl.className = 'p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-semibold leading-relaxed';
+        } else if (info.blockOutside) {
+          previewEl.className = 'p-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs font-semibold leading-relaxed';
+        } else {
+          previewEl.className = 'p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-semibold leading-relaxed';
+        }
+
+        previewEl.innerHTML = `
+          <div>สถานะวันนี้ (${PDC.esc(info.todayLabel)}): <strong>${PDC.esc(info.statusText)}</strong></div>
+          <div class="font-normal mt-0.5">รอบยื่นกู้: ${PDC.esc(info.rangeLabel)} • วงเงินกู้ส่วนตัว ${PDC.esc(pct)}% ของเงินสะสมคงเหลือ${enforce ? ' (ล็อกห้ามยื่นเกิน)' : ' (แจ้งเตือนแนะนำ)'}</div>
+        `;
+      }
+
       function renderSettingsTab() {
         const s = state.systemSettings || {};
         const p = state.period || { debtorMonthIndex: 10, creditorMonthIndex: 11, year: 2569, status: 'open' };
@@ -2898,6 +3062,31 @@
           dSel.innerHTML = opts;
           cSel.innerHTML = opts;
         }
+
+        document.getElementById('set-default-pwd').value = s.defaultPassword || '1234';
+        document.getElementById('set-min-len').value = Number(s.minPasswordLength) || 6;
+        document.getElementById('set-force-change').checked = s.forcePasswordChange !== false;
+        document.getElementById('set-allow-reg').checked = s.allowSelfRegistration !== false;
+        document.getElementById('set-invite-code').value = s.registrationInviteCode ?? 'PDC2569';
+        document.getElementById('set-require-chairman-cert').checked = Boolean(s.requireChairmanCertBeforeRollover);
+        document.getElementById('set-college-name').value = s.collegeName || PDC_DOCS.DEFAULT_COLLEGE_NAME;
+        document.getElementById('set-chairman-name').value = s.chairmanDisplayName || PDC_DOCS.DEFAULT_CHAIRMAN_NAME;
+
+        document.getElementById('set-loan-limit-pct').value = s.loanLimitPercent !== undefined && s.loanLimitPercent !== null ? Number(s.loanLimitPercent) : 80;
+        document.getElementById('set-enforce-loan-limit').checked = Boolean(s.enforceLoanLimit);
+        document.getElementById('set-loan-window-enabled').checked = s.loanWindowEnabled !== false;
+        document.getElementById('set-loan-window-start').value = Number(s.loanWindowStartDay ?? 1) || 1;
+        document.getElementById('set-loan-window-end').value = Number(s.loanWindowEndDay ?? 20) || 20;
+        document.getElementById('set-loan-window-block').checked = s.loanWindowBlockOutside !== false;
+        document.getElementById('set-loan-window-note').value = s.loanWindowNote || 'เปิดรับคำขอกู้ทุกวันที่ 1 - 20 ของเดือน เพื่อให้เหรัญญิกตรวจสอบบัญชีและเสนอประธานพิจารณา';
+
+        dSel.value = String(p.debtorMonthIndex ?? 10);
+        cSel.value = String(p.creditorMonthIndex ?? 11);
+        document.getElementById('set-period-year').value = Number(p.year) || 2569;
+        document.getElementById('set-period-status').value = p.status || 'open';
+        updateSettingsPeriodPreview();
+        updateSettingsLoanWindowPreview();
+      }
 
         document.getElementById('set-default-pwd').value = s.defaultPassword || '1234';
         document.getElementById('set-min-len').value = Number(s.minPasswordLength) || 6;
@@ -3514,8 +3703,21 @@
           }
         });
 
+        [
+          'set-loan-limit-pct', 'set-enforce-loan-limit',
+          'set-loan-window-enabled', 'set-loan-window-start',
+          'set-loan-window-end', 'set-loan-window-block', 'set-loan-window-note'
+        ].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('change', updateSettingsLoanWindowPreview);
+            el.addEventListener('input', updateSettingsLoanWindowPreview);
+          }
+        });
+
         document.getElementById('system-settings-form').addEventListener('submit', async (e) => {
           e.preventDefault();
+          const rawPct = document.getElementById('set-loan-limit-pct').value;
           const payload = {
             defaultPassword: document.getElementById('set-default-pwd').value.trim(),
             minPasswordLength: Number(document.getElementById('set-min-len').value) || 6,
@@ -3525,6 +3727,13 @@
             requireChairmanCertBeforeRollover: document.getElementById('set-require-chairman-cert').checked,
             collegeName: document.getElementById('set-college-name').value.trim(),
             chairmanDisplayName: document.getElementById('set-chairman-name').value.trim(),
+            loanLimitPercent: Math.min(100, Math.max(0, rawPct === '' ? 80 : Number(rawPct))),
+            enforceLoanLimit: document.getElementById('set-enforce-loan-limit').checked,
+            loanWindowEnabled: document.getElementById('set-loan-window-enabled').checked,
+            loanWindowStartDay: Math.min(31, Math.max(1, Number(document.getElementById('set-loan-window-start').value) || 1)),
+            loanWindowEndDay: Math.min(31, Math.max(1, Number(document.getElementById('set-loan-window-end').value) || 20)),
+            loanWindowBlockOutside: document.getElementById('set-loan-window-block').checked,
+            loanWindowNote: document.getElementById('set-loan-window-note').value.trim(),
             debtorMonthIndex: Number(document.getElementById('set-debtor-month').value),
             creditorMonthIndex: Number(document.getElementById('set-creditor-month').value),
             year: Number(document.getElementById('set-period-year').value) || 2569,
