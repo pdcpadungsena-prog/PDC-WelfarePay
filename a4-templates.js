@@ -1,28 +1,31 @@
 /* ============================================================================
-   PDC WelfarePay — ไฟล์ที่ 4/8: OFFICIAL THAI A4 DOCUMENT ENGINE & SIGNATURE PAD
+   PDC WelfarePay — Quick Fix 2/4: OFFICIAL THAI A4 DOCUMENT ENGINE & SIGNATURE PAD
    ระบบสวัสดิการออมทรัพย์และสินเชื่อครู วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ
    ตำแหน่งไฟล์: วางไว้ในโฟลเดอร์หลักคู่กับ style.css, api.js, index.html
 
    ส่วนประกอบภายในไฟล์:
    1. Safe Formatters & Thai Baht Text Converter (แปลงตัวเลขเป็นตัวอักษรภาษาไทย)
    2. Loan Calculation Helpers (คำนวณยอดรวมสัญญาสำหรับกู้เพิ่มเติม / ทั่วไป / ฉุกเฉิน)
-   3. Template 1A: ใบคำขอกู้ประเภท "กู้เพิ่มเติม" (ตรงต้นฉบับแผ่นที่ 1 100%)
-   4. Template 1B: ใบคำขอกู้ประเภท "ทั่วไป / ฉุกเฉิน" (ตรงต้นฉบับแผ่นที่ 4 100%)
-   5. Template 2:  หนังสือสัญญากู้เงิน 7 ข้อ (ตรงต้นฉบับแผ่นที่ 2 100%)
-   6. Template 3:  หนังสือสัญญาค้ำประกัน 3 ข้อ (ตรงต้นฉบับแผ่นที่ 3 100%)
-   7. Monthly Report Template: แบบฟอร์มรายงานบัญชีคุม 16 คอลัมน์รองรับงวดคร่อมปีพร้อมลงนาม 3 ระดับ
-   8. Zoom Wrapper, Print/PDF Engine & Reusable HTML5 Digital Signature Pad
+   3. Template 1A: ใบคำขอกู้ประเภท "กู้เพิ่มเติม" (A4 แนวตั้ง ตรงต้นฉบับแผ่นที่ 1 100%)
+   4. Template 1B: ใบคำขอกู้ประเภท "ทั่วไป / ฉุกเฉิน" (A4 แนวตั้ง ตรงต้นฉบับแผ่นที่ 4 100%)
+   5. Template 2:  หนังสือสัญญากู้เงิน 7 ข้อ (A4 แนวตั้ง ตรงต้นฉบับแผ่นที่ 2 100%)
+   6. Template 3:  หนังสือสัญญาค้ำประกัน 3 ข้อ (A4 แนวตั้ง ตรงต้นฉบับแผ่นที่ 3 100%)
+   7. Monthly Report Template: รายงานบัญชีคุม 16 คอลัมน์ A4 แนวนอน (Landscape)
+      - ขึ้นหน้าใหม่อัตโนมัติพร้อมหัวตารางซ้ำทุกหน้า ไม่ตัดแถว/ไม่ตัดบล็อกลายเซ็น 3 ระดับ
+      - รองรับงวดคร่อมปีอัตโนมัติ (เช่น ลูกหนี้ ธ.ค. 2569 / เจ้าหนี้ ม.ค. 2570)
+   8. Historical Closed Period Snapshot Engine (ดูตาราง / พิมพ์ซ้ำ / ส่งออก CSV ย้อนหลัง)
+   9. Zoom Wrapper, Dynamic Orientation Print/PDF Engine & HTML5 Digital Signature Pad
    ============================================================================ */
 
 (function (global) {
   'use strict';
 
-  // ชื่อประธานสวัสดิการครูตามแบบฟอร์มต้นฉบับ
+  // ชื่อประธานสวัสดิการครูและสถานศึกษาตามแบบฟอร์มต้นฉบับ
   const DEFAULT_CHAIRMAN_NAME = 'นายธิภัทร  สุวานิช';
   const DEFAULT_COLLEGE_NAME = 'วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ';
 
   // ==========================================================================
-  // 0. AUTO-INJECT OFFICIAL A4 STYLESHEET (ป้องกันสไตล์กระดาษ A4 หายหรือแคชค้าง)
+  // 0. AUTO-INJECT OFFICIAL A4 STYLESHEET (รองรับทั้ง A4 แนวตั้ง และ A4 แนวนอน)
   // ==========================================================================
   function injectA4Styles() {
     if (typeof document === 'undefined' || !document.head) return;
@@ -60,6 +63,7 @@
         transform-origin: top left !important;
         width: 210mm !important;
       }
+      /* เอกสารคำขอกู้/สัญญา (A4 แนวตั้ง พอดี 1 หน้าเป๊ะ) */
       .a4-sheet {
         width: 210mm !important;
         height: 297mm !important;
@@ -78,8 +82,54 @@
         margin: 0 auto;
         box-sizing: border-box;
       }
-      .a4-sheet * {
+      .a4-sheet *,
+      .a4-sheet-landscape * {
         box-sizing: border-box;
+      }
+      /* รายงานตารางบัญชีคุม 16 คอลัมน์ (A4 แนวนอน ขึ้นหน้าใหม่อัตโนมัติไม่ตัดแถว) */
+      .a4-sheet-landscape {
+        width: 297mm !important;
+        min-height: 210mm !important;
+        height: auto !important;
+        max-height: none !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
+        font-size: 13.5px !important;
+        line-height: 1.38 !important;
+        padding: 10mm 10mm 12mm 10mm !important;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+        position: relative;
+        text-align: left;
+        overflow: visible !important;
+        margin: 0 auto;
+        box-sizing: border-box;
+      }
+      .ledger-print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.2px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .ledger-print-table th,
+      .ledger-print-table td {
+        border: 1px solid #334155;
+        padding: 3px 4.5px;
+      }
+      .ledger-print-table thead {
+        display: table-header-group;
+      }
+      .ledger-print-table tfoot {
+        display: table-row-group;
+      }
+      .ledger-print-table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .ledger-report-footer-block {
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
       .a4-title-center {
         text-align: center !important;
@@ -266,17 +316,14 @@
       #print-root {
         display: none;
       }
-      @page {
-        size: A4 portrait;
-        margin: 0;
-      }
       @media print {
         .no-print { display: none !important; }
         html, body {
           margin: 0 !important;
           padding: 0 !important;
           background: #ffffff !important;
-          width: 210mm !important;
+          width: auto !important;
+          height: auto !important;
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
         }
@@ -291,14 +338,51 @@
           page-break-after: auto;
           break-after: auto;
         }
+        #print-root .a4-sheet-landscape {
+          width: 100% !important;
+          min-height: 0 !important;
+          height: auto !important;
+          max-height: none !important;
+          padding: 0 !important;
+          box-shadow: none !important;
+          margin: 0 !important;
+          overflow: visible !important;
+        }
       }
     `;
     document.head.appendChild(style);
   }
 
+  /**
+   * สลับทิศทางกระดาษ @page แบบไดนามิกก่อนสั่งพิมพ์
+   * - 'portrait': สำหรับใบคำขอกู้, หนังสือสัญญากู้เงิน, หนังสือสัญญาค้ำประกัน
+   * - 'landscape': สำหรับรายงานตารางบัญชีคุม 16 คอลัมน์ (เว้นขอบ 8mm ทุกด้านเพื่อขึ้นหน้าใหม่อัตโนมัติ)
+   */
+  function setPrintOrientation(mode = 'portrait') {
+    if (typeof document === 'undefined' || !document.head) return;
+    let el = document.getElementById('pdc-print-page-rule');
+    if (!el) {
+      el = document.createElement('style');
+      el.id = 'pdc-print-page-rule';
+      document.head.appendChild(el);
+    }
+    if (mode === 'landscape') {
+      el.textContent = '@page { size: A4 landscape; margin: 8mm; }';
+    } else {
+      el.textContent = '@page { size: A4 portrait; margin: 0; }';
+    }
+  }
+
   if (typeof document !== 'undefined') {
-    if (document.head) injectA4Styles();
-    else document.addEventListener('DOMContentLoaded', injectA4Styles);
+    if (document.head) {
+      injectA4Styles();
+      setPrintOrientation('portrait');
+    } else {
+      document.addEventListener('DOMContentLoaded', () => {
+        injectA4Styles();
+        setPrintOrientation('portrait');
+      });
+    }
   }
 
   // ==========================================================================
@@ -326,6 +410,10 @@
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals
     });
+  }
+
+  function round2(n) {
+    return Math.round((Number(n) || 0) * 100) / 100;
   }
 
   /**
@@ -380,10 +468,6 @@
   // 2. DOCUMENT FIELD HELPERS & CONTRACT CALCULATION
   // ==========================================================================
 
-  /**
-   * สร้างช่องเส้นประจุดไข่ปลา (Dotted Field) พร้อมกำหนดความกว้างขั้นต่ำ
-   * จัดข้อความให้อยู่กึ่งกลางช่อง (center) เสมอทุกจุดตามมาตรฐานแบบฟอร์มทางการ
-   */
   function df(value, minWidthPx = 70, align = 'center', bold = false) {
     const raw = value === null || value === undefined ? '' : String(value).trim();
     const content = raw !== '' ? esc(raw) : '&nbsp;';
@@ -394,9 +478,6 @@
     return `<span class="${cls}" style="min-width:${minWidthPx}px;text-align:center;text-indent:0;">${content}</span>`;
   }
 
-  /**
-   * สร้างช่องเส้นประแบบยืดเต็มพื้นที่ที่เหลือในบรรทัด Flex (ช่วยจัดขอบขวาเสมอกันและไม่ล้นกระดาษ A4)
-   */
   function dfGrow(value, minWidthPx = 40, bold = false, flexWeight = 1) {
     const raw = value === null || value === undefined ? '' : String(value).trim();
     const content = raw !== '' ? esc(raw) : '&nbsp;';
@@ -407,16 +488,10 @@
     return `<span class="${cls}" style="flex:${flexWeight} 1 0%;min-width:${minWidthPx}px;text-align:center;text-indent:0;">${content}</span>`;
   }
 
-  /**
-   * สร้างช่องสี่เหลี่ยม Checkbox พร้อมเครื่องหมายถูกตามเงื่อนไข
-   */
   function docCheckbox(isChecked) {
     return `<span class="doc-checkbox ${isChecked ? 'checked' : ''}"></span>`;
   }
 
-  /**
-   * สร้างเส้นลายเซ็นพร้อมวางรูปลายเซ็นดิจิทัลทับเส้นประอย่างสวยงาม
-   */
   function sigLine(sigDataUrl, showDigitalSig = true, widthPx = 175) {
     const hasImg = Boolean(showDigitalSig && sigDataUrl && String(sigDataUrl).startsWith('data:image/'));
     return `
@@ -427,11 +502,6 @@
     `;
   }
 
-  /**
-   * คำนวณยอดเงินต้นรวมในหนังสือสัญญากู้เงิน:
-   * - หากเป็น "กู้เพิ่มเติม" และเลือกทบหนี้เก่าในสัญญาใหม่: เงินต้นสัญญา = ยอดกู้เพิ่ม + หนี้เก่าคงค้าง
-   * - กรณีทั่วไป / ฉุกเฉิน: เงินต้นสัญญา = ยอดที่ขอกู้
-   */
   function getEffectiveContractTotal(formData) {
     const f = formData || {};
     const amt = Math.max(0, Number(f.loanAmount) || 0);
@@ -504,9 +574,6 @@
     };
   }
 
-  /**
-   * แบ่งข้อความ "วัตถุประสงค์" หรือ "การพิจารณา" เป็น 2 บรรทัดให้ลงเส้นประพอดี
-   */
   function splitTwoLines(text, firstLineLimit = 36) {
     const clean = String(text || '').trim();
     if (!clean) return ['', ''];
@@ -529,15 +596,12 @@
 
     const [noteLine1, noteLine2] = splitTwoLines(chairmanNote, 68);
 
-    // ------------------------------------------------------------------------
-    // TEMPLATE 1A: ใบคำขอกู้ประเภท "กู้เพิ่มเติม" (ตรงต้นฉบับ 100% พอดี 1 หน้า A4)
-    // ------------------------------------------------------------------------
+    // TEMPLATE 1A: ใบคำขอกู้ประเภท "กู้เพิ่มเติม"
     if (d.loanType === 'additional') {
       const [purp1, purp2] = splitTwoLines(d.purpose, 26);
 
       return `
       <div class="a4-sheet" data-doc-type="request-additional">
-        <!-- ส่วนหัวขวาบน: เขียนที่ / วันที่ -->
         <div class="a4-header-right">
           <div class="a4-flex-row">
             <span class="a4-nowrap">เขียนที่</span>
@@ -553,11 +617,9 @@
           </div>
         </div>
 
-        <!-- เรื่อง / เรียน -->
         <div class="a4-row">เรื่อง &nbsp;ขอกู้เงินประเภท “กู้เพิ่มเติม”</div>
         <div class="a4-row" style="margin-bottom:8px;">เรียน &nbsp;ประธานสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
 
-        <!-- เนื้อความคำขอกู้เพิ่มเติม (Flex-Line ชิดขอบขวาพอดีทุกบรรทัด) -->
         <div class="a4-flex-row indent">
           <span class="a4-nowrap">ข้าพเจ้า</span>
           ${dfGrow(d.fullName, 150, false, 1.4)}
@@ -602,7 +664,6 @@
           จึงเรียนมาเพื่อทราบ และได้โปรดพิจารณาการขอกู้เงินของข้าพเจ้าด้วย
         </div>
 
-        <!-- ลงนามผู้กู้ -->
         <div style="width:54%;margin-left:auto;text-align:center;margin-top:16px;margin-bottom:14px;line-height:1.5;">
           <div>ขอแสดงความนับถือ</div>
           <div style="margin-top:10px;">
@@ -611,7 +672,6 @@
           <div>(${df(d.fullName, 165)})</div>
         </div>
 
-        <!-- ส่วนเรียนเสนอ ประธาน -->
         <div class="a4-row" style="font-weight:700;margin-top:4px;">เรียนเสนอ &nbsp;ประธาน</div>
         <div class="a4-flex-row indent" style="margin-top:4px;">
           <span class="a4-nowrap">ตรวจสอบบัญชีแล้ว ปรากฏว่า &nbsp;&nbsp;สมควร</span>
@@ -627,7 +687,6 @@
         <div class="a4-row a4-indent-sm" style="margin-top:2px;">มีข้อผูกพัน ดังนี้</div>
 
         <div class="doc-review-split">
-          <!-- ซ้าย: ข้อผูกพัน 1-4 -->
           <div class="doc-obligation-list">
             <div class="a4-flex-row"><span class="a4-nowrap">1. &nbsp;มีเงินสะสม</span>${dfGrow(fmt(d.savings), 75)}<span class="a4-nowrap">บาท</span></div>
             <div class="a4-flex-row"><span class="a4-nowrap">2. &nbsp;มีหนี้ค้างชำระ</span>${dfGrow(fmt(d.existingDebt), 75)}<span class="a4-nowrap">บาท</span></div>
@@ -635,7 +694,6 @@
             <div class="a4-flex-row"><span class="a4-nowrap">4. &nbsp;รวมกู้ทั้งสิ้น</span>${dfGrow(fmt(d.totalCombined), 75, true)}<span class="a4-nowrap">บาท</span></div>
           </div>
 
-          <!-- ขวา: ลงชื่อคณะกรรมการ 4 ตำแหน่ง -->
           <div class="doc-committee-sigs">
             <div class="sig-row">
               <div class="a4-flex-row"><span class="a4-nowrap">(ลงชื่อ)</span>${dfGrow('', 140)}<span class="a4-nowrap" style="min-width:68px;">กรรมการ</span></div>
@@ -656,7 +714,6 @@
           </div>
         </div>
 
-        <!-- ส่วนการพิจารณาและลงนามประธาน -->
         <div class="doc-chairman-section">
           <div style="display:flex;align-items:flex-end;gap:10px;">
             <span style="text-decoration:underline;white-space:nowrap;">การพิจารณา</span>
@@ -676,16 +733,13 @@
       `;
     }
 
-    // ------------------------------------------------------------------------
-    // TEMPLATE 1B: ใบคำขอกู้ประเภท "ทั่วไป / ฉุกเฉิน" (ตรงต้นฉบับ 100% พอดี 1 หน้า A4)
-    // ------------------------------------------------------------------------
+    // TEMPLATE 1B: ใบคำขอกู้ประเภท "ทั่วไป / ฉุกเฉิน"
     const isGeneral = d.loanType === 'general' || d.loanType === 'normal';
     const isEmergency = d.loanType === 'emergency';
     const [purp1, purp2] = splitTwoLines(d.purpose, 26);
 
     return `
     <div class="a4-sheet" data-doc-type="request-general-emergency">
-      <!-- ส่วนหัวขวาบน: เขียนที่ / วันที่ -->
       <div class="a4-header-right">
         <div class="a4-flex-row">
           <span class="a4-nowrap">เขียนที่</span>
@@ -701,7 +755,6 @@
         </div>
       </div>
 
-      <!-- เรื่อง (มี Checkbox ทั่วไป / ฉุกเฉิน) -->
       <div class="a4-flex-row">
         <span class="a4-nowrap">เรื่อง &nbsp;ขอกู้เงินประเภท</span>
         ${docCheckbox(isGeneral)}
@@ -711,7 +764,6 @@
       </div>
       <div class="a4-row" style="margin-bottom:8px;">เรียน &nbsp;ประธานสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
 
-      <!-- เนื้อความคำขอกู้ทั่วไป/ฉุกเฉิน -->
       <div class="a4-flex-row indent">
         <span class="a4-nowrap">ข้าพเจ้า</span>
         ${dfGrow(d.fullName, 150, false, 1.4)}
@@ -753,7 +805,6 @@
         จึงเรียนมาเพื่อทราบ และได้โปรดพิจารณาการขอกู้เงินของข้าพเจ้าด้วย
       </div>
 
-      <!-- ลงนามผู้กู้ -->
       <div style="width:54%;margin-left:auto;text-align:center;margin-top:12px;margin-bottom:10px;line-height:1.48;">
         <div>ขอแสดงความนับถือ</div>
         <div style="margin-top:8px;">
@@ -762,7 +813,6 @@
         <div>(${df(d.fullName, 165)})</div>
       </div>
 
-      <!-- ส่วนเรียนเสนอ ประธาน (รูปแบบใบกู้ทั่วไป/ฉุกเฉิน ตรงตามต้นฉบับ) -->
       <div class="a4-row" style="font-weight:700;margin-top:4px;">เรียนเสนอ &nbsp;ประธาน</div>
       <div class="a4-flex-row indent">
         <span class="a4-nowrap">ตรวจสอบบัญชีแล้ว ปรากฏว่า นาย/นาง/นางสาว</span>
@@ -778,7 +828,6 @@
         ${dfGrow(d.payoffDate, 80)}
       </div>
 
-      <!-- ลงชื่อผู้ตรวจสอบบัญชีหนี้สิน -->
       <div style="width:66%;margin-left:auto;margin-top:6px;">
         <div class="a4-flex-row">
           <span class="a4-nowrap">(ลงชื่อ)</span>
@@ -787,7 +836,6 @@
         </div>
       </div>
 
-      <!-- ช่องสมควร อนุมัติ / ไม่อนุมัติ + ลงชื่อคณะกรรมการ 4 ตำแหน่ง -->
       <div style="width:62%;margin-left:auto;margin-top:8px;">
         <div class="a4-flex-row" style="margin-bottom:6px;">
           <span class="a4-nowrap">สมควร</span>
@@ -816,7 +864,6 @@
         </div>
       </div>
 
-      <!-- ส่วนการพิจารณาและลงนามประธาน -->
       <div class="doc-chairman-section" style="margin-top:10px;">
         <div style="display:flex;align-items:flex-end;gap:10px;">
           <span style="text-decoration:underline;white-space:nowrap;">การพิจารณา</span>
@@ -849,13 +896,11 @@
 
     return `
     <div class="a4-sheet" data-doc-type="loan-contract">
-      <!-- หัวเอกสารกึ่งกลาง -->
       <div class="a4-title-center">
         <div>สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
         <div>หนังสือสัญญากู้เงิน</div>
       </div>
 
-      <!-- เขียนที่ / วันที่ มุมขวาบน -->
       <div class="a4-header-right" style="margin-bottom:8px;">
         <div class="a4-flex-row">
           <span class="a4-nowrap">เขียนที่</span>
@@ -871,7 +916,6 @@
         </div>
       </div>
 
-      <!-- ข้อมูลผู้กู้และที่อยู่ -->
       <div class="a4-flex-row indent">
         <span class="a4-nowrap">ข้าพเจ้า</span>
         ${dfGrow(d.fullName, 145, false, 1.4)}
@@ -898,7 +942,6 @@
         <span class="a4-nowrap">ได้ทำหนังสือสัญญากู้เงินให้ไว้แก่สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</span>
       </div>
 
-      <!-- ข้อตกลงสัญญากู้เงิน ข้อ 1 - ข้อ 7 (ข้อความตรงต้นฉบับทุกคำ) -->
       <div class="doc-clause">
         ข้อ 1. ข้าพเจ้า ${df(d.fullName, 165)} ได้กู้เงินของ สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” ไปเป็นเงิน ${df(contractAmt ? fmt(contractAmt) : '', 90, 'center', true)} บาท (${df(contractAmtWords, 200)}) เงินจำนวนนี้ ข้าพเจ้าได้รับครบถ้วนแล้วแต่วันทำสัญญานี้
       </div>
@@ -927,7 +970,6 @@
         ข้อ 7. ถ้าข้าพเจ้าไม่ปฏิบัติตาม ข้อ 2 ถึง ข้อ 6 ข้าพเจ้ายอมให้สวัสดิการ ทำการฟ้องร้องยึดทรัพย์สินของข้าพเจ้า เพื่อมาชำระหนี้ทั้งเงินต้นและดอกเบี้ย พร้อมทั้งค่าธรรมเนียมต่าง ๆ ที่สวัสดิการต้องเสียไปในการฟ้องร้องเนื่องจากบิดพลิ้วของข้าพเจ้าทุกประการจนครบถ้วน
       </div>
 
-      <!-- ลงนามผู้กู้และประธานกรรมการ -->
       <div class="doc-sig-block-right" style="margin-top:12px;">
         <div>(ลงชื่อ) ${sigLine(d.borrowerSigData, d.showDigitalSig, 175)} ผู้กู้</div>
         <div style="padding-left:38px;">(${df(d.fullName, 170)})</div>
@@ -935,12 +977,10 @@
         <div style="padding-left:38px;">(<span style="display:inline-block;min-width:170px;text-align:center;text-indent:0;">${esc(chairmanDisplayName)}</span>)</div>
       </div>
 
-      <!-- ข้อความรับรองของพยาน -->
       <div class="a4-row a4-indent" style="margin-top:12px;">
         ข้าพเจ้า พยาน ขอรับรองว่า ข้าพเจ้าเข้าใจข้อความในหนังสือสัญญากู้เงินนี้ตลอดแล้ว และได้เห็น คู่สัญญาตกลงยินยอมทำหนังสือสัญญา และลงลายมือชื่อ ต่อหน้าข้าพเจ้าจริง
       </div>
 
-      <!-- ลงนามพยาน 3 ท่าน -->
       <div class="doc-sig-block-right" style="margin-top:10px;line-height:1.48;">
         <div>(ลงชื่อ) ${df('', 180)} พยาน</div>
         <div style="padding-left:38px;">(${df(d.witness1, 170)})</div>
@@ -966,13 +1006,11 @@
 
     return `
     <div class="a4-sheet" data-doc-type="guarantor-contract">
-      <!-- หัวเอกสารกึ่งกลาง -->
       <div class="a4-title-center">
         <div>สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ”</div>
         <div>หนังสือสัญญาค้ำประกัน</div>
       </div>
 
-      <!-- เขียนที่ / วันที่ มุมขวาบน -->
       <div class="a4-header-right" style="margin-bottom:8px;">
         <div class="a4-flex-row">
           <span class="a4-nowrap">เขียนที่</span>
@@ -988,12 +1026,10 @@
         </div>
       </div>
 
-      <!-- ข้อมูลผู้ค้ำประกัน -->
       <div class="doc-clause" style="margin-top:0;margin-bottom:4px;">
         ข้าพเจ้า ${df(d.guarantorName, 165)} อายุ ${df(d.guarantorAge, 40)} ปี เกี่ยวข้องกับผู้ทำสัญญากู้เงินสวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” โดยเป็น ${df(d.guarantorRelation, 130)} อยู่บ้านเลขที่ ${df(d.gHouseNo, 52)} หมู่ที่ ${df(d.gMoo, 34)} ถนน ${df(d.gRoad, 75)} ตำบล ${df(d.gSubdistrict, 80)} อำเภอ ${df(d.gDistrict, 80)} จังหวัด ${df(d.gProvince, 105)} ได้ทำหนังสือสัญญาค้ำประกันเงินกู้ให้แก่สวัสดิการครู “วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ” ดังมีข้อสัญญาต่อไปนี้
       </div>
 
-      <!-- ข้อสัญญาค้ำประกัน ข้อที่ 1 - ข้อที่ 3 (ตรงต้นฉบับทุกคำ) -->
       <div class="doc-clause">
         ข้อที่ 1. ข้าพเจ้า ${df(d.guarantorName, 165)} ผู้ค้ำประกัน ได้ทราบข้อความในสัญญากู้เงิน ซึ่ง ${df(d.fullName, 160)} ผู้กู้ ได้ทำสัญญากู้เงินไว้กับสวัสดิการ เป็นเงิน ${df(contractAmt ? fmt(contractAmt) : '', 90, 'center', true)} บาท (${df(contractAmtWords, 200)}) เมื่อวันที่ ${df(d.day, 36)} เดือน ${df(d.month, 85)} พ.ศ. ${df(d.year, 48)} นั้นโดยตลอดแล้ว จึงขอรับรองว่า ถ้าหาก ${df(d.fullName, 165)} ผู้กู้ ไม่นำเงินต้นและดอกเบี้ยมาชำระให้แก่สวัสดิการตามสัญญาเงินกู้นั้นโดยเหตุใด ๆ เป็นต้นว่า ผู้กู้ตาย หลบหลีกหนีหายไปเสียก็ดี ข้าพเจ้า ${df(d.guarantorName, 165)} ผู้ค้ำประกัน ยอมใช้เงินต้น ดอกเบี้ย และค่าเสียหายอื่น ๆ ที่สวัสดิการจ่าย ไปในการนี้ ให้แก่สวัสดิการ ตามที่ ${df(d.fullName, 165)} ผู้กู้ ได้ทำสัญญาให้ไว้แก่สวัสดิการจนครบทันที
       </div>
@@ -1010,7 +1046,6 @@
         ข้าพเจ้า เข้าใจข้อความในสัญญานี้โดยละเอียดแล้ว โดยผู้เขียนสัญญา อ่านทานให้ข้าพเจ้าฟัง ข้าพเจ้าจึงได้ลงลายมือไว้ต่อหน้าพยานเป็นสำคัญ
       </div>
 
-      <!-- ลงนามผู้ค้ำประกันและประธานกรรมการ -->
       <div class="doc-sig-block-right" style="margin-top:14px;">
         <div>(ลงชื่อ) ${sigLine(d.guarantorSigData, d.showDigitalSig, 175)} ผู้ค้ำประกัน</div>
         <div style="padding-left:38px;">(${df(d.guarantorName, 170)})</div>
@@ -1018,12 +1053,10 @@
         <div style="padding-left:38px;">(<span style="display:inline-block;min-width:170px;text-align:center;text-indent:0;">${esc(chairmanDisplayName)}</span>)</div>
       </div>
 
-      <!-- ข้อความรับรองของพยาน (คงตามแบบฟอร์มต้นฉบับ) -->
       <div class="a4-row a4-indent" style="margin-top:14px;">
         ข้าพเจ้า พยาน ขอรับรองว่า ข้าพเจ้าเข้าใจข้อความในหนังสือสัญญากู้เงินนี้ตลอดแล้ว และได้เห็น คู่สัญญาตกลงยินยอมทำหนังสือสัญญา และลงลายมือชื่อ ต่อหน้าข้าพเจ้าจริง
       </div>
 
-      <!-- ลงนามพยาน 3 ท่าน -->
       <div class="doc-sig-block-right" style="margin-top:10px;line-height:1.48;">
         <div>(ลงชื่อ) ${df('', 180)} พยาน</div>
         <div style="padding-left:38px;">(${df(d.witness1, 170)})</div>
@@ -1037,19 +1070,25 @@
   }
 
   // ==========================================================================
-  // 7. MONTHLY 16-COLUMN LEDGER REPORT TEMPLATE (รองรับงวดคร่อมปีอัตโนมัติ)
+  // 7. MONTHLY 16-COLUMN LEDGER REPORT TEMPLATE (A4 LANDSCAPE — ขึ้นหน้าใหม่อัตโนมัติไม่ตัดแถว)
   // ==========================================================================
-  function buildMonthlyLedgerReportHTML(rows, totals, period, activeLoans = [], members = []) {
+  function buildMonthlyLedgerReportHTML(rows, totals, period, activeLoans = [], members = [], options = {}) {
     const months = (global.PDC && global.PDC.THAI_MONTHS) || [
       'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
       'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
     ];
-    const debtorMonth = period ? months[Number(period.debtorMonthIndex)] : '-';
-    const creditorMonth = period ? months[Number(period.creditorMonthIndex)] : '-';
+    const debtorMonth = period?.debtorMonthName || (period ? months[Number(period.debtorMonthIndex)] : '-');
+    const creditorMonth = period?.creditorMonthName || (period ? months[Number(period.creditorMonthIndex)] : '-');
     const creditorYear = Number(period?.year) || 2569;
-    const debtorYear = period && Number(period.debtorMonthIndex) > Number(period.creditorMonthIndex)
-      ? creditorYear - 1
-      : creditorYear;
+
+    const dIdx = period?.debtorMonthName ? months.indexOf(period.debtorMonthName) : Number(period?.debtorMonthIndex ?? 0);
+    const cIdx = period?.creditorMonthName ? months.indexOf(period.creditorMonthName) : Number(period?.creditorMonthIndex ?? 0);
+    const debtorYear = dIdx > cIdx && cIdx >= 0 ? creditorYear - 1 : creditorYear;
+
+    const collegeName = options.collegeName || DEFAULT_COLLEGE_NAME;
+    const chairmanName = options.chairmanName || period?.approvedBy || DEFAULT_CHAIRMAN_NAME;
+    const treasurerName = options.treasurerName || period?.preparedBy || period?.closedBy || '............................................................';
+    const subtitleNote = options.subtitleNote || '';
 
     const guarantorLoans = (activeLoans || []).filter(l => l.status === 'active' && l.guarantorName);
     const getBorrowerName = (memberId) => {
@@ -1057,111 +1096,278 @@
       return m ? `${m.prefix}${m.fullNameOnly}` : '-';
     };
 
-    return `
-    <div class="a4-sheet" style="padding:10mm 10mm 12mm 10mm;font-size:11.5px;line-height:1.32;">
-      <div style="text-align:center;font-weight:700;font-size:14px;">สวัสดิการครู “วท. ผดุงเสนาบริหารธุรกิจ”</div>
-      <div style="text-align:center;font-weight:700;font-size:13px;">รายการชำระหนี้เงินกู้และเงินฝากสะสมทรัพย์ วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ</div>
-      <div style="text-align:center;font-size:12px;">ประจำเดือน ${esc(debtorMonth)} พ.ศ. ${esc(debtorYear)} (กรณีลูกหนี้)</div>
-      <div style="text-align:center;font-size:12px;margin-bottom:8px;">ประจำเดือน ${esc(creditorMonth)} พ.ศ. ${esc(creditorYear)} (กรณีเจ้าหนี้)</div>
+    const getRowDisplayName = (r) => {
+      if (r.displayName) return r.displayName;
+      if (r.name) return r.name;
+      if (r.member) return `${r.member.prefix || ''}${r.member.fullNameOnly || ''}`;
+      return '-';
+    };
 
-      <table style="width:100%;border-collapse:collapse;font-size:10px;text-align:right;" border="1">
+    return `
+    <div class="a4-sheet-landscape">
+      <div style="text-align:center;margin-bottom:8px;">
+        <div style="font-weight:700;font-size:17px;">สวัสดิการครู “วท. ผดุงเสนาบริหารธุรกิจ”</div>
+        <div style="font-weight:700;font-size:15.5px;">รายการชำระหนี้เงินกู้และเงินฝากสะสมทรัพย์ ${esc(collegeName)}</div>
+        <div style="font-size:14px;">
+          ประจำเดือน <strong>${esc(debtorMonth)} พ.ศ. ${esc(debtorYear)}</strong> (กรณีลูกหนี้)
+          &nbsp;&nbsp;|&nbsp;&nbsp;
+          ประจำเดือน <strong>${esc(creditorMonth)} พ.ศ. ${esc(creditorYear)}</strong> (กรณีเจ้าหนี้)
+        </div>
+        ${subtitleNote ? `<div style="font-size:12.5px;color:#475569;margin-top:2px;">${esc(subtitleNote)}</div>` : ''}
+      </div>
+
+      <table class="ledger-print-table">
         <thead>
-          <tr style="background:#f1f5f9;text-align:center;font-weight:700;">
-            <th rowspan="2" style="padding:3px;">ที่</th>
-            <th rowspan="2" style="padding:3px;min-width:110px;">ชื่อ - สกุล</th>
-            <th colspan="7" style="padding:3px;">ลูกหนี้</th>
-            <th colspan="3" style="padding:3px;">เจ้าหนี้</th>
-            <th rowspan="2" style="padding:3px;">สถานะ<br/>9=(8-5)</th>
-            <th rowspan="2" style="padding:3px;">รวมชำระสุทธิ<br/>10=(4+7)</th>
+          <tr style="background:#e2e8f0;text-align:center;font-weight:700;">
+            <th rowspan="2" style="width:28px;">ที่</th>
+            <th rowspan="2" style="min-width:145px;">ชื่อ - สกุล</th>
+            <th colspan="7">ลูกหนี้ (เงินกู้สวัสดิการ)</th>
+            <th colspan="3">เจ้าหนี้ (เงินสะสม)</th>
+            <th rowspan="2">สถานะสุทธิ<br/>9=(8-5)</th>
+            <th rowspan="2">รวมชำระสุทธิ<br/>10=(4+7)</th>
           </tr>
           <tr style="background:#f8fafc;text-align:center;font-weight:700;">
-            <th style="padding:2px;">ประเภท</th>
-            <th style="padding:2px;">ต้นยกมา<br/>(1)</th>
-            <th style="padding:2px;">งวดที่</th>
-            <th style="padding:2px;">ชำระต้น<br/>(2)</th>
-            <th style="padding:2px;">ดอกเบี้ย<br/>(3)</th>
-            <th style="padding:2px;">รวมชำระ<br/>4=(2+3)</th>
-            <th style="padding:2px;">ต้นยกไป<br/>5=(1-2)</th>
-            <th style="padding:2px;">สะสมยกมา<br/>(6)</th>
-            <th style="padding:2px;">ส่งเดือนนี้<br/>(7)</th>
-            <th style="padding:2px;">สะสมยกไป<br/>8=(6+7)</th>
+            <th>ประเภท</th>
+            <th>ต้นยกมา<br/>(1)</th>
+            <th>งวดที่</th>
+            <th>ชำระต้น<br/>(2)</th>
+            <th>ดอกเบี้ย 1%<br/>(3)</th>
+            <th>รวมชำระ<br/>4=(2+3)</th>
+            <th>ต้นยกไป<br/>5=(1-2)</th>
+            <th>สะสมยกมา<br/>(6)</th>
+            <th>ส่งเดือนนี้<br/>(7)</th>
+            <th>สะสมยกไป<br/>8=(6+7)</th>
           </tr>
         </thead>
         <tbody>
-          ${(rows || []).map(r => `
+          ${(rows || []).map(r => {
+            const pBF = Number(r.pBF) || 0;
+            const pPaid = Number(r.pPaid) || 0;
+            const interest = Number(r.interest) || 0;
+            const debtPay = r.debtPay !== undefined ? Number(r.debtPay) : round2(pPaid + interest);
+            const pCF = Number(r.pCF) || 0;
+            const sBF = Number(r.sBF) || 0;
+            const sPaid = Number(r.sPaid) || 0;
+            const sCF = Number(r.sCF) || 0;
+            const statusNet = r.statusNet !== undefined ? Number(r.statusNet) : round2(sCF - pCF);
+            const netPayable = r.netPayable !== undefined ? Number(r.netPayable) : round2(debtPay + sPaid);
+            const showSavings = r.isPrimary !== undefined ? Boolean(r.isPrimary) : (sBF > 0 || sPaid > 0 || sCF > 0 || String(r.no ?? '') !== '');
+
+            return `
             <tr>
-              <td style="padding:2px 3px;text-align:center;">${esc(r.no)}</td>
-              <td style="padding:2px 4px;text-align:left;white-space:nowrap;">${esc((r.member?.prefix || '') + (r.member?.fullNameOnly || ''))}</td>
-              <td style="padding:2px 3px;text-align:center;">${esc(r.loanType)}</td>
-              <td style="padding:2px 3px;">${r.pBF ? fmt(r.pBF) : '—'}</td>
-              <td style="padding:2px 3px;text-align:center;">${esc(r.inst)}</td>
-              <td style="padding:2px 3px;">${r.pPaid ? fmt(r.pPaid) : '—'}</td>
-              <td style="padding:2px 3px;">${r.interest ? fmt(r.interest, 2) : '—'}</td>
-              <td style="padding:2px 3px;">${r.debtPay ? fmt(r.debtPay, 2) : '—'}</td>
-              <td style="padding:2px 3px;">${r.pCF ? fmt(r.pCF) : '—'}</td>
-              <td style="padding:2px 3px;">${r.isPrimary ? fmt(r.sBF) : ''}</td>
-              <td style="padding:2px 3px;">${r.isPrimary ? fmt(r.sPaid) : ''}</td>
-              <td style="padding:2px 3px;">${r.isPrimary ? fmt(r.sCF) : ''}</td>
-              <td style="padding:2px 3px;">${fmt(r.statusNet)}</td>
-              <td style="padding:2px 3px;font-weight:700;">${fmt(r.netPayable, 2)}</td>
+              <td style="text-align:center;">${esc(r.no ?? '')}</td>
+              <td style="text-align:left;white-space:nowrap;">${esc(getRowDisplayName(r))}</td>
+              <td style="text-align:center;">${esc(r.loanType || r.type || '—')}</td>
+              <td>${pBF ? fmt(pBF) : '—'}</td>
+              <td style="text-align:center;">${esc(r.inst || '—')}</td>
+              <td>${pPaid ? fmt(pPaid) : '—'}</td>
+              <td>${interest ? fmt(interest, 2) : '—'}</td>
+              <td>${debtPay ? fmt(debtPay, 2) : '—'}</td>
+              <td>${pCF ? fmt(pCF) : '—'}</td>
+              <td>${showSavings ? fmt(sBF) : ''}</td>
+              <td>${showSavings ? fmt(sPaid) : ''}</td>
+              <td>${showSavings ? fmt(sCF) : ''}</td>
+              <td>${fmt(statusNet)}</td>
+              <td style="font-weight:700;background:#f8fafc;">${fmt(netPayable, 2)}</td>
             </tr>
-          `).join('')}
+            `;
+          }).join('')}
         </tbody>
         <tfoot>
-          <tr style="background:#f1f5f9;font-weight:700;">
-            <td colspan="3" style="padding:3px;text-align:center;">รวมทั้งสิ้น</td>
-            <td style="padding:3px;">${fmt(totals?.pBF)}</td>
-            <td style="padding:3px;"></td>
-            <td style="padding:3px;">${fmt(totals?.pPaid)}</td>
-            <td style="padding:3px;">${fmt(totals?.interest, 2)}</td>
-            <td style="padding:3px;">${fmt(totals?.debtPay, 2)}</td>
-            <td style="padding:3px;">${fmt(totals?.pCF)}</td>
-            <td style="padding:3px;">${fmt(totals?.sBF)}</td>
-            <td style="padding:3px;">${fmt(totals?.sPaid)}</td>
-            <td style="padding:3px;">${fmt(totals?.sCF)}</td>
-            <td style="padding:3px;">${fmt(totals?.statusNet)}</td>
-            <td style="padding:3px;">${fmt(totals?.netPayable, 2)}</td>
+          <tr style="background:#e2e8f0;font-weight:700;">
+            <td colspan="3" style="text-align:center;">รวมทั้งสิ้น (${(rows || []).length} แถว)</td>
+            <td>${fmt(totals?.pBF)}</td>
+            <td></td>
+            <td>${fmt(totals?.pPaid)}</td>
+            <td>${fmt(totals?.interest, 2)}</td>
+            <td>${fmt(totals?.debtPay, 2)}</td>
+            <td>${fmt(totals?.pCF)}</td>
+            <td>${fmt(totals?.sBF)}</td>
+            <td>${fmt(totals?.sPaid)}</td>
+            <td>${fmt(totals?.sCF)}</td>
+            <td>${fmt(totals?.statusNet)}</td>
+            <td>${fmt(totals?.netPayable, 2)}</td>
           </tr>
         </tfoot>
       </table>
 
-      ${guarantorLoans.length ? `
-      <div style="margin-top:10px;font-size:11px;">
-        <div style="font-weight:700;margin-bottom:3px;">รายการค้ำประกันที่ยังมีผลจนถึงเดือน ${esc(creditorMonth)} พ.ศ. ${esc(creditorYear)}</div>
-        ${guarantorLoans.map((l, i) => `
-          <div>${i + 1}. ${esc(l.guarantorName)} ค้ำประกัน ${esc(getBorrowerName(l.memberId))} จำนวน ${fmt(l.guaranteedAmount || l.remaining)} บาท (${l.type === 'emergency' ? 'ฉุกเฉิน' : 'ปกติ'})</div>
-        `).join('')}
-      </div>
-      ` : ''}
+      <div class="ledger-report-footer-block">
+        ${guarantorLoans.length ? `
+        <div style="margin-top:10px;font-size:12.5px;">
+          <div style="font-weight:700;margin-bottom:3px;">รายการค้ำประกันที่ยังมีผลจนถึงเดือน ${esc(creditorMonth)} พ.ศ. ${esc(creditorYear)}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;">
+            ${guarantorLoans.map((l, i) => `
+              <div>${i + 1}. ${esc(l.guarantorName)} ค้ำประกัน ${esc(getBorrowerName(l.memberId))} จำนวน ${fmt(l.guaranteedAmount || l.remaining)} บาท (${l.type === 'emergency' ? 'ฉุกเฉิน' : 'ปกติ'})</div>
+            `).join('')}
+          </div>
+        </div>
+        ` : ''}
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px;text-align:center;font-size:12px;">
-        <div>
-          <div>ลงชื่อ..............................................................ผู้ทำบัญชี</div>
-          <div style="margin-top:2px;">(${esc(period?.preparedBy || 'นางสาวอัสมา สุดศรี')})</div>
-          <div>เหรัญญิก</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:24px;text-align:center;font-size:13.5px;">
+          <div>
+            <div>ลงชื่อ........................................................ผู้ทำบัญชี</div>
+            <div style="margin-top:3px;">(${esc(treasurerName)})</div>
+            <div>เหรัญญิก</div>
+          </div>
+          <div>
+            <div>ลงชื่อ........................................................ผู้ตรวจบัญชี</div>
+            <div style="margin-top:3px;">(........................................................)</div>
+            <div>คณะกรรมการ</div>
+          </div>
+          <div>
+            <div>ลงชื่อ........................................................ผู้รับรอง</div>
+            <div style="margin-top:3px;">(${esc(chairmanName)})</div>
+            <div>ประธานสวัสดิการครู</div>
+          </div>
         </div>
-        <div>
-          <div>ลงชื่อ..............................................................ผู้ตรวจบัญชี</div>
-          <div style="margin-top:2px;">(............................................................)</div>
-          <div>คณะกรรมการ</div>
-        </div>
-      </div>
-      <div style="text-align:center;margin-top:18px;font-size:12px;">
-        <div>ลงชื่อ..............................................................</div>
-        <div style="margin-top:2px;">(${esc(period?.approvedBy || DEFAULT_CHAIRMAN_NAME)})</div>
-        <div>ประธานสวัสดิการครู</div>
       </div>
     </div>
     `;
   }
 
   // ==========================================================================
-  // 8. SCALING WRAPPER, PRINT/PDF ENGINE & DIGITAL SIGNATURE PAD
+  // 8. HISTORICAL CLOSED PERIOD SNAPSHOT ENGINE (ดูตาราง / พิมพ์ซ้ำ / ส่งออก CSV ย้อนหลัง)
   // ==========================================================================
+  function normalizeHistorySnapshot(historyItem) {
+    const h = historyItem || {};
+    const rawRows = Array.isArray(h.snapshotRows) ? h.snapshotRows : [];
+    const totals = {
+      pBF: 0, pPaid: 0, interest: 0, debtPay: 0, pCF: 0,
+      sBF: 0, sPaid: 0, sCF: 0, statusNet: 0, netPayable: 0
+    };
 
-  /**
-   * หุ้มกระดาษ A4 สำหรับการแสดงตัวอย่างแบบย่อ-ขยายบนหน้าจอ (ไม่กระทบตอนสั่งพิมพ์)
-   */
+    const rows = rawRows.map((r, idx) => {
+      const pBF = round2(r.pBF);
+      const pPaid = round2(r.pPaid);
+      const interest = round2(r.interest);
+      const debtPay = r.debtPay !== undefined ? round2(r.debtPay) : round2(pPaid + interest);
+      const pCF = r.pCF !== undefined ? round2(r.pCF) : Math.max(0, round2(pBF - pPaid));
+      const sBF = round2(r.sBF);
+      const sPaid = round2(r.sPaid);
+      const sCF = r.sCF !== undefined ? round2(r.sCF) : round2(sBF + sPaid);
+      const statusNet = r.statusNet !== undefined ? round2(r.statusNet) : round2(sCF - pCF);
+      const netPayable = r.netPayable !== undefined ? round2(r.netPayable) : round2(debtPay + sPaid);
+      const no = r.no !== undefined && r.no !== null ? r.no : (idx + 1);
+      const isPrimary = r.isPrimary !== undefined ? Boolean(r.isPrimary) : (sBF > 0 || sPaid > 0 || sCF > 0 || String(no) !== '');
+
+      totals.pBF += pBF;
+      totals.pPaid += pPaid;
+      totals.interest += interest;
+      totals.debtPay += debtPay;
+      totals.pCF += pCF;
+      totals.sBF += sBF;
+      totals.sPaid += sPaid;
+      totals.sCF += sCF;
+      totals.statusNet += statusNet;
+      totals.netPayable += netPayable;
+
+      return {
+        no,
+        isPrimary,
+        displayName: r.name || r.displayName || '-',
+        loanType: r.type || r.loanType || '—',
+        pBF,
+        inst: r.inst || '—',
+        pPaid,
+        interest,
+        debtPay,
+        pCF,
+        sBF,
+        sPaid,
+        sCF,
+        statusNet,
+        netPayable
+      };
+    });
+
+    Object.keys(totals).forEach(k => {
+      totals[k] = round2(totals[k]);
+    });
+
+    // กรณีงวดประวัติไม่มี snapshotRows แต่มีข้อมูลยอดรวมระดับงวด
+    if (rows.length === 0) {
+      totals.pPaid = round2(h.totalPrincipalPaid);
+      totals.interest = round2(h.totalInterestPaid);
+      totals.debtPay = round2(totals.pPaid + totals.interest);
+      totals.sPaid = round2(h.totalSavingsPaid);
+      totals.netPayable = round2(h.totalNetPayable);
+    }
+
+    const period = {
+      debtorMonthName: h.debtorMonth || '-',
+      creditorMonthName: h.creditorMonth || '-',
+      year: Number(h.year) || 2569,
+      preparedBy: h.closedBy || '',
+      closedBy: h.closedBy || ''
+    };
+
+    return { rows, totals, period };
+  }
+
+  function buildHistoricalLedgerReportHTML(historyItem, options = {}) {
+    const h = historyItem || {};
+    const { rows, totals, period } = normalizeHistorySnapshot(h);
+    const baseNote = `สำเนาประวัติงวดที่ปิดแล้ว • ปิดงวดโดย ${h.closedBy || '-'} เมื่อ ${h.closedAt || '-'}`;
+    const revertNote = h.isReverted ? ` [หมายเหตุ: งวดนี้ถูกย้อนกลับแล้วโดย ${h.revertedBy || '-'} เมื่อ ${h.revertedAt || '-'}]` : '';
+
+    return buildMonthlyLedgerReportHTML(rows, totals, period, [], [], {
+      ...options,
+      treasurerName: options.treasurerName || h.closedBy || '............................................................',
+      subtitleNote: baseNote + revertNote
+    });
+  }
+
+  function exportHistoricalSnapshotCSV(historyItem) {
+    const h = historyItem || {};
+    const { rows, totals } = normalizeHistorySnapshot(h);
+    const header = [
+      'ที่', 'ชื่อ-สกุล', 'ประเภทการกู้',
+      '1_เงินต้นยกมา', 'งวดที่', '2_ชำระเงินต้น', '3_ชำระดอกเบี้ย(1%)',
+      '4_รวมชำระหนี้', '5_เงินต้นยกไป',
+      '6_เงินสะสมยกมา', '7_ส่งเงินสะสมเดือนนี้', '8_เงินสะสมยกไป',
+      '9_สถานะสุทธิ', '10_รวมชำระสุทธิ'
+    ];
+    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const lines = [header.map(escapeCsv).join(',')];
+
+    rows.forEach(r => {
+      lines.push([
+        r.no, r.displayName, r.loanType,
+        r.pBF, r.inst, r.pPaid, r.interest,
+        r.debtPay, r.pCF,
+        r.isPrimary ? r.sBF : '',
+        r.isPrimary ? r.sPaid : '',
+        r.isPrimary ? r.sCF : '',
+        r.statusNet, r.netPayable
+      ].map(escapeCsv).join(','));
+    });
+
+    lines.push([
+      '', 'รวมทั้งสิ้น', '',
+      totals.pBF, '', totals.pPaid, totals.interest,
+      totals.debtPay, totals.pCF,
+      totals.sBF, totals.sPaid, totals.sCF,
+      totals.statusNet, totals.netPayable
+    ].map(escapeCsv).join(','));
+
+    const safeName = String(h.periodLabel || 'งวดย้อนหลัง').replace(/\s+/g, '_');
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ประวัติบัญชีคุม16ช่อง_${safeName}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    if (global.PDC && typeof global.PDC.showToast === 'function') {
+      global.PDC.showToast(`ส่งออกไฟล์ CSV ประวัติงวด "${h.periodLabel || ''}" เรียบร้อยแล้ว`, 'success');
+    }
+  }
+
+  // ==========================================================================
+  // 9. SCALING WRAPPER, PRINT/PDF ENGINE & DIGITAL SIGNATURE PAD
+  // ==========================================================================
   function wrapScaledA4(sheetHtml, zoom = 0.72) {
     injectA4Styles();
     const z = Math.min(1.15, Math.max(0.35, Number(zoom) || 0.72));
@@ -1187,10 +1393,11 @@
   }
 
   /**
-   * สั่งพิมพ์หรือบันทึกเป็น PDF ชุดเอกสารคำขอกู้ทั้งชุด (แผ่นที่ 1 + สัญญากู้ + สัญญาค้ำถ้ามี)
+   * สั่งพิมพ์หรือบันทึกเป็น PDF ชุดเอกสารคำขอกู้ทั้งชุด (A4 แนวตั้ง — แผ่นที่ 1 + สัญญากู้ + สัญญาค้ำถ้ามี)
    */
   function printDocumentSet(formData, reviewMeta = {}, options = {}) {
     injectA4Styles();
+    setPrintOrientation('portrait');
     const { onlyDoc = 'all' } = options;
     const d = normalizeFormData(formData);
     const pages = [];
@@ -1213,12 +1420,26 @@
   }
 
   /**
-   * สั่งพิมพ์รายงานบัญชีคุมประจำเดือน 16 คอลัมน์
+   * สั่งพิมพ์รายงานบัญชีคุมประจำเดือน 16 คอลัมน์ (A4 แนวนอน ขึ้นหน้าใหม่อัตโนมัติไม่ตัดแถว)
    */
-  function printMonthlyLedgerReport(rows, totals, period, activeLoans = [], members = []) {
+  function printMonthlyLedgerReport(rows, totals, period, activeLoans = [], members = [], options = {}) {
     injectA4Styles();
+    setPrintOrientation('landscape');
     const root = ensurePrintRoot();
-    root.innerHTML = buildMonthlyLedgerReportHTML(rows, totals, period, activeLoans, members);
+    root.innerHTML = buildMonthlyLedgerReportHTML(rows, totals, period, activeLoans, members, options);
+    setTimeout(() => {
+      global.print();
+    }, 120);
+  }
+
+  /**
+   * สั่งพิมพ์รายงานบัญชีคุม 16 คอลัมน์ย้อนหลังจากประวัติงวดที่ปิดแล้ว (A4 แนวนอน)
+   */
+  function printHistoricalLedgerReport(historyItem, options = {}) {
+    injectA4Styles();
+    setPrintOrientation('landscape');
+    const root = ensurePrintRoot();
+    root.innerHTML = buildHistoricalLedgerReportHTML(historyItem, options);
     setTimeout(() => {
       global.print();
     }, 120);
@@ -1226,7 +1447,6 @@
 
   /**
    * สร้างกระดานวาดลายเซ็นดิจิทัลบน HTML5 Canvas รองรับทั้งเมาส์และหน้าจอสัมผัส (HiDPI)
-   * คืนค่า Controller: { clear(), isEmpty(), toDataURL(), loadDataURL(url), resize(), destroy() }
    */
   function createSignaturePad(canvas, options = {}) {
     if (!canvas || typeof canvas.getContext !== 'function') return null;
@@ -1371,7 +1591,7 @@
   }
 
   // ==========================================================================
-  // 9. EXPORT TO GLOBAL NAMESPACE (window.PDC_DOCS)
+  // 10. EXPORT TO GLOBAL NAMESPACE (window.PDC_DOCS)
   // ==========================================================================
   global.PDC_DOCS = {
     DEFAULT_CHAIRMAN_NAME,
@@ -1379,13 +1599,17 @@
     bahtText,
     getEffectiveContractTotal,
     normalizeFormData,
+    normalizeHistorySnapshot,
     buildDoc1HTML,
     buildDoc2HTML,
     buildDoc3HTML,
     buildMonthlyLedgerReportHTML,
+    buildHistoricalLedgerReportHTML,
     wrapScaledA4,
     printDocumentSet,
     printMonthlyLedgerReport,
+    printHistoricalLedgerReport,
+    exportHistoricalSnapshotCSV,
     createSignaturePad
   };
 })(window);
