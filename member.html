@@ -146,9 +146,29 @@
     </div>
 
     <!-- =======================================================================
-         TAB 1: DASHBOARD (หน้าหลักสไตล์แอปสินเชื่อ)
+         TAB 1: DASHBOARD (หน้าหลักสไตล์แอปสินเชื่อ + กล่องคำขอให้ฉันเป็นผู้ค้ำประกัน)
     ======================================================================= -->
     <section id="tab-dashboard" class="member-tab-panel space-y-6">
+
+      <!-- กล่องแจ้งเตือนด่วน: คำขอให้ฉันเป็นผู้ค้ำประกัน (รอยืนยัน & ลงนามออนไลน์) -->
+      <div id="guarantor-pending-banner" class="hidden kpi-card p-5 sm:p-6 border-2 border-amber-400 bg-gradient-to-r from-amber-50 via-white to-pink-50 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl pink-gradient text-white flex items-center justify-center shadow-md shrink-0">
+              <i data-lucide="pen-tool" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="font-bold text-base sm:text-lg text-slate-900">คำขอให้คุณเป็นผู้ค้ำประกัน (รอยืนยัน &amp; ลงนามออนไลน์)</h2>
+                <span id="guarantor-pending-count-badge" class="badge-pill badge-rose">0 รายการ</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-0.5">กรุณาตรวจสอบรายละเอียดวงเงินและหนังสือสัญญาค้ำประกัน แล้วลงลายมือชื่อยินยอมด้วยบัญชีของคุณเอง</p>
+            </div>
+          </div>
+        </div>
+        <div id="guarantor-pending-banner-list" class="space-y-3"></div>
+      </div>
+
       <!-- Top Row: Credit/Loan Hero Card + Monthly Installment Bill -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Virtual Credit & Savings Account Card (7 Cols) -->
@@ -172,9 +192,10 @@
               <div>
                 <div class="text-sm font-medium text-sky-100">ยอดเงินสะสมคงเหลือ (ฝั่งเจ้าหนี้)</div>
                 <div id="card-savings" class="text-3xl sm:text-4xl font-bold text-white tabular-nums tracking-tight mt-1">฿0</div>
-                <div class="text-xs font-medium text-pink-100 mt-1.5 flex items-center gap-1.5">
-                  <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-                  <span>ส่งสะสมเดือนละ <strong id="card-monthly-saving" class="text-white font-bold">฿0</strong></span>
+                <div class="text-xs font-medium text-pink-100 mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <i data-lucide="calendar-plus" class="w-4 h-4 shrink-0"></i>
+                  <span>ส่งสะสมงวดนี้ <strong id="card-monthly-saving" class="text-white font-bold">฿0</strong></span>
+                  <span id="card-monthly-saving-override-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-400/90 text-slate-950 text-[10px] font-bold">ปรับเฉพาะงวด</span>
                 </div>
               </div>
 
@@ -241,7 +262,7 @@
           </div>
         </div>
 
-        <!-- Monthly Deduction Slip (5 Cols — สไตล์บิลสรุปยอดชำระรายเดือนแอปสินเชื่อ) -->
+        <!-- Monthly Deduction Slip (5 Cols — สไตล์บิลสรุปยอดชำระรายเดือนแอปสินเชื่อ รองรับยอด Override เฉพาะงวด) -->
         <div class="lg:col-span-5">
           <div class="kpi-card p-6 h-full flex flex-col justify-between border-t-4 border-t-bankPink-600">
             <div>
@@ -256,6 +277,12 @@
                   </div>
                 </div>
                 <span class="badge-pill badge-pink">หักอัตโนมัติ</span>
+              </div>
+
+              <!-- แจ้งเตือนหากเหรัญญิกปรับยอดเฉพาะเดือนนี้ให้สมาชิก -->
+              <div id="slip-override-note" class="hidden mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-2">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+                <span>งวดนี้มีการปรับยอดหัก <strong>เฉพาะเดือนนี้</strong> โดยเหรัญญิก (ระบบจะคืนกลับเป็นยอดส่งประจำอัตโนมัติในเดือนถัดไป)</span>
               </div>
 
               <div id="slip-breakdown-list" class="py-4 space-y-3 text-sm">
@@ -276,7 +303,7 @@
         </div>
       </div>
 
-      <!-- Bottom Row: Active Loan Contracts + Guarantor Obligations -->
+      <!-- Bottom Row: Active Loan Contracts + Scheduled Loans + Guarantor Obligations & Consent History -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- My Active Loans (7 Cols) -->
         <div class="lg:col-span-7 kpi-card p-6 space-y-4">
@@ -290,10 +317,24 @@
             </div>
             <span id="active-loans-count" class="badge-pill badge-blue">0 สัญญา</span>
           </div>
+
+          <!-- แจ้งเตือนสัญญาที่ได้รับอนุมัติแล้ว รอเริ่มหักชำระในงวดเดือนถัดไป (Scheduled) -->
+          <div id="member-scheduled-loans-box" class="hidden p-4 rounded-2xl bg-indigo-50/85 border border-indigo-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-sm text-indigo-950 flex items-center gap-2">
+                <i data-lucide="calendar-clock" class="w-4 h-4 text-indigo-700 shrink-0"></i>
+                <span>สัญญาที่ได้รับอนุมัติแล้ว — รอเริ่มหักชำระในงวดเดือนถัดไป</span>
+              </div>
+              <span id="scheduled-loans-badge" class="badge-pill badge-indigo">0 สัญญา</span>
+            </div>
+            <p class="text-xs text-indigo-900">ยังไม่รวมในบิลแจ้งยอดเดือนนี้ ระบบจะเปิดเริ่มหักงวดที่ 1 อัตโนมัติหลังปิดงวดประจำเดือน</p>
+            <div id="member-scheduled-loans-list" class="space-y-2"></div>
+          </div>
+
           <div id="member-active-loans-list" class="space-y-3.5"></div>
         </div>
 
-        <!-- My Guarantor Obligations (5 Cols) -->
+        <!-- My Guarantor Obligations & Online Consent History (5 Cols) -->
         <div class="lg:col-span-5 kpi-card p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
@@ -301,11 +342,23 @@
                 <i data-lucide="shield-check" class="w-5 h-5 text-bankPink-600"></i>
                 <span>รายการที่ฉันเป็นผู้ค้ำประกัน</span>
               </h3>
-              <p class="text-xs text-slate-600 mt-0.5">ปลดภาระค้ำประกันอัตโนมัติเมื่อผู้กู้ชำระครบ</p>
+              <p class="text-xs text-slate-600 mt-0.5">รวมสัญญาที่มีผลอยู่และประวัติการลงนามค้ำประกันออนไลน์</p>
             </div>
             <span id="guarantees-count" class="badge-pill badge-pink">0 รายการ</span>
           </div>
           <div id="member-guarantees-list" class="space-y-3"></div>
+
+          <!-- ประวัติคำขอที่ฉันถูกระบุเป็นผู้ค้ำประกัน (รอยืนยัน / ยืนยันแล้ว / ปฏิเสธแล้ว) -->
+          <div id="member-guarantor-requests-box" class="hidden pt-3 border-t border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="file-signature" class="w-4 h-4 text-bankBlue-600"></i>
+                <span>รายการคำขอกู้ที่ระบุให้ฉันเป็นผู้ค้ำประกัน</span>
+              </div>
+              <span id="guarantor-reqs-count" class="badge-pill badge-blue">0 รายการ</span>
+            </div>
+            <div id="member-guarantor-requests-list" class="space-y-2.5"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -526,8 +579,14 @@
 
             <div id="lf-guarantor-fields" class="space-y-3">
               <div>
-                <label class="form-label">เลือกผู้ค้ำประกันจากรายชื่อสมาชิก (กรอกที่อยู่ให้อัตโนมัติ)</label>
+                <label class="form-label">เลือกผู้ค้ำประกันจากรายชื่อสมาชิก (ส่งแจ้งเตือนให้เจ้าตัวลงนามออนไลน์อัตโนมัติ)</label>
                 <select id="lf-guarantor-select" class="form-select"></select>
+              </div>
+
+              <!-- ป้ายแจ้งเตือนสถานะ Guarantor E-Consent -->
+              <div id="lf-econsent-step3-info" class="hidden p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950 flex items-start gap-2">
+                <i data-lucide="shield-check" class="w-4 h-4 text-sky-700 shrink-0 mt-0.5"></i>
+                <span id="lf-econsent-step3-text">ผู้ค้ำประกันท่านนี้เป็นสมาชิกในระบบ หลังยื่นคำขอระบบจะส่งแจ้งเตือนไปยังบัญชีของเจ้าตัวเพื่อให้กดยืนยันและลงลายเซ็นด้วยตนเอง</span>
               </div>
 
               <div class="grid grid-cols-3 gap-2">
@@ -593,10 +652,21 @@
               </div>
             </div>
 
-            <!-- กระดานลายเซ็นผู้ค้ำ -->
+            <!-- กล่องแจ้งระบบ E-Consent (แสดงเมื่อผู้ค้ำเป็นสมาชิกในระบบ — ป้องกันการเซ็นแทนผู้ค้ำ) -->
+            <div id="guarantor-econsent-notice" class="hidden p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 text-xs text-sky-950 space-y-1.5">
+              <div class="font-bold flex items-center gap-1.5 text-sky-800">
+                <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+                <span>ลายเซ็นผู้ค้ำประกัน: ใช้ระบบยืนยันออนไลน์ (Guarantor E-Consent)</span>
+              </div>
+              <p class="leading-relaxed">
+                ไม่ต้องวาดลายเซ็นแทน <strong id="econsent-guarantor-name-label">-</strong> เมื่อคุณกดส่งคำขอกู้ ระบบจะส่งแจ้งเตือนไปยังบัญชีของผู้ค้ำประกันเพื่อให้เจ้าตัวตรวจสอบและลงลายมือชื่อยินยอมด้วยตนเอง (ลายเซ็นจะปรากฏบนแผ่นที่ 3 อัตโนมัติเมื่อผู้ค้ำลงนามแล้ว)
+              </p>
+            </div>
+
+            <!-- กระดานลายเซ็นผู้ค้ำ (แสดงเฉพาะกรณีผู้ค้ำเป็นบุคคลภายนอกที่ไม่ได้อยู่ในรายชื่อสมาชิก) -->
             <div id="guarantor-sig-box" class="space-y-1.5">
               <div class="flex items-center justify-between">
-                <label class="form-label mb-0">ลายเซ็นผู้ค้ำประกัน (ถ้ามี)</label>
+                <label class="form-label mb-0">ลายเซ็นผู้ค้ำประกัน (บุคคลภายนอก / ถ้ามี)</label>
                 <button type="button" id="btn-clear-guarantor-sig" class="text-[11px] font-semibold text-rose-600 hover:underline">ล้างลายเซ็น</button>
               </div>
               <div class="sig-canvas-wrap">
@@ -606,7 +676,7 @@
             </div>
 
             <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900 leading-relaxed">
-              เมื่อกดปุ่ม <strong>"ยืนยันส่งเรื่องขอกู้"</strong> คำขอและชุดเอกสาร A4 ของคุณจะถูกส่งไปยัง <strong>แอดมิน/เหรัญญิก</strong> เพื่อตรวจสอบบัญชี และเสนอต่อ <strong>ท่านประธานสวัสดิการ</strong> พิจารณาอนุมัติต่อไป
+              เมื่อกดปุ่ม <strong>"ยืนยันส่งเรื่องขอกู้"</strong> คำขอและชุดเอกสาร A4 ของคุณจะถูกส่งแจ้งเตือนไปยังผู้ค้ำประกัน (หากเป็นสมาชิกในระบบ) และส่งไปยัง <strong>แอดมิน/เหรัญญิก</strong> เพื่อตรวจสอบบัญชีและเสนอ <strong>ท่านประธานสวัสดิการ</strong> พิจารณาอนุมัติต่อไป
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
@@ -671,7 +741,7 @@
             <i data-lucide="clock" class="w-5 h-5 text-bankBlue-600"></i>
             <span>ติดตามสถานะคำขอกู้ของฉัน</span>
           </h2>
-          <p class="text-xs text-slate-500">ตรวจสอบความคืบหน้าการตรวจบัญชี การลงนามอนุมัติจากท่านประธาน และดาวน์โหลดเอกสาร A4</p>
+          <p class="text-xs text-slate-500">ตรวจสอบสถานะการยืนยันของผู้ค้ำประกัน การตรวจบัญชี การลงนามอนุมัติจากท่านประธาน และดาวน์โหลดเอกสาร A4</p>
         </div>
         <button type="button" data-goto-tab="apply" class="btn-primary">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -799,7 +869,7 @@
   </main>
 
   <!-- =========================================================================
-       MODAL: ดูและพิมพ์ชุดเอกสาร A4 ของคำขอกู้ที่ยื่นไปแล้ว
+       MODAL 1: ดูและพิมพ์ชุดเอกสาร A4 ของคำขอกู้ที่ยื่นไปแล้ว
   ========================================================================= -->
   <div id="req-doc-modal" class="modal-overlay hidden no-print">
     <div class="modal-panel max-w-5xl">
@@ -834,6 +904,95 @@
     </div>
   </div>
 
+  <!-- =========================================================================
+       MODAL 2: ผู้ค้ำประกันตรวจสอบเอกสาร A4 & ลงลายมือชื่อยินยอมออนไลน์ (Guarantor E-Consent)
+  ========================================================================= -->
+  <div id="guarantor-consent-modal" class="modal-overlay hidden no-print">
+    <div class="modal-panel max-w-6xl">
+      <div class="px-5 py-3.5 pink-gradient text-white flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="pen-tool" class="w-5 h-5"></i>
+          <div>
+            <h3 id="gc-title" class="font-bold text-sm sm:text-base">พิจารณาและลงนามยินยอมค้ำประกันออนไลน์</h3>
+            <div id="gc-sub" class="text-[11px] text-pink-100">-</div>
+          </div>
+        </div>
+        <button type="button" id="btn-close-gc-modal" class="p-1.5 rounded-xl hover:bg-white/20">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 flex-1 overflow-hidden">
+        <!-- ฝั่งซ้าย (4 Cols): สรุปวงเงินค้ำประกัน + กระดานวาดลายเซ็นยินยอม + ปุ่มยืนยัน/ปฏิเสธ -->
+        <div class="lg:col-span-4 p-5 border-b lg:border-b-0 lg:border-r border-slate-200 overflow-y-auto space-y-4 custom-scrollbar">
+          <div id="gc-summary-box" class="p-4 rounded-2xl hero-gradient-soft border border-bankPink-200 space-y-2 text-xs"></div>
+
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 leading-relaxed">
+            <strong>ข้อควรทราบก่อนลงนามค้ำประกัน:</strong><br />
+            เมื่อคุณลงลายมือชื่อยินยอม ข้าพเจ้าในฐานะผู้ค้ำประกันได้อ่านและเข้าใจข้อความในหนังสือสัญญาค้ำประกัน (แผ่นที่ 3) ตลอดแล้ว และยินยอมรับผิดชอบร่วมตามข้อสัญญาของสวัสดิการครูทุกประการ
+          </div>
+
+          <!-- แผงดำเนินการสำหรับคำขอที่ยังรอผู้ค้ำยืนยัน -->
+          <div id="gc-action-panel" class="space-y-3.5 text-xs">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="form-label mb-0">ลงลายมือชื่อผู้ค้ำประกัน (ปรากฏบนแผ่นที่ 3 ทันที) *</label>
+                <button type="button" id="btn-clear-gc-sig" class="text-[11px] font-semibold text-rose-600 hover:underline">ล้างลายเซ็น</button>
+              </div>
+              <div class="sig-canvas-wrap">
+                <canvas id="canvas-gc-sig" class="sig-canvas"></canvas>
+                <div class="sig-canvas-guide"></div>
+              </div>
+              <p class="text-[10px] text-slate-500">วาดลายเซ็นของคุณด้วยเมาส์หรือนิ้วมือบนหน้าจอเพื่อยืนยันตัวตน</p>
+            </div>
+
+            <div>
+              <label for="gc-note" class="form-label">หมายเหตุ / เหตุผล (ไม่บังคับหากยินยอม / ระบุเหตุผลหากปฏิเสธ)</label>
+              <textarea id="gc-note" rows="2" class="form-textarea" placeholder="เช่น ยินดีค้ำประกันตามวงเงินที่ระบุ หรือ เหตุผลที่ไม่สะดวกค้ำประกัน"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2 pt-1">
+              <button type="button" id="btn-gc-consent" class="btn-primary w-full py-3 text-xs">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>ยืนยันยินยอม &amp; ลงลายเซ็นค้ำประกัน</span>
+              </button>
+              <button type="button" id="btn-gc-decline" class="btn-danger w-full py-2.5 text-xs">
+                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                <span>ปฏิเสธการค้ำประกัน</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- แผงแสดงผลแบบอ่านอย่างเดียว (กรณีผู้ค้ำยืนยันหรือปฏิเสธไปแล้ว) -->
+          <div id="gc-readonly-panel" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2"></div>
+        </div>
+
+        <!-- ฝั่งขวา (8 Cols): พรีวิวเอกสาร A4 (เปิดแผ่น 3 หนังสือสัญญาค้ำประกันเป็นค่าเริ่มต้น) -->
+        <div class="lg:col-span-8 flex flex-col bg-slate-200/80 overflow-hidden">
+          <div class="px-4 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+              <button type="button" data-gc-doc="3" class="gc-doc-tab px-3 py-1 rounded-lg text-xs font-bold bg-white text-bankPink-700 shadow-xs">แผ่น 3: สัญญาค้ำประกัน</button>
+              <button type="button" data-gc-doc="1" class="gc-doc-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">แผ่น 1: ใบคำขอกู้</button>
+              <button type="button" data-gc-doc="2" class="gc-doc-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">แผ่น 2: สัญญากู้เงิน</button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btn-gc-zoom-out" class="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50" title="ย่อลง"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
+              <span id="gc-zoom-label" class="text-[11px] font-mono font-semibold text-slate-600 min-w-[40px] text-center">72%</span>
+              <button type="button" id="btn-gc-zoom-in" class="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50" title="ขยายขึ้น"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+              <button type="button" id="btn-gc-print" class="btn-blue py-1.5 px-3 text-xs">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>พิมพ์ / PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="gc-a4-viewport" class="flex-1 p-4 overflow-auto custom-scrollbar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- พื้นที่สำหรับสั่งพิมพ์ A4 แยกหน้าพอดีอัตโนมัติ -->
   <div id="print-root"></div>
 
@@ -842,7 +1001,7 @@
   <script src="a4-templates.js"></script>
 
   <!-- =========================================================================
-       MEMBER PORTAL CONTROLLER (COMPLETE & VERIFIED)
+       MEMBER PORTAL CONTROLLER (COMPLETE 100% + OVERRIDE + SCHEDULED + GUARANTOR E-CONSENT)
   ========================================================================= -->
   <script>
     (function () {
@@ -864,6 +1023,11 @@
         zoom: 0.74,
         modalReqId: null,
         modalDocTab: '1',
+        gcReqId: null,
+        gcDocTab: '3',
+        gcZoom: 0.72,
+        gcSigData: '',
+        gcPad: null,
         borrowerPad: null,
         guarantorPad: null,
         formInitialized: false,
@@ -877,6 +1041,55 @@
         savings: 'สมุดบัญชีประวัติเงินสะสม (Passbook)',
         profile: 'ข้อมูลส่วนตัว & ความปลอดภัย'
       };
+
+      function hasNumericOverride(val) {
+        return val !== null && val !== undefined && val !== '' && Number.isFinite(Number(val));
+      }
+
+      function getNextPeriodMonthLabel(period) {
+        if (!period) return 'งวดเดือนถัดไป';
+        const nextCIdx = (Number(period.creditorMonthIndex) + 1) % 12;
+        const nextYr = nextCIdx === 0 ? Number(period.year) + 1 : Number(period.year);
+        return `${PDC.THAI_MONTHS[nextCIdx] || ''} ${nextYr}`;
+      }
+
+      // แยกคำขอกู้ของตนเอง vs คำขอกู้ที่ตนเองถูกระบุให้เป็นผู้ค้ำประกัน
+      function getMyOwnRequests() {
+        if (!state.user) return [];
+        return state.requests.filter(r => r.memberId === state.user.id);
+      }
+
+      function getMyGuarantorRequests() {
+        if (!state.user) return [];
+        return state.requests.filter(r => r.guarantorMemberId === state.user.id && r.memberId !== state.user.id);
+      }
+
+      function mergeRequestFormData(req, overrideGuarantorSig = null) {
+        const base = req?.formData || {};
+        const gSig = overrideGuarantorSig !== null
+          ? overrideGuarantorSig
+          : (req?.guarantorSigData || base.guarantorSigData || '');
+        return {
+          ...base,
+          guarantorSigData: gSig,
+          showDigitalSig: gSig ? true : (base.showDigitalSig !== false)
+        };
+      }
+
+      function resolveMatchedGuarantorMember(gId, gName) {
+        if (!state.members.length) return null;
+        if (gId) {
+          const byId = state.members.find(m => m.id === gId && m.status === 'active' && m.id !== state.user?.id);
+          if (byId) return byId;
+        }
+        const clean = String(gName || '').trim();
+        if (!clean) return null;
+        return state.members.find(m =>
+          m.status === 'active' &&
+          m.id !== state.user?.id &&
+          (PDC.memberFullName(m) === clean || (m.fullNameOnly && clean.includes(m.fullNameOnly)))
+        ) || null;
+      }
 
       // -----------------------------------------------------------------------
       // 1. INITIALIZATION & AUTH GUARD
@@ -903,7 +1116,7 @@
         state.requests = boot.requests || [];
         state.savingsTransactions = boot.savingsTransactions || [];
 
-        // Header info
+        // Header info (รองรับงวดคร่อมปีอัตโนมัติ)
         document.getElementById('header-period-label').textContent = PDC.getPeriodLabel(state.period);
         document.getElementById('header-user-name').textContent = PDC.memberFullName(state.user);
         document.getElementById('header-user-code').textContent = state.user.memberCode || state.user.username || '-';
@@ -913,8 +1126,8 @@
         const mustChange = Boolean(state.user.mustChangePassword);
         document.getElementById('must-change-pwd-banner').classList.toggle('hidden', !mustChange);
 
-        // Badge count on "สถานะคำขอกู้" tile
-        const activeReqCount = state.requests.filter(
+        // Badge count on "สถานะคำขอกู้" tile (นับเฉพาะคำขอของตนเองที่ยังอยู่ระหว่างดำเนินการ)
+        const activeReqCount = getMyOwnRequests().filter(
           r => r.status === 'pending_admin' || r.status === 'pending_chairman'
         ).length;
         const reqBadge = document.getElementById('tab-badge-requests');
@@ -980,19 +1193,68 @@
       }
 
       // -----------------------------------------------------------------------
-      // 3. TAB 1: DASHBOARD RENDERING
+      // 3. TAB 1: DASHBOARD RENDERING (รองรับ Override + Scheduled + Guarantor E-Consent)
       // -----------------------------------------------------------------------
       function renderDashboard() {
         const u = state.user;
         if (!u) return;
 
+        // 3.0 กล่องแจ้งเตือนด่วน: คำขอให้ฉันเป็นผู้ค้ำประกันที่รอฉันกดยืนยันออนไลน์
+        const allGuarantorReqs = getMyGuarantorRequests();
+        const pendingGuarantorReqs = allGuarantorReqs.filter(
+          r => r.guarantorConsentStatus === 'pending_guarantor' &&
+            !['approved', 'rejected', 'cancelled'].includes(r.status)
+        );
+
+        const gBanner = document.getElementById('guarantor-pending-banner');
+        gBanner.classList.toggle('hidden', pendingGuarantorReqs.length === 0);
+        if (pendingGuarantorReqs.length) {
+          document.getElementById('guarantor-pending-count-badge').textContent = `${pendingGuarantorReqs.length} รายการรอยืนยัน`;
+          document.getElementById('guarantor-pending-banner-list').innerHTML = pendingGuarantorReqs.map(req => {
+            const f = req.formData || {};
+            const borrower = state.members.find(m => m.id === req.memberId);
+            const bName = borrower ? PDC.memberFullName(borrower) : `${f.prefix || ''}${f.fullNameOnly || ''}`;
+            const eff = PDC_DOCS.getEffectiveContractTotal(f);
+            return `
+              <div class="p-4 rounded-2xl bg-white border border-amber-300 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-1 text-xs">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono font-bold text-bankBlue-700">${PDC.esc(req.id)}</span>
+                    <span class="badge-pill badge-pink">${PDC.esc(PDC.getLoanTypeLabel(f.loanType))}</span>
+                    ${PDC.getGuarantorConsentBadgeHTML(req.guarantorConsentStatus)}
+                  </div>
+                  <div class="text-sm font-bold text-slate-900">ผู้ขอกู้: ${PDC.esc(bName)}</div>
+                  <div class="text-slate-600">
+                    วงเงินค้ำประกันตามสัญญา <strong class="text-bankPink-700">฿${PDC.fmt(eff)}</strong>
+                    (ขอกู้ ฿${PDC.fmt(f.loanAmount)} • ผ่อน ${f.installments || '-'} งวด) • ยื่นเมื่อ ${PDC.esc(req.createdAt || '-')}
+                  </div>
+                </div>
+                <button type="button" data-open-gc="${PDC.esc(req.id)}" class="btn-pink py-2.5 px-4 text-xs shrink-0">
+                  <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                  <span>ตรวจเอกสาร A4 &amp; ลงนามยินยอม</span>
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          gBanner.querySelectorAll('[data-open-gc]').forEach(btn => {
+            btn.addEventListener('click', () => openGuarantorConsentModal(btn.dataset.openGc));
+          });
+        }
+
         const myActiveLoans = state.loans
           .filter(l => l.memberId === u.id && l.status === 'active' && Number(l.remaining) > 0)
           .sort((a, b) => (a.type === 'normal' ? -1 : 1));
 
+        const myScheduledLoans = state.loans
+          .filter(l => l.memberId === u.id && l.status === 'scheduled')
+          .sort((a, b) => (a.type === 'normal' ? -1 : 1));
+
         const totalDebt = myActiveLoans.reduce((s, l) => s + Number(l.remaining || 0), 0);
         const savings = Number(u.savings || 0);
-        const monthlySaving = Number(u.monthlySaving || 0);
+        const baseMonthlySaving = Number(u.monthlySaving || 0);
+        const hasSavingOverride = hasNumericOverride(u.overrideMonthlySaving);
+        const monthlySaving = hasSavingOverride ? Math.max(0, Number(u.overrideMonthlySaving)) : baseMonthlySaving;
         const netPos = savings - totalDebt;
 
         const mask = (v) => (state.hideBalance ? '฿ ••••••' : `฿${PDC.fmt(v)}`);
@@ -1001,6 +1263,13 @@
         document.getElementById('card-member-name').textContent = PDC.memberFullName(u);
         document.getElementById('card-savings').textContent = mask(savings);
         document.getElementById('card-monthly-saving').textContent = mask(monthlySaving);
+        const cardOvBadge = document.getElementById('card-monthly-saving-override-badge');
+        if (cardOvBadge) {
+          cardOvBadge.classList.toggle('hidden', !hasSavingOverride);
+          if (hasSavingOverride) {
+            cardOvBadge.textContent = state.hideBalance ? 'ปรับเฉพาะงวด' : `เฉพาะงวดนี้ (ปกติ ฿${PDC.fmt(baseMonthlySaving)})`;
+          }
+        }
         document.getElementById('card-total-debt').textContent = mask(totalDebt);
         document.getElementById('card-net-position').textContent = maskSigned(netPos);
         document.getElementById('card-member-meta').textContent = `รหัสสมาชิก: ${u.memberCode || '-'} • ตำแหน่ง: ${u.position || '-'}`;
@@ -1009,26 +1278,34 @@
         document.getElementById('text-toggle-balance').textContent = state.hideBalance ? 'แสดงยอด' : 'ซ่อนยอด';
         document.getElementById('icon-toggle-balance').setAttribute('data-lucide', state.hideBalance ? 'eye-off' : 'eye');
 
-        // สลิปแจ้งยอดหักประจำเดือน
+        // สลิปแจ้งยอดหักประจำเดือน (คำนวณตรงตามตาราง 16 คอลัมน์ของแอดมิน 100% รวมถึงยอด Override เฉพาะเดือนนี้)
         document.getElementById('slip-period-sub').textContent = PDC.getPeriodLabel(state.period);
         const slipLines = [];
         let totalPayable = monthlySaving;
+        let hasAnyOverride = hasSavingOverride;
 
         myActiveLoans.forEach(l => {
           const pBF = Number(l.remaining || 0);
-          const pPaid = Math.min(Number(l.monthlyPrincipal || 0), pBF);
+          const basePPaid = Number(l.monthlyPrincipal || 0);
+          const hasPrincipalOverride = hasNumericOverride(l.overrideMonthlyPrincipal);
+          if (hasPrincipalOverride) hasAnyOverride = true;
+          const effPPaid = hasPrincipalOverride ? Math.max(0, Number(l.overrideMonthlyPrincipal)) : basePPaid;
+          const pPaid = Math.min(effPPaid, pBF);
           const interest = Math.round(pBF * 0.01 * 100) / 100;
           totalPayable += pPaid + interest;
           const labelType = l.type === 'emergency' ? 'กู้ฉุกเฉิน' : 'กู้ปกติ';
 
           slipLines.push(`
-            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-              <div class="flex items-center justify-between font-bold text-slate-800">
-                <span>สัญญา${labelType} (งวด ${l.paidInstallments}/${l.totalInstallments})</span>
+            <div class="p-2.5 rounded-xl ${hasPrincipalOverride ? 'bg-amber-50/70 border border-amber-300' : 'bg-slate-50 border border-slate-100'} space-y-1">
+              <div class="flex items-center justify-between gap-2 font-bold text-slate-800">
+                <span class="flex flex-wrap items-center gap-1.5">
+                  <span>สัญญา${labelType} (งวด ${l.paidInstallments}/${l.totalInstallments})</span>
+                  ${hasPrincipalOverride ? '<span class="badge-pill badge-amber text-[10px] py-0.5 px-2">ปรับเฉพาะงวด</span>' : ''}
+                </span>
                 <span class="tabular-nums text-bankBlue-700">${state.hideBalance ? '••••' : `฿${PDC.fmt(pPaid + interest, 2)}`}</span>
               </div>
-              <div class="flex items-center justify-between text-[11px] text-slate-500">
-                <span>ชำระเงินต้น</span>
+              <div class="flex items-center justify-between text-[11px] ${hasPrincipalOverride ? 'text-amber-900 font-semibold' : 'text-slate-500'}">
+                <span>ชำระเงินต้น${hasPrincipalOverride && !state.hideBalance ? ` (ปกติ ฿${PDC.fmt(basePPaid)})` : ''}</span>
                 <span class="tabular-nums">${state.hideBalance ? '••••' : `฿${PDC.fmt(pPaid, 2)}`}</span>
               </div>
               <div class="flex items-center justify-between text-[11px] text-slate-500">
@@ -1040,14 +1317,53 @@
         });
 
         slipLines.push(`
-          <div class="p-2.5 rounded-xl bg-bankPink-50/70 border border-bankPink-100 flex items-center justify-between">
-            <span class="font-bold text-bankPink-700">ส่งเงินสะสมประจำเดือน (ช่อง 7)</span>
-            <strong class="tabular-nums text-bankPink-700">${state.hideBalance ? '••••' : `฿${PDC.fmt(monthlySaving, 2)}`}</strong>
+          <div class="p-2.5 rounded-xl ${hasSavingOverride ? 'bg-amber-50/80 border border-amber-300' : 'bg-bankPink-50/70 border border-bankPink-100'} flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold ${hasSavingOverride ? 'text-amber-950' : 'text-bankPink-700'} flex flex-wrap items-center gap-1.5">
+                <span>ส่งเงินสะสมประจำเดือน (ช่อง 7)</span>
+                ${hasSavingOverride ? '<span class="badge-pill badge-amber text-[10px] py-0.5 px-2">ปรับเฉพาะงวด</span>' : ''}
+              </div>
+              ${hasSavingOverride && !state.hideBalance ? `<div class="text-[11px] text-amber-800 mt-0.5">ยอดส่งประจำปกติ: ฿${PDC.fmt(baseMonthlySaving, 2)}</div>` : ''}
+            </div>
+            <strong class="tabular-nums ${hasSavingOverride ? 'text-amber-900' : 'text-bankPink-700'}">${state.hideBalance ? '••••' : `฿${PDC.fmt(monthlySaving, 2)}`}</strong>
           </div>
         `);
 
+        const slipOvNote = document.getElementById('slip-override-note');
+        if (slipOvNote) slipOvNote.classList.toggle('hidden', !hasAnyOverride);
+
         document.getElementById('slip-breakdown-list').innerHTML = slipLines.join('');
         document.getElementById('slip-total-payable').textContent = state.hideBalance ? '฿ ••••••' : `฿${PDC.fmt(totalPayable, 2)}`;
+
+        // กล่องแจ้งเตือนสัญญารอเริ่มหักงวดเดือนถัดไป (Scheduled)
+        const schedBox = document.getElementById('member-scheduled-loans-box');
+        if (schedBox) {
+          schedBox.classList.toggle('hidden', myScheduledLoans.length === 0);
+          if (myScheduledLoans.length) {
+            const nextMonthLbl = getNextPeriodMonthLabel(state.period);
+            document.getElementById('scheduled-loans-badge').textContent = `${myScheduledLoans.length} สัญญา`;
+            document.getElementById('member-scheduled-loans-list').innerHTML = myScheduledLoans.map(l => {
+              const isEmg = l.type === 'emergency';
+              return `
+                <div class="p-3 rounded-xl bg-white border border-indigo-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="badge-pill ${isEmg ? 'badge-pink' : 'badge-blue'}">${isEmg ? 'เงินกู้ฉุกเฉิน' : 'เงินกู้ปกติ'}</span>
+                      <span class="font-mono font-bold text-indigo-800">${PDC.esc(l.contractNo || l.id)}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-600 mt-1">
+                      เริ่มหักงวดที่ 1/${l.totalInstallments} ในงวด <strong>${PDC.esc(nextMonthLbl)}</strong> • ส่งต้นเดือนละ ${mask(l.monthlyPrincipal)}
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[10px] text-slate-500">วงเงินสัญญาใหม่</div>
+                    <div class="font-bold text-indigo-900 tabular-nums">${mask(l.remaining)}</div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
 
         // รายการสัญญาเงินกู้ที่กำลังผ่อน
         document.getElementById('active-loans-count').textContent = `${myActiveLoans.length} สัญญา`;
@@ -1055,7 +1371,7 @@
         if (!myActiveLoans.length) {
           loansEl.innerHTML = `
             <div class="p-6 rounded-2xl border border-dashed border-slate-200 text-center space-y-2">
-              <div class="text-sm font-semibold text-slate-600">คุณยังไม่มีภาระหนี้เงินกู้คงค้างในขณะนี้</div>
+              <div class="text-sm font-semibold text-slate-600">คุณยังไม่มีภาระหนี้เงินกู้ที่หักชำระในงวดปัจจุบัน</div>
               <p class="text-xs text-slate-400">สามารถยื่นคำขอกู้ทั่วไปหรือกู้ฉุกเฉินผ่านระบบได้ตลอดเวลา</p>
             </div>
           `;
@@ -1064,12 +1380,17 @@
             const pct = Math.min(100, Math.round((Number(l.paidInstallments || 0) / Math.max(1, Number(l.totalInstallments || 1))) * 100));
             const isEmg = l.type === 'emergency';
             const intAmt = Math.round(Number(l.remaining || 0) * 0.01 * 100) / 100;
+            const basePPaid = Number(l.monthlyPrincipal || 0);
+            const hasPrincipalOverride = hasNumericOverride(l.overrideMonthlyPrincipal);
+            const effPPaid = hasPrincipalOverride ? Math.max(0, Number(l.overrideMonthlyPrincipal)) : basePPaid;
+
             return `
               <div class="p-4 rounded-2xl border ${isEmg ? 'border-bankPink-200 bg-bankPink-50/30' : 'border-bankBlue-200 bg-bankBlue-50/30'} space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
                     <span class="badge-pill ${isEmg ? 'badge-pink' : 'badge-blue'}">${isEmg ? 'เงินกู้ฉุกเฉิน' : 'เงินกู้ปกติ'}</span>
                     <span class="text-xs font-mono text-slate-500">${PDC.esc(l.contractNo || l.id)}</span>
+                    ${hasPrincipalOverride ? '<span class="badge-pill badge-amber text-[10px]">ปรับยอดต้นเฉพาะงวด</span>' : ''}
                   </div>
                   <span class="text-xs font-bold text-slate-700">งวดที่ ${l.paidInstallments} / ${l.totalInstallments}</span>
                 </div>
@@ -1079,9 +1400,10 @@
                     <div class="text-[10px] text-slate-400">เงินต้นคงเหลือ</div>
                     <div class="font-bold text-slate-900 tabular-nums mt-0.5">${mask(l.remaining)}</div>
                   </div>
-                  <div class="bg-white rounded-xl p-2.5 border border-slate-100">
-                    <div class="text-[10px] text-slate-400">ส่งต้น / เดือน</div>
-                    <div class="font-bold text-bankBlue-700 tabular-nums mt-0.5">${mask(l.monthlyPrincipal)}</div>
+                  <div class="bg-white rounded-xl p-2.5 border ${hasPrincipalOverride ? 'border-amber-300 bg-amber-50/40' : 'border-slate-100'}">
+                    <div class="text-[10px] ${hasPrincipalOverride ? 'text-amber-800 font-bold' : 'text-slate-400'}">${hasPrincipalOverride ? 'ส่งต้นงวดนี้ (ปรับพิเศษ)' : 'ส่งต้น / เดือน'}</div>
+                    <div class="font-bold ${hasPrincipalOverride ? 'text-amber-900' : 'text-bankBlue-700'} tabular-nums mt-0.5">${mask(effPPaid)}</div>
+                    ${hasPrincipalOverride && !state.hideBalance ? `<div class="text-[10px] text-slate-500">ปกติ ฿${PDC.fmt(basePPaid)}</div>` : ''}
                   </div>
                   <div class="bg-white rounded-xl p-2.5 border border-slate-100">
                     <div class="text-[10px] text-slate-400">ดอกเบี้ยเดือนนี้ (1%)</div>
@@ -1115,16 +1437,16 @@
           });
         }
 
-        // รายการที่ฉันเป็นผู้ค้ำประกัน
+        // รายการสัญญาที่ฉันเป็นผู้ค้ำประกันอยู่
         const myGuarantees = state.loans.filter(
           l => l.status === 'active' &&
             l.memberId !== u.id &&
             (l.guarantorMemberId === u.id || String(l.guarantorName || '').includes(u.fullNameOnly))
         );
-        document.getElementById('guarantees-count').textContent = `${myGuarantees.length} รายการ`;
+        document.getElementById('guarantees-count').textContent = `${myGuarantees.length} สัญญา`;
         const gEl = document.getElementById('member-guarantees-list');
         if (!myGuarantees.length) {
-          gEl.innerHTML = `<div class="p-5 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">คุณยังไม่มีภาระค้ำประกันให้สมาชิกท่านอื่น</div>`;
+          gEl.innerHTML = `<div class="p-5 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">คุณยังไม่มีภาระค้ำประกันที่มีผลอยู่ในขณะนี้</div>`;
         } else {
           gEl.innerHTML = myGuarantees.map(l => {
             const borrower = state.members.find(m => m.id === l.memberId);
@@ -1147,6 +1469,214 @@
             `;
           }).join('');
         }
+
+        // ประวัติคำขอกู้ที่ฉันถูกระบุเป็นผู้ค้ำประกัน (Guarantor E-Consent Requests)
+        const gReqBox = document.getElementById('member-guarantor-requests-box');
+        gReqBox.classList.toggle('hidden', allGuarantorReqs.length === 0);
+        if (allGuarantorReqs.length) {
+          document.getElementById('guarantor-reqs-count').textContent = `${allGuarantorReqs.length} รายการ`;
+          const gReqList = document.getElementById('member-guarantor-requests-list');
+          gReqList.innerHTML = allGuarantorReqs.map(req => {
+            const f = req.formData || {};
+            const borrower = state.members.find(m => m.id === req.memberId);
+            const bName = borrower ? PDC.memberFullName(borrower) : `${f.prefix || ''}${f.fullNameOnly || ''}`;
+            const eff = PDC_DOCS.getEffectiveContractTotal(f);
+            const isPending = req.guarantorConsentStatus === 'pending_guarantor' &&
+              !['approved', 'rejected', 'cancelled'].includes(req.status);
+
+            return `
+              <div class="p-3.5 rounded-2xl border ${isPending ? 'border-amber-300 bg-amber-50/50' : 'border-slate-200 bg-white'} space-y-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <span class="font-bold text-slate-900">${PDC.esc(bName)}</span>
+                  ${PDC.getGuarantorConsentBadgeHTML(req.guarantorConsentStatus)}
+                </div>
+                <div class="text-[11px] text-slate-600">
+                  <span class="font-mono text-bankBlue-700 font-semibold">${PDC.esc(req.id)}</span> • วงเงินสัญญา <strong>฿${PDC.fmt(eff)}</strong>
+                  ${req.guarantorDecidedAt ? ` • ลงนามเมื่อ ${PDC.esc(req.guarantorDecidedAt)}` : ''}
+                </div>
+                <div class="flex justify-end">
+                  <button type="button" data-open-gc-card="${PDC.esc(req.id)}" class="${isPending ? 'btn-pink' : 'btn-outline'} py-1 px-3 text-[11px]">
+                    <i data-lucide="${isPending ? 'pen-tool' : 'eye'}" class="w-3.5 h-3.5"></i>
+                    <span>${isPending ? 'ตรวจสอบ & ลงนามยินยอม' : 'ดูเอกสารสัญญาค้ำ'}</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          gReqList.querySelectorAll('[data-open-gc-card]').forEach(btn => {
+            btn.addEventListener('click', () => openGuarantorConsentModal(btn.dataset.openGcCard));
+          });
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 3.5 GUARANTOR E-CONSENT MODAL CONTROLLER (ผู้ค้ำตรวจสอบและลงลายเซ็นผ่านบัญชีตนเอง)
+      // -----------------------------------------------------------------------
+      function openGuarantorConsentModal(reqId) {
+        const req = getMyGuarantorRequests().find(r => r.id === reqId);
+        if (!req) return;
+
+        state.gcReqId = reqId;
+        state.gcDocTab = '3';
+        state.gcZoom = 0.72;
+        state.gcSigData = req.guarantorSigData || req.formData?.guarantorSigData || '';
+
+        const f = req.formData || {};
+        const borrower = state.members.find(m => m.id === req.memberId);
+        const bName = borrower ? PDC.memberFullName(borrower) : `${f.prefix || ''}${f.fullNameOnly || ''}`;
+        const eff = PDC_DOCS.getEffectiveContractTotal(f);
+
+        document.getElementById('gc-title').textContent = `คำขอค้ำประกันเลขที่ ${req.id}`;
+        document.getElementById('gc-sub').textContent = `ผู้ขอกู้: ${bName} • ${PDC.getLoanTypeLabel(f.loanType)} • ยื่นเมื่อ ${req.createdAt || '-'}`;
+
+        document.getElementById('gc-summary-box').innerHTML = `
+          <div class="font-bold text-slate-900 flex flex-wrap items-center justify-between gap-1.5">
+            <span>รายละเอียดคำขอกู้</span>
+            ${PDC.getGuarantorConsentBadgeHTML(req.guarantorConsentStatus)}
+          </div>
+          <div class="space-y-1.5 pt-1 text-xs">
+            <div class="flex justify-between"><span class="text-slate-600">ผู้ขอกู้</span><strong class="text-slate-900">${PDC.esc(bName)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-600">ประเภทเงินกู้</span><strong class="text-bankPink-700">${PDC.esc(PDC.getLoanTypeLabel(f.loanType))}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-600">วงเงินที่ขอกู้</span><strong class="text-slate-900 tabular-nums">฿${PDC.fmt(f.loanAmount)}</strong></div>
+            <div class="flex justify-between pt-1 border-t border-bankPink-200"><span class="font-bold text-slate-800">วงเงินค้ำประกันตามสัญญา</span><strong class="text-bankBlue-700 tabular-nums">฿${PDC.fmt(eff)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-600">การผ่อนชำระ</span><strong class="text-slate-800">฿${PDC.fmt(f.monthlyPrincipal)}/ด. (${f.installments || '-'} งวด)</strong></div>
+            <div class="pt-1 border-t border-bankPink-200 text-slate-700"><strong>วัตถุประสงค์:</strong> ${PDC.esc(f.purpose || '-')}</div>
+          </div>
+        `;
+
+        const canAct = req.guarantorConsentStatus === 'pending_guarantor' &&
+          !['approved', 'rejected', 'cancelled'].includes(req.status);
+        document.getElementById('gc-action-panel').classList.toggle('hidden', !canAct);
+        document.getElementById('gc-readonly-panel').classList.toggle('hidden', canAct);
+
+        if (canAct) {
+          document.getElementById('gc-note').value = '';
+        } else {
+          document.getElementById('gc-readonly-panel').innerHTML = `
+            <div class="font-bold text-slate-900 flex items-center justify-between gap-2">
+              <span>สถานะการยืนยันค้ำประกันของคุณ</span>
+              ${PDC.getGuarantorConsentBadgeHTML(req.guarantorConsentStatus)}
+            </div>
+            <div><strong>สถานะคำขอกู้:</strong> ${PDC.getStatusBadgeHTML(req.status)}</div>
+            <div><strong>วัน-เวลาที่ดำเนินการ:</strong> ${PDC.esc(req.guarantorDecidedAt || '-')}</div>
+            ${req.guarantorNote ? `<div><strong>หมายเหตุของคุณ:</strong> ${PDC.esc(req.guarantorNote)}</div>` : ''}
+            ${req.guarantorSigData ? `<div class="pt-2"><div class="text-[10px] text-slate-500 mb-1">ลายมือชื่อยินยอมที่คุณลงนามไว้:</div><img src="${req.guarantorSigData}" alt="ลายเซ็นผู้ค้ำประกัน" class="max-h-14 border border-slate-200 rounded-xl bg-white p-1" /></div>` : ''}
+          `;
+        }
+
+        document.getElementById('guarantor-consent-modal').classList.remove('hidden');
+
+        if (canAct) {
+          setTimeout(() => {
+            initGuarantorConsentSigPad();
+            renderGuarantorConsentA4();
+          }, 40);
+        } else {
+          renderGuarantorConsentA4();
+        }
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function initGuarantorConsentSigPad() {
+        const canvas = document.getElementById('canvas-gc-sig');
+        if (!canvas) return;
+        if (!state.gcPad) {
+          state.gcPad = PDC_DOCS.createSignaturePad(canvas, {
+            onChange: (dataUrl) => {
+              state.gcSigData = dataUrl;
+              renderGuarantorConsentA4();
+            }
+          });
+        } else {
+          state.gcPad.clear(false);
+          state.gcPad.resize();
+        }
+        if (state.gcSigData) {
+          state.gcPad.loadDataURL(state.gcSigData);
+        }
+      }
+
+      function renderGuarantorConsentA4() {
+        const req = getMyGuarantorRequests().find(r => r.id === state.gcReqId);
+        if (!req) return;
+
+        document.querySelectorAll('.gc-doc-tab').forEach(btn => {
+          const active = btn.dataset.gcDoc === state.gcDocTab;
+          btn.className = active
+            ? 'gc-doc-tab px-3 py-1 rounded-lg text-xs font-bold bg-white text-bankPink-700 shadow-xs'
+            : 'gc-doc-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
+        });
+
+        const liveForm = mergeRequestFormData(req, state.gcSigData);
+        const meta = {
+          ...req,
+          chairmanName: state.systemSettings?.chairmanDisplayName || PDC_DOCS.DEFAULT_CHAIRMAN_NAME
+        };
+
+        let html = '';
+        if (state.gcDocTab === '1') html = PDC_DOCS.buildDoc1HTML(liveForm, meta);
+        else if (state.gcDocTab === '2') html = PDC_DOCS.buildDoc2HTML(liveForm, meta);
+        else html = PDC_DOCS.buildDoc3HTML(liveForm, meta);
+
+        document.getElementById('gc-a4-viewport').innerHTML = PDC_DOCS.wrapScaledA4(html, state.gcZoom);
+        document.getElementById('gc-zoom-label').textContent = Math.round(state.gcZoom * 100) + '%';
+      }
+
+      async function handleGuarantorConsentAction(decision) {
+        const req = getMyGuarantorRequests().find(r => r.id === state.gcReqId);
+        if (!req) return;
+
+        const isConsent = decision === 'consent';
+        const note = document.getElementById('gc-note').value.trim();
+
+        if (isConsent && !state.gcSigData) {
+          PDC.showToast('กรุณาวาดลายมือชื่อของคุณลงในช่องลายเซ็นก่อนกดยืนยันยินยอม', 'warning');
+          return;
+        }
+
+        const f = req.formData || {};
+        const borrower = state.members.find(m => m.id === req.memberId);
+        const bName = borrower ? PDC.memberFullName(borrower) : `${f.prefix || ''}${f.fullNameOnly || ''}`;
+        const eff = PDC_DOCS.getEffectiveContractTotal(f);
+
+        PDC.openConfirmDialog({
+          title: isConsent
+            ? `ยืนยันลงนามยินยอมค้ำประกันให้ ${bName}?`
+            : `ยืนยันปฏิเสธการค้ำประกันให้ ${bName}?`,
+          desc: isConsent
+            ? `วงเงินค้ำประกันตามสัญญา ฿${PDC.fmt(eff)} (คำขอเลขที่ ${req.id}) — ลายมือชื่อของคุณจะถูกประทับลงบนหนังสือสัญญาค้ำประกัน (แผ่น 3) และแจ้งเตือนไปยังผู้กู้และเหรัญญิกทันที`
+            : `คำขอเลขที่ ${req.id} จะถูกบันทึกว่าผู้ค้ำประกันปฏิเสธ และระบบจะแจ้งเตือนไปยังผู้กู้และเหรัญญิกทันที`,
+          confirmText: isConsent ? 'ยืนยันลงนามค้ำประกัน' : 'ยืนยันปฏิเสธการค้ำประกัน',
+          danger: !isConsent,
+          onConfirm: async () => {
+            PDC.showGlobalLoader(true, isConsent ? 'กำลังบันทึกลายเซ็นยินยอมค้ำประกัน...' : 'กำลังบันทึกการปฏิเสธ...');
+            try {
+              const res = await PDC.api.guarantorConsent(
+                req.id,
+                decision,
+                isConsent ? state.gcSigData : '',
+                note
+              );
+              if (!res || !res.ok) {
+                PDC.showToast(res?.error || 'ดำเนินการไม่สำเร็จ', 'error');
+                return;
+              }
+              document.getElementById('guarantor-consent-modal').classList.add('hidden');
+              PDC.showToast(
+                isConsent
+                  ? `ลงนามยินยอมค้ำประกันคำขอ ${req.id} เรียบร้อยแล้ว!`
+                  : `บันทึกการปฏิเสธค้ำประกันคำขอ ${req.id} เรียบร้อยแล้ว`,
+                isConsent ? 'success' : 'info'
+              );
+              await refreshData(false);
+            } catch (err) {
+              PDC.showToast(err.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'error');
+            } finally {
+              PDC.showGlobalLoader(false);
+            }
+          }
+        });
       }
 
       // -----------------------------------------------------------------------
@@ -1180,9 +1710,38 @@
 
       function updateGuarantorVisibilityUI() {
         const inc = Boolean(state.form.includeGuarantor);
+        const matchedMember = inc
+          ? resolveMatchedGuarantorMember(state.form.guarantorMemberId, state.form.guarantorName)
+          : null;
+        const isSystemMemberGuarantor = Boolean(inc && matchedMember);
+
         document.getElementById('lf-guarantor-fields').classList.toggle('hidden', !inc);
-        document.getElementById('guarantor-sig-box').classList.toggle('hidden', !inc);
         document.getElementById('doc-tab-3-btn').classList.toggle('hidden', !inc);
+
+        // Step 3: แจ้งเตือนเมื่อผู้ค้ำเป็นสมาชิกในระบบ (ใช้ E-Consent)
+        const s3Info = document.getElementById('lf-econsent-step3-info');
+        const s3Txt = document.getElementById('lf-econsent-step3-text');
+        if (s3Info && s3Txt) {
+          s3Info.classList.toggle('hidden', !isSystemMemberGuarantor);
+          if (isSystemMemberGuarantor) {
+            s3Txt.textContent = `${PDC.memberFullName(matchedMember)} เป็นสมาชิกในระบบ — หลังส่งคำขอกู้ ระบบจะส่งแจ้งเตือนไปยังบัญชีของเจ้าตัวเพื่อให้กดยืนยันและลงลายเซ็นด้วยตนเอง`;
+          }
+        }
+
+        // Step 4: ซ่อนกระดานเซ็นแทนผู้ค้ำหากผู้ค้ำเป็นสมาชิกในระบบ (ป้องกันการเซ็นแทน)
+        const eNotice = document.getElementById('guarantor-econsent-notice');
+        const eNameLbl = document.getElementById('econsent-guarantor-name-label');
+        const gSigBox = document.getElementById('guarantor-sig-box');
+
+        if (eNotice) eNotice.classList.toggle('hidden', !isSystemMemberGuarantor);
+        if (eNameLbl && isSystemMemberGuarantor) eNameLbl.textContent = PDC.memberFullName(matchedMember);
+        if (gSigBox) gSigBox.classList.toggle('hidden', !inc || isSystemMemberGuarantor);
+
+        if (isSystemMemberGuarantor && state.form.guarantorSigData) {
+          state.form.guarantorSigData = '';
+          if (state.guarantorPad) state.guarantorPad.clear(false);
+        }
+
         if (!inc && state.docTab === '3') {
           setDocTab('1');
         }
@@ -1272,6 +1831,7 @@
           district: u.district || '',
           province: u.province || '',
           includeGuarantor: true,
+          guarantorMemberId: firstOther ? firstOther.id : '',
           guarantorName: firstOther ? PDC.memberFullName(firstOther) : '',
           guarantorAge: firstOther ? (firstOther.age || '') : '',
           guarantorRelation: 'เพื่อนร่วมงาน / ครูผู้สอน',
@@ -1402,6 +1962,12 @@
         f.gDistrict = document.getElementById('lf-g-district').value;
         f.gProvince = document.getElementById('lf-g-province').value;
 
+        // ผูก guarantorMemberId อัตโนมัติหากชื่อผู้ค้ำตรงกับสมาชิกในระบบ
+        const matchedG = f.includeGuarantor
+          ? resolveMatchedGuarantorMember(document.getElementById('lf-guarantor-select')?.value || '', f.guarantorName)
+          : null;
+        f.guarantorMemberId = matchedG ? matchedG.id : '';
+
         f.witness1 = document.getElementById('lf-w1').value;
         f.witness2 = document.getElementById('lf-w2').value;
         f.writerWitness = document.getElementById('lf-writer').value;
@@ -1512,7 +2078,6 @@
           }
         });
 
-        // คำนวณขั้นตอนสูงสุดที่สามารถกดข้ามไปได้
         let maxUnlocked = 1;
         if (resMap[1].valid) {
           maxUnlocked = 2;
@@ -1532,9 +2097,6 @@
         if (window.lucide) window.lucide.createIcons();
       }
 
-      /**
-       * เปลี่ยนขั้นตอนการกรอกกู้ (อนุญาตให้ย้อนกลับได้เสมอ แต่ถ้าเดินหน้าต้องตรวจความครบถ้วนทุกขั้นก่อนหน้า)
-       */
       function tryGoToLoanStep(targetStep) {
         const dest = Number(targetStep);
         if (dest > state.loanStep) {
@@ -1602,6 +2164,7 @@
       function ensureSignaturePads() {
         const bCanvas = document.getElementById('canvas-borrower-sig');
         const gCanvas = document.getElementById('canvas-guarantor-sig');
+        const gSigBox = document.getElementById('guarantor-sig-box');
 
         if (bCanvas && !state.borrowerPad) {
           state.borrowerPad = PDC_DOCS.createSignaturePad(bCanvas, {
@@ -1614,7 +2177,7 @@
           state.borrowerPad.resize();
         }
 
-        if (gCanvas && state.form.includeGuarantor) {
+        if (gCanvas && state.form.includeGuarantor && gSigBox && !gSigBox.classList.contains('hidden')) {
           if (!state.guarantorPad) {
             state.guarantorPad = PDC_DOCS.createSignaturePad(gCanvas, {
               onChange: (dataUrl) => {
@@ -1631,7 +2194,6 @@
       async function handleSubmitLoanRequest() {
         readInputsToForm(false);
 
-        // ตรวจซ้ำความครบถ้วนของทั้งขั้นตอน 1, 2 และ 3 ก่อนส่งคำขอ
         for (let s = 1; s <= 3; s++) {
           const check = validateLoanStep(s, true);
           if (!check.valid) {
@@ -1647,9 +2209,14 @@
         }
 
         const eff = PDC_DOCS.getEffectiveContractTotal(state.form);
+        const hasOnlineGuarantor = Boolean(state.form.includeGuarantor && state.form.guarantorMemberId);
+        const extraNote = hasOnlineGuarantor
+          ? ` | ระบบจะส่งแจ้งเตือนไปยังบัญชีของ ${state.form.guarantorName} เพื่อให้ลงลายเซ็นยืนยอมค้ำประกันออนไลน์ด้วยตนเอง`
+          : '';
+
         PDC.openConfirmDialog({
           title: 'ยืนยันส่งคำขอกู้เงินสวัสดิการครู?',
-          desc: `ประเภท: ${PDC.getLoanTypeLabel(state.form.loanType)} | วงเงินขอกู้ ฿${PDC.fmt(state.form.loanAmount)} (ยอดรวมตามสัญญา ฿${PDC.fmt(eff)} ผ่อน ${state.form.installments} งวด) ส่งให้เหรัญญิกตรวจสอบบัญชี`,
+          desc: `ประเภท: ${PDC.getLoanTypeLabel(state.form.loanType)} | วงเงินขอกู้ ฿${PDC.fmt(state.form.loanAmount)} (ยอดรวมตามสัญญา ฿${PDC.fmt(eff)} ผ่อน ${state.form.installments} งวด)${extraNote}`,
           confirmText: 'ยืนยันส่งเรื่องขอกู้',
           onConfirm: async () => {
             PDC.showGlobalLoader(true, 'กำลังบันทึกและส่งคำขอกู้...');
@@ -1660,7 +2227,10 @@
                 PDC.showToast(res?.error || 'ส่งคำขอกู้ไม่สำเร็จ', 'error');
                 return;
               }
-              PDC.showToast(`ส่งคำขอกู้เลขที่ ${res.id} สำเร็จแล้ว!`, 'success');
+              const msg = res.guarantorConsentStatus === 'pending_guarantor'
+                ? `ส่งคำขอกู้เลขที่ ${res.id} สำเร็จ! ระบบส่งแจ้งเตือนรอผู้ค้ำประกันลงนามออนไลน์แล้ว`
+                : `ส่งคำขอกู้เลขที่ ${res.id} สำเร็จแล้ว!`;
+              PDC.showToast(msg, 'success', 4800);
               await refreshData(false);
               initLoanFormDefaults('additional');
               switchTab('requests');
@@ -1677,8 +2247,9 @@
       // 5. TAB 3: MY LOAN REQUESTS LIST & MODAL A4 VIEWER
       // -----------------------------------------------------------------------
       function renderRequestsList() {
+        const myReqs = getMyOwnRequests();
         const box = document.getElementById('member-requests-list');
-        if (!state.requests.length) {
+        if (!myReqs.length) {
           box.innerHTML = `
             <div class="kpi-card p-10 text-center space-y-2">
               <div class="text-sm font-bold text-slate-700">ยังไม่มีประวัติการยื่นคำขอกู้เงิน</div>
@@ -1688,11 +2259,19 @@
           return;
         }
 
-        box.innerHTML = state.requests.map(req => {
+        box.innerHTML = myReqs.map(req => {
           const f = req.formData || {};
           const eff = PDC_DOCS.getEffectiveContractTotal(f);
           const canCancel = req.status === 'pending_admin';
           const stepIdx = req.status === 'pending_admin' ? 1 : (req.status === 'pending_chairman' ? 2 : 3);
+          const hasOnlineG = req.guarantorConsentStatus && req.guarantorConsentStatus !== 'not_required';
+          const gStatus = req.guarantorConsentStatus || 'not_required';
+
+          const gStepCls = gStatus === 'consented'
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-semibold'
+            : (gStatus === 'declined'
+                ? 'bg-rose-50 border-rose-200 text-rose-700 font-bold'
+                : 'bg-amber-50 border-amber-200 text-amber-700 font-semibold');
 
           return `
             <div class="kpi-card p-5 space-y-3.5">
@@ -1702,8 +2281,15 @@
                     <span class="font-mono font-bold text-sm text-bankBlue-700">${PDC.esc(req.id)}</span>
                     <span class="badge-pill badge-pink">${PDC.esc(PDC.getLoanTypeLabel(f.loanType))}</span>
                     ${PDC.getStatusBadgeHTML(req.status)}
+                    ${hasOnlineG ? PDC.getGuarantorConsentBadgeHTML(gStatus) : ''}
                   </div>
                   <div class="text-[11px] text-slate-500 mt-1">ยื่นเมื่อ: ${PDC.esc(req.createdAt || '-')} • วัตถุประสงค์: ${PDC.esc(f.purpose || '-')}</div>
+                  ${f.includeGuarantor && f.guarantorName ? `
+                    <div class="text-[11px] text-slate-600 mt-0.5">
+                      ผู้ค้ำประกัน: <strong>${PDC.esc(f.guarantorName)}</strong>
+                      ${req.guarantorDecidedAt ? ` (${gStatus === 'consented' ? 'ลงนามยินยอมเมื่อ' : 'ปฏิเสธเมื่อ'} ${PDC.esc(req.guarantorDecidedAt)})` : ''}
+                    </div>
+                  ` : ''}
                 </div>
                 <div class="text-right">
                   <div class="text-xs text-slate-400">วงเงินที่ขอกู้ (ยอดสัญญา)</div>
@@ -1711,18 +2297,20 @@
                 </div>
               </div>
 
-              <!-- Progress Stepper -->
+              <!-- Progress Stepper (4 ขั้นตอนเมื่อมีผู้ค้ำยืนยันออนไลน์ / 3 ขั้นตอนเมื่อไม่มี) -->
               ${req.status !== 'cancelled' ? `
-              <div class="grid grid-cols-3 gap-2 text-[11px]">
-                <div class="p-2 rounded-xl border ${stepIdx >= 1 ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-400'}">1. ยื่นคำขอแล้ว</div>
-                <div class="p-2 rounded-xl border ${stepIdx >= 2 ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-semibold' : 'bg-amber-50 border-amber-200 text-amber-700'}">2. แอดมินตรวจบัญชี</div>
-                <div class="p-2 rounded-xl border ${req.status === 'approved' ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-bold' : (req.status === 'rejected' ? 'bg-rose-50 border-rose-200 text-rose-700 font-bold' : 'bg-slate-50 border-slate-200 text-slate-400')}">3. ประธานพิจารณา</div>
+              <div class="grid ${hasOnlineG ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'} gap-2 text-[11px]">
+                <div class="p-2 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-700 font-semibold">1. ยื่นคำขอแล้ว</div>
+                ${hasOnlineG ? `<div class="p-2 rounded-xl border ${gStepCls}">2. ${gStatus === 'consented' ? 'ผู้ค้ำลงนามแล้ว' : (gStatus === 'declined' ? 'ผู้ค้ำปฏิเสธ' : 'รอผู้ค้ำยืนยัน')}</div>` : ''}
+                <div class="p-2 rounded-xl border ${stepIdx >= 2 ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-semibold' : 'bg-amber-50 border-amber-200 text-amber-700'}">${hasOnlineG ? '3' : '2'}. แอดมินตรวจบัญชี</div>
+                <div class="p-2 rounded-xl border ${req.status === 'approved' ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-bold' : (req.status === 'rejected' ? 'bg-rose-50 border-rose-200 text-rose-700 font-bold' : 'bg-slate-50 border-slate-200 text-slate-400')}">${hasOnlineG ? '4' : '3'}. ประธานพิจารณา</div>
               </div>
               ` : ''}
 
-              <!-- หมายเหตุจากแอดมิน / ประธาน -->
-              ${(req.adminNote || req.chairmanNote) ? `
+              <!-- หมายเหตุจากผู้ค้ำ / แอดมิน / ประธาน -->
+              ${(req.guarantorNote || req.adminNote || req.chairmanNote) ? `
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
+                ${req.guarantorNote ? `<div><strong class="${gStatus === 'declined' ? 'text-rose-700' : 'text-emerald-700'}">ข้อความจากผู้ค้ำประกัน (${PDC.esc(f.guarantorName || '-')}):</strong> ${PDC.esc(req.guarantorNote)}</div>` : ''}
                 ${req.adminNote ? `<div><strong class="text-bankPink-700">บันทึกผู้ตรวจบัญชี (${PDC.esc(req.adminVerifiedBy || 'เหรัญญิก')}):</strong> ${PDC.esc(req.adminNote)}</div>` : ''}
                 ${req.chairmanNote ? `<div><strong class="text-bankBlue-700">ผลการพิจารณาประธาน (${PDC.esc(req.decidedAt || '')}):</strong> ${PDC.esc(req.chairmanNote)}</div>` : ''}
               </div>
@@ -1742,8 +2330,8 @@
         });
         box.querySelectorAll('[data-print-req]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const req = state.requests.find(r => r.id === btn.dataset.printReq);
-            if (req) PDC_DOCS.printDocumentSet(req.formData, req);
+            const req = getMyOwnRequests().find(r => r.id === btn.dataset.printReq);
+            if (req) PDC_DOCS.printDocumentSet(mergeRequestFormData(req), req);
           });
         });
         box.querySelectorAll('[data-cancel-req]').forEach(btn => {
@@ -1776,7 +2364,7 @@
       }
 
       function openRequestDocModal(reqId) {
-        const req = state.requests.find(r => r.id === reqId);
+        const req = getMyOwnRequests().find(r => r.id === reqId);
         if (!req) return;
         state.modalReqId = reqId;
         state.modalDocTab = '1';
@@ -1791,7 +2379,7 @@
       }
 
       function renderRequestModalDoc() {
-        const req = state.requests.find(r => r.id === state.modalReqId);
+        const req = getMyOwnRequests().find(r => r.id === state.modalReqId);
         if (!req) return;
 
         document.querySelectorAll('.modal-doc-tab').forEach(btn => {
@@ -1801,10 +2389,11 @@
             : 'modal-doc-tab px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
         });
 
+        const mergedForm = mergeRequestFormData(req);
         let html = '';
-        if (state.modalDocTab === '1') html = PDC_DOCS.buildDoc1HTML(req.formData, req);
-        else if (state.modalDocTab === '2') html = PDC_DOCS.buildDoc2HTML(req.formData, req);
-        else html = PDC_DOCS.buildDoc3HTML(req.formData, req);
+        if (state.modalDocTab === '1') html = PDC_DOCS.buildDoc1HTML(mergedForm, req);
+        else if (state.modalDocTab === '2') html = PDC_DOCS.buildDoc2HTML(mergedForm, req);
+        else html = PDC_DOCS.buildDoc3HTML(mergedForm, req);
 
         document.getElementById('modal-a4-body').innerHTML = PDC_DOCS.wrapScaledA4(html, 0.78);
       }
@@ -1841,10 +2430,14 @@
       function renderProfileTab() {
         const u = state.user;
         if (!u) return;
+        const hasOv = hasNumericOverride(u.overrideMonthlySaving);
+        const finStr = `฿${PDC.fmt(u.salary)} / สะสมเดือนละ ฿${PDC.fmt(u.monthlySaving)}` +
+          (hasOv ? ` (งวดนี้ปรับเป็น ฿${PDC.fmt(u.overrideMonthlySaving)})` : '');
+
         document.getElementById('pf-ro-name').textContent = PDC.memberFullName(u);
         document.getElementById('pf-ro-code').textContent = u.memberCode || u.username;
         document.getElementById('pf-ro-pos').textContent = u.position || '-';
-        document.getElementById('pf-ro-fin').textContent = `฿${PDC.fmt(u.salary)} / สะสมเดือนละ ฿${PDC.fmt(u.monthlySaving)}`;
+        document.getElementById('pf-ro-fin').textContent = finStr;
 
         document.getElementById('pf-age').value = u.age || '';
         document.getElementById('pf-phone').value = u.phone || '';
@@ -1893,7 +2486,7 @@
           if (window.lucide) window.lucide.createIcons();
         });
 
-        // Loan Form Stepper (บังคับตรวจความครบถ้วนก่อนเดินหน้าไปขั้นตอนถัดไป)
+        // Loan Form Stepper
         document.querySelectorAll('.loan-step-btn').forEach(btn => {
           btn.addEventListener('click', () => tryGoToLoanStep(btn.dataset.step));
         });
@@ -1938,7 +2531,13 @@
         ].forEach(id => {
           const el = document.getElementById(id);
           if (el) {
-            el.addEventListener('input', () => readInputsToForm(false));
+            el.addEventListener('input', () => {
+              if (id === 'lf-g-name') {
+                const sel = document.getElementById('lf-guarantor-select');
+                if (sel) sel.value = '';
+              }
+              readInputsToForm(false);
+            });
             el.addEventListener('change', () => readInputsToForm(false));
           }
         });
@@ -1946,7 +2545,12 @@
         // Guarantor dropdown auto-fill
         document.getElementById('lf-guarantor-select').addEventListener('change', (e) => {
           const m = state.members.find(x => x.id === e.target.value);
-          if (!m) return;
+          if (!m) {
+            state.form.guarantorMemberId = '';
+            readInputsToForm(false);
+            return;
+          }
+          state.form.guarantorMemberId = m.id;
           document.getElementById('lf-g-name').value = PDC.memberFullName(m);
           document.getElementById('lf-g-age').value = m.age || '';
           document.getElementById('lf-g-house').value = m.houseNo || '-';
@@ -2001,9 +2605,40 @@
           });
         });
         document.getElementById('btn-modal-print-all').addEventListener('click', () => {
-          const req = state.requests.find(r => r.id === state.modalReqId);
-          if (req) PDC_DOCS.printDocumentSet(req.formData, req);
+          const req = getMyOwnRequests().find(r => r.id === state.modalReqId);
+          if (req) PDC_DOCS.printDocumentSet(mergeRequestFormData(req), req);
         });
+
+        // Guarantor E-Consent Modal controls
+        document.getElementById('btn-close-gc-modal').addEventListener('click', () => {
+          document.getElementById('guarantor-consent-modal').classList.add('hidden');
+        });
+        document.querySelectorAll('.gc-doc-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.gcDocTab = btn.dataset.gcDoc;
+            renderGuarantorConsentA4();
+          });
+        });
+        document.getElementById('btn-clear-gc-sig').addEventListener('click', () => {
+          if (state.gcPad) state.gcPad.clear();
+          state.gcSigData = '';
+          renderGuarantorConsentA4();
+        });
+        document.getElementById('btn-gc-zoom-in').addEventListener('click', () => {
+          state.gcZoom = Math.min(1.05, +(state.gcZoom + 0.08).toFixed(2));
+          renderGuarantorConsentA4();
+        });
+        document.getElementById('btn-gc-zoom-out').addEventListener('click', () => {
+          state.gcZoom = Math.max(0.45, +(state.gcZoom - 0.08).toFixed(2));
+          renderGuarantorConsentA4();
+        });
+        document.getElementById('btn-gc-print').addEventListener('click', () => {
+          const req = getMyGuarantorRequests().find(r => r.id === state.gcReqId);
+          if (!req) return;
+          PDC_DOCS.printDocumentSet(mergeRequestFormData(req, state.gcSigData), req);
+        });
+        document.getElementById('btn-gc-consent').addEventListener('click', () => handleGuarantorConsentAction('consent'));
+        document.getElementById('btn-gc-decline').addEventListener('click', () => handleGuarantorConsentAction('decline'));
 
         // Profile Form Save
         document.getElementById('member-profile-form').addEventListener('submit', async (e) => {
