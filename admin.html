@@ -3088,22 +3088,6 @@
         updateSettingsLoanWindowPreview();
       }
 
-        document.getElementById('set-default-pwd').value = s.defaultPassword || '1234';
-        document.getElementById('set-min-len').value = Number(s.minPasswordLength) || 6;
-        document.getElementById('set-force-change').checked = s.forcePasswordChange !== false;
-        document.getElementById('set-allow-reg').checked = s.allowSelfRegistration !== false;
-        document.getElementById('set-invite-code').value = s.registrationInviteCode ?? 'PDC2569';
-        document.getElementById('set-require-chairman-cert').checked = Boolean(s.requireChairmanCertBeforeRollover);
-        document.getElementById('set-college-name').value = s.collegeName || PDC_DOCS.DEFAULT_COLLEGE_NAME;
-        document.getElementById('set-chairman-name').value = s.chairmanDisplayName || PDC_DOCS.DEFAULT_CHAIRMAN_NAME;
-
-        dSel.value = String(p.debtorMonthIndex ?? 10);
-        cSel.value = String(p.creditorMonthIndex ?? 11);
-        document.getElementById('set-period-year').value = Number(p.year) || 2569;
-        document.getElementById('set-period-status').value = p.status || 'open';
-        updateSettingsPeriodPreview();
-      }
-
       // -----------------------------------------------------------------------
       // 9. TAB 9: AUDIT LOGS RENDERER
       // -----------------------------------------------------------------------
